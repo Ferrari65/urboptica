@@ -1,6 +1,15 @@
 /** Metadados de cada camada exibida. Mantenha em acordo com docs/INVENTARIO_DADOS.md e docs/LICENCAS.md. */
 export const camadas = [
   {
+    nome: "Segurança por área de delegacia",
+    origem: "SSP-SP; áreas e moradores do dadoscrimesp (CC BY-SA 4.0)",
+    atualizacao: "dados até 09/2026",
+    cobertura: "86 circunscrições com área; 8,7% dos registros sem área desenhada",
+    qualidade: "contagem de registros, não de vítimas",
+    limites: "subnotificação; público de passagem infla taxas; sem separação de celulares",
+    licenca: "pendente",
+  },
+  {
     nome: "Caminhada e serviços",
     origem: "OpenStreetMap: ruas e locais",
     atualizacao: "extrato de 29/11/2026",

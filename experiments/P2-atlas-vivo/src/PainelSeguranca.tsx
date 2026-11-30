@@ -1,0 +1,183 @@
+import { useState } from "react";
+import { mes } from "./data";
+import { serieSomada, taxa, totalizar, variacao, type Periodo, type Seguranca } from "./seguranca";
+
+export interface Area { id: string; nome: string; moradores: number | null }
+export type Medida = "total" | "taxa" | "variacao";
+
+interface Props {
+  dados: Seguranca;
+  areas: Map<string, Area>;
+  categorias: string[];
+  periodo: Periodo;
+  medida: Medida;
+  selecionadas: string[];
+  onCategorias: (c: string[]) => void;
+  onPeriodo: (p: Periodo) => void;
+  onMedida: (m: Medida) => void;
+  onLimpar: () => void;
+}
+
+const n = (v: number) => v.toLocaleString("pt-BR");
+const pct = (v: number | null) =>
+  v === null ? "sem comparação" : `${v > 0 ? "▲ +" : v < 0 ? "▼ " : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+const FAIXAS = ["0h–6h", "6h–12h", "12h–18h", "18h–24h", "sem hora"];
+
+function Barras({ rotulos, valores, titulo }: { rotulos: string[]; valores: number[]; titulo: string }) {
+  const max = Math.max(...valores, 1);
+  const total = valores.reduce((a, b) => a + b, 0) || 1;
+  return (
+    <figure className="grafico">
+      <figcaption>{titulo}</figcaption>
+      <ul className="horizontais">
+        {rotulos.map((r, i) => (
+          <li key={r}>
+            <span>{r}</span>
+            <i style={{ width: `${(valores[i] / max) * 100}%` }} />
+            <em>{Math.round((valores[i] / total) * 100)}%</em>
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}
+
+export function PainelSeguranca(p: Props) {
+  const { dados, categorias, periodo, selecionadas } = p;
+  const [cheia, setCheia] = useState(false);
+  const alvos = selecionadas.length ? selecionadas : [null];
+  const totais = alvos.map((a) => totalizar(dados, a, categorias, periodo));
+  const principal = totais[0];
+  const serie = serieSomada(dados, alvos[0], categorias);
+  const maior = Math.max(...serie.map((v) => v ?? 0), 1);
+  const soma = (campo: "dias" | "faixas", tamanho: number) =>
+    categorias.reduce((acc, c) => {
+      const v = dados.cidade[c]?.[campo];
+      return v ? acc.map((x, i) => x + v[i]) : acc;
+    }, new Array<number>(tamanho).fill(0));
+  const dias = soma("dias", 7);
+  const faixas = soma("faixas", 5);
+  const nomeDa = (a: string | null) => (a === null ? "Cidade inteira" : (p.areas.get(a)?.nome ?? a));
+  const fora = [...new Set(totais.flatMap((t) => t.fora))].map((c) => dados.categorias[c].nome.toLowerCase());
+  const maxCat = Math.max(...Object.keys(dados.categorias).map((c) => totalizar(dados, alvos[0], [c], periodo).atual), 1);
+
+  return (
+    <article className={cheia ? "painel-cheio" : ""}>
+      <div className="destaque">
+        <p>Segurança pública</p>
+        <h2>{nomeDa(alvos[0])}</h2>
+        <strong>{n(principal.atual)}</strong>
+        <small>
+          registros de {mes(dados.meses[periodo.fim - periodo.tamanho + 1])} a {mes(dados.meses[periodo.fim])} ·{" "}
+          {pct(variacao(principal.atual, principal.anterior))} sobre o ano anterior
+        </small>
+      </div>
+      <button type="button" className="expandir" aria-pressed={cheia} onClick={() => setCheia(!cheia)}>
+        {cheia ? "Voltar ao mapa" : "Tela inteira"}
+      </button>
+      <p className="sub">
+        {selecionadas.length ? "Clique em outra área do mapa para comparar (até 3)." : "Clique numa área do mapa para ver os números dela."}
+        {selecionadas.length > 0 && <button type="button" className="ajustar" onClick={p.onLimpar}>Ver a cidade</button>}
+      </p>
+
+      <div className="filtros">
+        <label>Período
+          <select value={periodo.tamanho} onChange={(e) => p.onPeriodo({ ...periodo, tamanho: Number(e.target.value) })}>
+            {[3, 6, 12].filter((t) => t <= periodo.fim + 1).map((t) => <option key={t} value={t}>{t} meses</option>)}
+          </select>
+        </label>
+        <label>Até
+          <select value={periodo.fim} onChange={(e) => p.onPeriodo({ ...periodo, fim: Number(e.target.value) })}>
+            {dados.meses.map((m, i) => (i >= periodo.tamanho - 1 ? <option key={i} value={i}>{mes(m)}</option> : null))}
+          </select>
+        </label>
+        <label>Cor no mapa
+          <select value={p.medida} onChange={(e) => p.onMedida(e.target.value as Medida)}>
+            <option value="total">Total de registros</option>
+            <option value="taxa">Por 100 mil moradores</option>
+            <option value="variacao">Alta ou queda</option>
+          </select>
+        </label>
+      </div>
+
+      {selecionadas.length > 0 && (
+        <table>
+          <thead><tr><th scope="col">Área</th><th scope="col">Registros</th><th scope="col">Por 100 mil</th><th scope="col">Variação</th></tr></thead>
+          <tbody>
+            {[...selecionadas, null].map((a) => {
+              const t = totalizar(dados, a, categorias, periodo);
+              const tx = a === null ? null : taxa(t.atual, p.areas.get(a)?.moradores ?? null);
+              return (
+                <tr key={a ?? "cidade"}>
+                  <th scope="row">{nomeDa(a)}</th>
+                  <td>{n(t.atual)}</td>
+                  <td>{a === null ? "—" : tx === null ? "poucos moradores" : n(Math.round(tx))}</td>
+                  <td>{pct(variacao(t.atual, t.anterior))}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+
+      {selecionadas.length > 0 && (
+        <p className="sub">Taxa por morador: quem só passa pela área não conta no divisor, então bairros de trabalho e comércio parecem piores.</p>
+      )}
+
+      <div className="graficos">
+        <figure className="grafico">
+          <figcaption>Categorias (clique para ligar e desligar)</figcaption>
+          <ul className="categorias">
+            {Object.entries(dados.categorias).map(([id, c]) => {
+              const t = totalizar(dados, alvos[0], [id], periodo);
+              const ligada = categorias.includes(id);
+              return (
+                <li key={id}>
+                  <button type="button" aria-pressed={ligada} onClick={() => {
+                    const novas = ligada ? categorias.filter((x) => x !== id) : [...categorias, id];
+                    if (novas.length) p.onCategorias(novas);
+                  }}>
+                    <span>{c.nome}</span>
+                    <i style={{ width: `${(t.atual / maxCat) * 100}%` }} />
+                    <em>{t.fora.length ? "omitido" : n(t.atual)}</em>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </figure>
+
+        <figure className="grafico">
+          <figcaption>Mês a mês (clique para terminar o período nele)</figcaption>
+          <div className="barras">
+            {serie.map((v, i) => (
+              <button key={i} type="button" disabled={i < periodo.tamanho - 1}
+                aria-pressed={i > periodo.fim - periodo.tamanho && i <= periodo.fim}
+                aria-label={`${mes(dados.meses[i])}: ${v ?? "sem dado"}`} title={`${mes(dados.meses[i])}: ${v ?? "omitido"}`}
+                onClick={() => p.onPeriodo({ ...periodo, fim: i })}>
+                <i style={{ height: `${((v ?? 0) / maior) * 100}%` }} />
+                {dados.meses[i][1] === 1 && <small>{dados.meses[i][0]}</small>}
+              </button>
+            ))}
+          </div>
+        </figure>
+
+        <Barras titulo="Dia da semana (cidade, 12 meses)" rotulos={DIAS} valores={dias} />
+        <Barras titulo="Horário (cidade, 12 meses)" rotulos={FAIXAS} valores={faixas} />
+      </div>
+
+      {fora.length > 0 && <p className="aviso">Fora desta soma, por privacidade ou falta de série: {fora.join(", ")}.</p>}
+      <details className="metodo">
+        <summary>Como ler estes números</summary>
+        <p>Cada área é a circunscrição de uma delegacia. Os números são registros de ocorrência, não vítimas, e nem todo crime é registrado.</p>
+        <p>Centro, estações, estádios e shoppings recebem muita gente de fora: a taxa por morador fica inflada ali.</p>
+        <p>
+          {dados.semPoligono.circunscricoes} delegacias, com {dados.semPoligono.registros_pct.toLocaleString("pt-BR")}% dos
+          registros, não têm área desenhada: entram no total da cidade, não no mapa.
+        </p>
+        <p>Dados históricos, não são ao vivo. Fonte: SSP-SP. Áreas e moradores: dadoscrimesp (CC BY-SA 4.0), Censo 2022. Furto e roubo de celular não estão separados nesta base.</p>
+      </details>
+    </article>
+  );
+}

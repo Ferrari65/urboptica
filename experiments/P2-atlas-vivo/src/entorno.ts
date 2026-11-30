@@ -16,6 +16,8 @@ export interface Proximo {
 }
 
 export interface Entorno {
+  /** metros a pé pela rede até um ponto; null se além de 2 km ou sem rua junto */
+  aPe: (ponto: [number, number]) => number | null;
   proximos: Proximo[];
   /** trechos alcançáveis em até 15 minutos, com o minuto de chegada */
   isocrona: GeoJSON.FeatureCollection<GeoJSON.LineString, { t: number }>;
@@ -72,6 +74,10 @@ export async function entorno(pois: Pois, [lng, lat]: [number, number]): Promise
 
   const curta = alcance(rede, origem, 15 * METROS_POR_MINUTO);
   return {
+    aPe: ([px, py]) => {
+      const no = maisProximo(rede, px * 1e5, py * 1e5, 150);
+      return no === null || a.metros[no] === Infinity ? null : a.metros[no];
+    },
     proximos: proximos.sort((p, q) => p.metros - q.metros),
     isocrona: {
       type: "FeatureCollection",
