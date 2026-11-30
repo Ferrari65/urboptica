@@ -76,7 +76,9 @@ export function describe(data: Dados, lng: number, lat: number): Place {
   for (const { station } of ordered.filter((o) => same(o.station))) {
     for (const l of JSON.parse(station.properties.linhas) as Linha[]) linhas.set(l.id, l);
   }
-  const near = [ordered[0], ...ordered.filter((o) => !same(o.station)).slice(0, 2)];
+  const nomes = new Set([ordered[0].station.properties.nome]);
+  const outras = ordered.filter(({ station }) => !same(station) && !nomes.has(station.properties.nome) && nomes.add(station.properties.nome));
+  const near = [ordered[0], ...outras.slice(0, 2)];
   return { lng, lat, cell, near, linhas: [...linhas.values()].sort((a, b) => a.id.localeCompare(b.id)) };
 }
 

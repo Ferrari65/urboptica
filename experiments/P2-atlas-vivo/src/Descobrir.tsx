@@ -68,7 +68,7 @@ export function Descobrir(p: Props) {
           </label>
         ))}
 
-      <h3>Combinam mais com você</h3>
+      <h3>Por que estas áreas</h3>
       {empatados > 1 && (
         <p className="sub">
           {empatados} áreas empatam com nota {p.resultados[0].nota}. A ordem entre elas é por {p.trabalho ? "tempo até o trabalho e " : ""}distância ao trilho. Dê pesos diferentes para separá-las.

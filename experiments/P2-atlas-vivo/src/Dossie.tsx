@@ -1,4 +1,7 @@
+import { categorias, Glifo } from "./categorias";
 import { distancia, familias, mes, type Familia, type Meta, type Place } from "./data";
+import { nomeDa, numeroDa, tintaSobre } from "./linhas";
+import type { Proximo } from "./vizinhanca";
 
 export const titulo = (p: Place) => p.near[0].station.properties.nome;
 
@@ -6,7 +9,7 @@ const lista = Object.keys(familias) as Familia[];
 const count = (p: Place, f: Familia) =>
   p.cell ? (p.cell[f]?.toLocaleString("pt-BR") ?? "< 5") : "sem dado";
 
-export function Dossie({ place, meta, familia }: { place: Place; meta: Meta; familia: Familia | null }) {
+export function Dossie({ place, meta, familia, proximos }: { place: Place; meta: Meta; familia: Familia | null; proximos: Proximo[] }) {
   const [first, ...rest] = place.near;
   const aPe = first.metros < 30;
   return (
@@ -22,9 +25,9 @@ export function Dossie({ place, meta, familia }: { place: Place; meta: Meta; fam
       <ul className="linhas">
         {place.linhas.map((l) => (
           <li key={l.id}>
-            <span className="selo" style={{ background: l.cor }}>{l.id.replace(/^(METRÔ|CPTM) ?/, "")}</span>
+            <span className="selo" style={{ background: l.cor, color: tintaSobre(l.cor) }}>{numeroDa(l.id)}</span>
             <span>
-              <b>{l.id.startsWith("CPTM") ? "CPTM" : "Metrô"}</b>
+              <b>{nomeDa(l.id)}</b>
               <small>
                 a cada {l.min === l.max ? l.min : `${l.min} a ${l.max}`} min, das {l.de} às {l.ate}
                 {l.id.startsWith("METRÔ17") && " (horário diverge de outras fontes)"}
@@ -36,6 +39,21 @@ export function Dossie({ place, meta, familia }: { place: Place; meta: Meta; fam
       <p className="sub">
         {rest.map((r) => `${r.station.properties.nome} a ${distancia(r.metros)}`).join(", ")}
       </p>
+
+      <h3>O que há em volta</h3>
+      <ul className="entorno">
+        {proximos.map((p, i) => (
+          <li key={p.tipo} style={{ animationDelay: `${i * 90}ms` }}>
+            <Glifo tipo={p.tipo} />
+            <span>
+              <b>{p.nome || categorias[p.tipo].um}</b>
+              <small>{categorias[p.tipo].um} · {p.ate800} a até 800 m</small>
+            </span>
+            <em>{distancia(p.metros)}</em>
+          </li>
+        ))}
+      </ul>
+      <p className="fonte">OpenStreetMap, distâncias em linha reta. O mapa colaborativo pode estar incompleto.</p>
 
       <h3>Ocorrências registradas</h3>
       <dl className="bento">
