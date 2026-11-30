@@ -7,10 +7,10 @@ Avaliação minha, por capturas de tela. Nenhuma pessoa de fora testou ainda.
 | Etapa | Como está | O que ainda confunde |
 |---|---|---|
 | Chegada | Três escolhas, três abas e passeio guiado de dez passos | O mapa colorido ao fundo disputa atenção |
-| Procurar onde morar | Frase de filtros, oito áreas numeradas | Nome da área é o da estação; "89 de 100" não diz o porquê sem apontar; no celular não há como apontar |
-| Conhecer um endereço | Resumo em frases, com "sem dado" separado | "A favor" usa limites fixos (10 min a pé, 800 m) que a pessoa não escolhe |
+| Procurar onde morar | Filtros, exigências e cartões com distrito, motivos e preço | A barra de filtros é grande; no celular as exigências ficam fora da tela até arrastar |
+| Conhecer um endereço | Resumo agrupado, com "sem dado" separado | O limite de caminhada se escolhe só em Onde morar |
 | Aprofundar | "Ver no mapa os detalhes" | Os detalhes antigos continuam densos |
-| Comparar | Tabela de até quatro | Não usa as frases do resumo nem preço, água e ocorrências lado a lado |
+| Comparar | Até quatro, mesmas linhas do resumo, diferenças realçadas | Endereços próximos repetem preço e ocorrências, que são por distrito e delegacia |
 | Guardar e dividir | Salvar, link, PDF | Salvos ficam só neste navegador; o link só abre onde o site local roda |
 
 ## Plano, em ordem
@@ -24,7 +24,7 @@ Avaliação minha, por capturas de tela. Nenhuma pessoa de fora testou ainda.
 7. Fontes: aluguel, vegetação, calor, ar, chuva, trânsito, obras, futuras estações, geomarketing.
 
 ## Sugestões
-- Dar às sugestões o nome do distrito e da estação ("Vila Mariana, perto de Ana Rosa").
+- Permitir escolher o limite de caminhada também no resumo.
 - Preferir filtros ("só mostrar com mercado a até 10 min") a pesos.
 - Não publicar nota única de segurança; deixar a pessoa escolher o tipo de ocorrência.
 - Antes de mais funções, observar cinco pessoas usando.
