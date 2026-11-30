@@ -6,7 +6,7 @@ Impacto, esforço e dependências são estimativas.
 |---|---|---|---|---|---|
 | 1 | Busca por endereço, CEP e reversa | Alto | Médio | CNEFE | **Feita** no protótipo |
 | 2 | Caminhada real, até 4 lugares, até 3 destinos, isócronas e nota nova | Alto | Médio | OSM, matriz R5 | **Feita** no protótipo; bicicleta e carro pendentes |
-| 3 | Fechar V04; ADR do motor | Alto | Baixo | OTP em execução | Em andamento |
+| 3 | V04 e ADR-009 | Alto | Baixo | | **Feito**; falta conferir 20 trajetos |
 | 4 | Safety: painel por área de delegacia, períodos, dia e horário, revisão dos 50 pontos | Alto | Médio | SSP | **Parte feita**: faltam celulares, residências e comércios, calor, distritos e preferências de crime na nota |
 | 4b | Modos de exploração, raio de proximidade, camadas e glossário | Alto | Médio | OSM, GTFS | **Feita** no protótipo |
 | 5 | Ambiente: vegetação, alagamento, deslizamento, temperatura | Alto | Médio a alto | Auditar MapBiomas, SGB, Cemaden, Landsat | Pendente |

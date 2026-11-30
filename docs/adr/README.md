@@ -37,3 +37,8 @@ Motor de rotas (V04), deck.gl (V06), PostGIS e pré-cálculo (V08), geocodificad
 ## ADR-008: tendência criminal não usa pontos mapeados (proposta)
 - **Contexto:** a cobertura de coordenadas sobe de 80% para 87% em 2026.
 - **Decisão proposta:** comparar períodos pelo total da circunscrição; hexágono apenas descritivo. Ver V02.
+
+## ADR-009: R5 para pré-cálculo, MOTIS para consulta ao vivo (aceita em caráter provisório, 30/11/2026)
+- **Contexto:** V04. MOTIS e R5 concordam; o OpenTripPlanner ficou lento e divergente nesta configuração.
+- **Decisão:** matriz com R5; MOTIS quando for preciso servidor, bicicleta ou carro; OTP fora.
+- **Consequências:** falta conferência manual de trajetos; revisar se o OTP for reconfigurado.
