@@ -2,10 +2,10 @@ import { distancia, familias, mes, type Familia, type Linha, type Meta, type Pla
 
 export const titulo = (p: Place) => p.near[0].station.properties.nome;
 
-function Linhas({ json }: { json: string }) {
+function Linhas({ linhas }: { linhas: Linha[] }) {
   return (
     <ul className="linhas">
-      {(JSON.parse(json) as Linha[]).map((l) => (
+      {linhas.map((l) => (
         <li key={l.id}>
           <span className="cor" style={{ background: l.cor }} aria-hidden />
           <span>{l.id}</span>
@@ -36,7 +36,7 @@ export function Dossie({ place, meta }: { place: Place; meta: Meta }) {
       </p>
 
       <h2>Trilhos na estação mais próxima</h2>
-      <Linhas json={first.station.properties.linhas} />
+      <Linhas linhas={place.linhas} />
       <ul className="outras">
         {rest.map((r, i) => (
           <li key={i}>Também: {r.station.properties.nome}, a {distancia(r.metros)}</li>

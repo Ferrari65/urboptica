@@ -24,6 +24,8 @@ export interface Place {
   lat: number;
   cell: CellProps | null;
   near: { station: Feature<Point, StationProps>; metros: number }[];
+  /** linhas da estação mais próxima, somando as paradas vizinhas (baldeação) */
+  linhas: Linha[];
 }
 
 async function load<T>(name: string): Promise<T> {
@@ -59,11 +61,18 @@ function metros(lng: number, lat: number, [lng2, lat2]: number[]): number {
 
 export function describe(data: Dados, lng: number, lat: number): Place {
   const cell = data.cells.features.find((f) => inRing(lng, lat, f.geometry.coordinates[0]))?.properties ?? null;
-  const near = data.stations.features
+  const ordered = data.stations.features
     .map((station) => ({ station, metros: metros(lng, lat, station.geometry.coordinates) }))
-    .sort((a, b) => a.metros - b.metros)
-    .slice(0, 3);
-  return { lng, lat, cell, near };
+    .sort((a, b) => a.metros - b.metros);
+  // o GTFS tem uma parada por linha: a até 200 m da mais próxima contam como a mesma estação
+  const [x, y] = ordered[0].station.geometry.coordinates;
+  const same = (s: Feature<Point, StationProps>) => metros(x, y, s.geometry.coordinates) <= 200;
+  const linhas = new Map<string, Linha>();
+  for (const { station } of ordered.filter((o) => same(o.station))) {
+    for (const l of JSON.parse(station.properties.linhas) as Linha[]) linhas.set(l.id, l);
+  }
+  const near = [ordered[0], ...ordered.filter((o) => !same(o.station)).slice(0, 2)];
+  return { lng, lat, cell, near, linhas: [...linhas.values()].sort((a, b) => a.id.localeCompare(b.id)) };
 }
 
 export const distancia = (m: number) =>
