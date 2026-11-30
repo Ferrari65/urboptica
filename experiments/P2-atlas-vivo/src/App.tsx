@@ -142,6 +142,7 @@ export function App() {
   const [restaurar, setRestaurar] = useState(0);
   const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
   const [tutorial, setTutorial] = useState(false);
+  const [exigindo, setExigindo] = useState(false);
   const [acesso, setAcesso] = useState(lerAcesso);
   useEffect(() => {
     const d = document.documentElement.dataset;
@@ -527,8 +528,12 @@ export function App() {
           ))}
           <button type="button" className="ajustar" aria-expanded={gaveta === "pesos"} onClick={() => alternar("pesos")}>Ajustar pesos e aluguel</button>
         </div>
+        <button type="button" className="mais" aria-expanded={exigindo} onClick={() => setExigindo((v) => !v)}>
+          Não pode faltar{prefs.precisa.length + Number(prefs.foraDeInundacao) > 0 && <b>{prefs.precisa.length + Number(prefs.foraDeInundacao)}</b>}
+        </button>
+        {exigindo && (
         <div className="palavras obrigatorio">
-          <span>Não pode faltar a até</span>
+          <span>Elimine o que não tiver, a até</span>
           <select aria-label="Caminhada máxima" value={prefs.minutos} onChange={(e) => setPrefs({ ...prefs, minutos: Number(e.target.value) })}>
             {[5, 10, 15, 20].map((m) => <option key={m} value={m}>{m} min a pé</option>)}
           </select>
@@ -541,6 +546,7 @@ export function App() {
           <button type="button" className="palavra" aria-pressed={pesos.registros > 0}
             onClick={() => setPesos({ ...pesos, registros: pesos.registros ? 0 : 2 })}>preferir menos ocorrências</button>
         </div>
+        )}
       </section>
       )}
 
@@ -819,7 +825,7 @@ export function App() {
           setGuia(false);
           setInicio(false);
           if (cena === "inicio") { setInicio(true); setGaveta(null); }
-          if (cena === "morar") trocarModo("morar");
+          if (cena === "morar") { trocarModo("morar"); setExigindo(true); }
           if (cena === "explorar") trocarModo("explorar");
           if (cena === "endereco") {
             // exemplo fixo, junto à estação Ana Rosa, se nada estiver aberto

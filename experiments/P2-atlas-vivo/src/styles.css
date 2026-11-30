@@ -379,6 +379,20 @@ main .map .sugestao.ativo > button, main .map .sugestao > button:hover { backgro
 :root[data-parado="sim"] *, :root[data-parado="sim"] *::before, :root[data-parado="sim"] *::after { animation: none !important; transition: none !important; }
 .resumo .meios li > b { display: block; width: auto; height: auto; margin: 0; background: none; border: 0; border-radius: 0; font-size: 15px; color: var(--tinta); }
 .resumo .meios li[data-sem="true"] > b { color: var(--sub); border: 0; font-size: 12px; }
+.frase { flex-wrap: wrap; }
+.mais { display: flex; align-items: center; gap: 6px; padding: 4px 12px; font-weight: 600; border: 1px solid var(--marca); color: var(--marca); border-radius: 20px; }
+.mais[aria-expanded="true"] { background: var(--marca); color: var(--sobre-marca); }
+.mais b { display: grid; place-items: center; min-width: 18px; height: 18px; font-size: 11px; border-radius: 50%; background: var(--alerta); color: var(--papel); }
+@media (max-width: 860px) {
+  .frase { flex-wrap: wrap; max-height: 40vh; overflow: auto; white-space: normal; }
+  .frase .palavras { flex-wrap: wrap; }
+  .frase p { flex-wrap: wrap; }
+  .obrigatorio { padding: 8px 0 0; border-left: 0; border-top: 1px solid var(--fio); width: 100%; }
+  .mais { order: -1; }
+  .frase { align-content: flex-start; overflow-x: hidden; }
+  .frase > p, .frase > .palavras { flex: 0 0 100%; min-width: 0; flex-wrap: wrap; }
+  .frase > .mais { align-self: flex-start; }
+}
 @keyframes passo { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @keyframes balanca { to { transform: translateY(1.5px); } }
 @keyframes corre { to { stroke-dashoffset: -8; } }
@@ -420,6 +434,13 @@ main .map .sugestao.ativo > button, main .map .sugestao > button:hover { backgro
   .sugestao .cartao { display: none; }
   .guia { top: auto; bottom: 28px; left: 8px; right: 8px; width: auto; }
   .guia ol { display: none; }
+}
+
+/* celular: filtros em blocos que quebram linha, sem rolagem lateral */
+@media (max-width: 860px) {
+  main .frase { display: block; width: calc(100% - 16px); max-height: 40vh; overflow: hidden auto; white-space: normal; }
+  main .frase > p, main .frase > .palavras { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; margin: 0 0 8px; white-space: normal; }
+  main .frase > .mais { display: inline-flex; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
