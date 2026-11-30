@@ -1,3 +1,4 @@
+import { fonte } from "./fonte";
 import { useEffect, useId, useState } from "react";
 import { criarBusca, type Ler, type Resultado } from "./busca";
 import type { Dados } from "./data";
@@ -5,7 +6,7 @@ import type { Dados } from "./data";
 const cache = new Map<string, Promise<unknown>>();
 const ler = ((caminho: string) => {
   if (!cache.has(caminho)) {
-    cache.set(caminho, fetch(`/gen/enderecos/${caminho}`)
+    cache.set(caminho, fetch(fonte(`enderecos/${caminho}`))
       .then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? r.json() : null)));
   }
   return cache.get(caminho)!;

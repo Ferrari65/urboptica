@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { paraLink, type Salvo } from "./guardar";
 import { grupos, type Item } from "./resumo";
+import { Transporte, type Meio } from "./Transporte";
 
 const rotulo = { bom: "A favor", atencao: "Atenção", neutro: "Informação", semdado: "Sem dado" } as const;
 const sinal = { bom: "✓", atencao: "!", neutro: "i", semdado: "?" } as const;
@@ -8,15 +9,16 @@ const sinal = { bom: "✓", atencao: "!", neutro: "i", semdado: "?" } as const;
 interface Props {
   lugar: Salvo;
   itens: Item[];
+  meios: Meio[];
   salvo: boolean;
   onSalvar: () => void;
   onDetalhes: () => void;
 }
 
-export function Resumo({ lugar, itens, salvo, onSalvar, onDetalhes }: Props) {
+export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes }: Props) {
   const [aviso, setAviso] = useState("");
   const compartilhar = () => {
-    const link = paraLink(location.origin + location.pathname, lugar);
+    const link = paraLink(location.href.split("#")[0], lugar);
     navigator.clipboard.writeText(link).then(() => setAviso("Link copiado. Ele funciona neste computador enquanto o site for local."))
       .catch(() => setAviso(link));
   };
@@ -29,6 +31,7 @@ export function Resumo({ lugar, itens, salvo, onSalvar, onDetalhes }: Props) {
         <span data-tom="atencao">{contagem("atencao")} {contagem("atencao") === 1 ? "pede" : "pedem"} atenção</span>
         <span data-tom="semdado">{contagem("semdado")} sem dado</span>
       </p>
+      <Transporte meios={meios} />
       {grupos.map((g) => (
         <section key={g} className="grupo">
           <h3>{g}</h3>

@@ -1,5 +1,5 @@
 /*
- * HABITAT: atlas urbano. Uma superfície opaca, um verde-petróleo de ação,
+ * urbóptica: atlas urbano. Uma superfície opaca, um verde-petróleo de ação,
  * linhas finas para separar, nada de vidro ou brilho. Escalas: 4/8/12/16/24.
  */
 :root {
@@ -353,6 +353,36 @@ main .map .sugestao.ativo > button, main .map .sugestao > button:hover { backgro
   .trajeto li { flex-basis: 220px; }
 }
 
+/* meios de transporte, trens, abas com ícone e acessibilidade */
+.modos button { display: flex; align-items: center; gap: 7px; }
+.modos button svg, .temas button svg { width: 18px; height: 18px; }
+.temas button { display: flex; align-items: center; gap: 6px; }
+.meios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 14px; background: var(--fio); border: 1px solid var(--fio); border-radius: var(--raio); overflow: hidden; }
+.resumo .meios li { grid-template-columns: 1fr; border: 0; animation: none; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 4px; text-align: center; background: var(--papel); }
+.resumo .meios span { width: 34px; height: 34px; color: var(--marca); }
+.resumo .meios svg { width: 100%; height: 100%; overflow: visible; }
+.resumo .meios b { font-size: 15px; }
+.resumo .meios small { display: block; font-size: 11px; line-height: 1.2; }
+.resumo .meios li[data-sem="true"] span, .meios li[data-sem="true"] b { color: var(--sub); }
+.resumo .meios li[data-sem="true"] svg * { animation: none; }
+.anda .perna-a, .anda .perna-b, .anda .braco { transform-box: view-box; transform-origin: 14px 19px; animation: passo 1s ease-in-out infinite alternate; }
+.anda .perna-b { animation-direction: alternate-reverse; }
+.anda .braco { transform-origin: 15px 12px; }
+.roda .corpo, .trilha .corpo { animation: balanca .7s ease-in-out infinite alternate; }
+.roda .chao, .trilha .chao { animation: corre .6s linear infinite; }
+.trem { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--cor); border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); pointer-events: none; }
+.trem svg { display: block; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.alvo { cursor: grab; }
+.alvo:active { cursor: grabbing; }
+:root[data-texto="maior"] :is(.topo, .gaveta, .inicio, .frase, .temas, .trajeto, .legenda, .explica, .projeto) { zoom: 1.15; }
+:root[data-contraste="alto"] main { --tinta: #000; --sub: #1c2b29; --fio: #55635f; --marca: #004f46; --papel: #fff; --fundo: #fff; --marca-suave: #d6efe9; --alerta: #6e3200; color-scheme: light; }
+:root[data-parado="sim"] *, :root[data-parado="sim"] *::before, :root[data-parado="sim"] *::after { animation: none !important; transition: none !important; }
+.resumo .meios li > b { display: block; width: auto; height: auto; margin: 0; background: none; border: 0; border-radius: 0; font-size: 15px; color: var(--tinta); }
+.resumo .meios li[data-sem="true"] > b { color: var(--sub); border: 0; font-size: 12px; }
+@keyframes passo { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes balanca { to { transform: translateY(1.5px); } }
+@keyframes corre { to { stroke-dashoffset: -8; } }
+
 @keyframes sobe { from { opacity: 0; transform: translateY(10px); } }
 @keyframes entra { from { opacity: 0; transform: translateX(-16px); } }
 @keyframes cai { from { opacity: 0; translate: 0 -26px; } }
@@ -401,6 +431,6 @@ main .map .sugestao.ativo > button, main .map .sugestao > button:hover { backgro
   main > :not(.gaveta), .fechar, .alca, .acoes, .botoes, .voltar, .gaveta > :not(:has(.resumo)):not(.resumo) { display: none !important; }
   .gaveta { position: static !important; width: auto !important; height: auto !important; overflow: visible; border: 0; box-shadow: none; animation: none; }
   .resumo li { animation: none; break-inside: avoid; }
-  .resumo::before { content: "HABITAT — relatório do endereço"; display: block; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #111; font-weight: 700; }
+  .resumo::before { content: "urbóptica — relatório do endereço"; display: block; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #111; font-weight: 700; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

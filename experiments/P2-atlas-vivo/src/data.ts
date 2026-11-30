@@ -1,3 +1,4 @@
+import { fonte } from "./fonte";
 import type { Feature, FeatureCollection, Point, Polygon } from "geojson";
 
 export const familias = {
@@ -36,7 +37,7 @@ export interface Place {
 }
 
 async function load<T>(name: string): Promise<T> {
-  const res = await fetch(`/gen/${name}`);
+  const res = await fetch(fonte(`${name}`));
   if (!res.ok) throw new Error(`Falta o arquivo ${name}. Rode build_data.py.`);
   return res.json() as Promise<T>;
 }

@@ -1,3 +1,4 @@
+import { fonte } from "./fonte";
 import { alcance, caminho, maisProximo, montar, trechos, METROS_POR_MINUTO } from "./caminhada";
 import { listaCategorias, type Categoria } from "./categorias";
 import { metros } from "./geo";
@@ -27,7 +28,7 @@ const blocos = new Map<string, Promise<number[][]>>();
 const bloco = (x: number, y: number) => {
   const chave = `${x}_${y}`;
   if (!blocos.has(chave)) {
-    blocos.set(chave, fetch(`/gen/ruas/${chave}.json`)
+    blocos.set(chave, fetch(fonte(`ruas/${chave}.json`))
       .then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? r.json() : [])));
   }
   return blocos.get(chave)!;

@@ -40,7 +40,7 @@ export function Projeto({ onClose }: { onClose: () => void }) {
         <Icon name="x" />
       </button>
       <div className="destaque">
-        <p>HABITAT</p>
+        <p>urbóptica</p>
         <h2 id="projeto-titulo">Descubra o melhor lugar para viver</h2>
         <small>
           Reunir dados de moradia, mobilidade, segurança, ambiente e cidade em respostas claras sobre um endereço.

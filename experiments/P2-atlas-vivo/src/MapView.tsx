@@ -1,3 +1,4 @@
+import { fonte, parado as reduced } from "./fonte";
 import { fundoClaro, inundacao, rampa } from "./cores";
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -12,7 +13,7 @@ import { tiposRaio, type NoRaio } from "./raio";
 import { themes, type Theme, type ThemeId } from "./themes";
 import type { Pois } from "./vizinhanca";
 
-maplibregl.setWorkerUrl(workerUrl);
+maplibregl.setWorkerUrl(globalThis.__urbo?.worker ?? workerUrl);
 
 interface MapProps {
   data: Dados;
@@ -51,13 +52,13 @@ interface MapProps {
   sugestoes: { h3: string; lng: number; lat: number; nota: number; nome: string; motivos: string[] }[] | null;
   destaque: string | null;
   onDestaque: (h3: string | null) => void;
+  onMover: (tipo: "lugar" | "destino", indice: number, lng: number, lat: number) => void;
   /** muda para voltar à visão inicial */
   restaurar: number;
   onPick: (lng: number, lat: number) => void;
 }
 
 const vazio: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
-const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const RAIL = ["hab-rail-glow", "hab-rail", "hab-rail-name", "hab-pin", "hab-pin-name"];
 type Expr = maplibregl.ExpressionSpecification;
 
@@ -149,11 +150,11 @@ export function MapView(props: MapProps) {
         paint: { "raster-saturation": -0.15, "raster-brightness-max": 0.92, "raster-fade-duration": 300 } }, first);
       for (const id of ["hab-sub", "hab-susc", "hab-setores"]) map.addSource(id, { type: "geojson", data: vazio });
       map.addSource("hab-stations", { type: "geojson", data: stations });
-      map.addSource("hab-city", { type: "geojson", data: "/gen/municipio.geojson" });
-      map.addSource("hab-dp", { type: "geojson", data: "/gen/delegacias.geojson", promoteId: "id" });
+      map.addSource("hab-city", { type: "geojson", data: fonte("municipio.geojson") });
+      map.addSource("hab-dp", { type: "geojson", data: fonte("delegacias.geojson"), promoteId: "id" });
       map.addSource("hab-circulo", { type: "geojson", data: vazio });
       map.addSource("hab-locais", { type: "geojson", data: vazio });
-      void fetch("/gen/linhas.geojson")
+      void fetch(fonte("linhas.geojson"))
         .then((r) => r.json() as Promise<GeoJSON.FeatureCollection<GeoJSON.LineString, { linha: string }>>)
         .then((l) => (map.getSource("hab-lines") as maplibregl.GeoJSONSource | undefined)?.setData({
           ...l, features: l.features.map((f) => ({ ...f, properties: { ...f.properties!, rotulo: nomeDa(f.properties.linha) } })),
@@ -363,8 +364,8 @@ export function MapView(props: MapProps) {
     if (!ready || !map) return;
     if (ambiente && !carregado.current) {
       carregado.current = true;
-      for (const [fonte, arquivo] of [["hab-sub", "subprefeituras"], ["hab-susc", "suscetibilidade"], ["hab-setores", "setores_risco"]]) {
-        (map.getSource(fonte) as maplibregl.GeoJSONSource).setData(`/gen/${arquivo}.geojson`);
+      for (const [camada, arquivo] of [["hab-sub", "subprefeituras"], ["hab-susc", "suscetibilidade"], ["hab-setores", "setores_risco"]]) {
+        (map.getSource(camada) as maplibregl.GeoJSONSource).setData(fonte(`${arquivo}.geojson`));
       }
     }
     const ver = (id: string, v: boolean | undefined) => map.setLayoutProperty(id, "visibility", v ? "visible" : "none");
@@ -389,7 +390,7 @@ export function MapView(props: MapProps) {
     if (!ready || !map) return;
     if (imoveis && !distritos.current) {
       distritos.current = true;
-      (map.getSource("hab-dist") as maplibregl.GeoJSONSource).setData("/gen/distritos.geojson");
+      (map.getSource("hab-dist") as maplibregl.GeoJSONSource).setData(fonte("distritos.geojson"));
     }
     for (const id of ["hab-dist", "hab-dist-sem", "hab-dist-borda"]) map.setLayoutProperty(id, "visibility", imoveis ? "visible" : "none");
     const rotulos = map.getSource("hab-rotulos") as maplibregl.GeoJSONSource;
@@ -704,22 +705,93 @@ export function MapView(props: MapProps) {
     }
   }, [ready, pois, visiveis]);
 
-  // marcadores dos lugares e destinos
+  // marcadores dos lugares e destinos: podem ser arrastados ou movidos com as setas
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    const marker = (classe: string, texto: string, ponto: [number, number]) => {
+    const marker = (tipo: "lugar" | "destino", i: number, texto: string, ponto: [number, number]) => {
       const element = document.createElement("div");
-      element.className = classe;
+      element.className = tipo === "lugar" ? "alvo" : "alvo destino";
       element.textContent = texto;
-      return new maplibregl.Marker({ element }).setLngLat(ponto).addTo(map);
+      element.tabIndex = 0;
+      element.setAttribute("role", "button");
+      element.setAttribute("aria-label", `${tipo === "lugar" ? "Lugar" : "Destino"} ${texto}. Arraste ou use as setas para mover.`);
+      const m = new maplibregl.Marker({ element, draggable: true }).setLngLat(ponto).addTo(map);
+      const mover = () => {
+        const p = m.getLngLat();
+        latest.current.onMover(tipo, i, p.lng, p.lat);
+      };
+      m.on("dragend", mover);
+      element.addEventListener("click", (e) => e.stopPropagation());
+      let espera = 0;
+      element.addEventListener("keydown", (e) => {
+        const passo = { ArrowUp: [0, -24], ArrowDown: [0, 24], ArrowLeft: [-24, 0], ArrowRight: [24, 0] }[e.key];
+        if (!passo) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const px = map.project(m.getLngLat());
+        m.setLngLat(map.unproject([px.x + passo[0], px.y + passo[1]]));
+        clearTimeout(espera);
+        espera = window.setTimeout(mover, 900);
+      });
+      return m;
     };
     const todos = [
-      ...places.map((p, i) => marker("alvo", "ABCD"[i], [p.lng, p.lat])),
-      ...destinos.map((d, i) => marker("alvo destino", String(i + 1), d)),
+      ...places.map((p, i) => marker("lugar", i, "ABCD"[i], [p.lng, p.lat])),
+      ...destinos.map((d, i) => marker("destino", i, String(i + 1), d)),
     ];
     return () => todos.forEach((m) => m.remove());
   }, [ready, places, destinos]);
+
+  // trens desenhados andando sobre as linhas no modo Mobilidade: ilustração, não posição real
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !fluxo || reduced()) return;
+    let frame = 0;
+    let vivo = true;
+    let trens: maplibregl.Marker[] = [];
+    void fetch(fonte("linhas.geojson"))
+      .then((r) => r.json() as Promise<GeoJSON.FeatureCollection<GeoJSON.LineString, { linha: string; cor?: string }>>)
+      .then((l) => {
+        if (!vivo) return;
+        const maiores = new Map<string, (typeof l.features)[number]>();
+        for (const f of l.features) {
+          const atual = maiores.get(f.properties.linha);
+          if (!atual || f.geometry.coordinates.length > atual.geometry.coordinates.length) maiores.set(f.properties.linha, f);
+        }
+        const rotas = [...maiores.values()].map((f) => {
+          const pontos = f.geometry.coordinates as [number, number][];
+          const dist = [0];
+          for (let i = 1; i < pontos.length; i++) dist.push(dist[i - 1] + Math.hypot(pontos[i][0] - pontos[i - 1][0], pontos[i][1] - pontos[i - 1][1]));
+          const element = document.createElement("div");
+          element.className = "trem";
+          element.setAttribute("aria-hidden", "true");
+          element.style.setProperty("--cor", f.properties.cor ?? "#0455a1");
+          element.innerHTML = '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="11" rx="4"/><path d="M3 7h10M6 13l-2 2M10 13l2 2"/></svg>';
+          return { pontos, dist, marker: new maplibregl.Marker({ element }).setLngLat(pontos[0]).addTo(map) };
+        });
+        trens = rotas.map((r) => r.marker);
+        const andar = (agora: number) => {
+          rotas.forEach((r, k) => {
+            const total = r.dist[r.dist.length - 1];
+            // vai e volta; velocidade visual, sem relação com a operação
+            const x = (agora * 0.000004 + k * 0.037) % (2 * total);
+            const d = x <= total ? x : 2 * total - x;
+            const i = Math.max(1, r.dist.findIndex((v) => v >= d));
+            const t = (d - r.dist[i - 1]) / (r.dist[i] - r.dist[i - 1] || 1);
+            const [a, b] = [r.pontos[i - 1], r.pontos[i]];
+            r.marker.setLngLat([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+          });
+          frame = requestAnimationFrame(andar);
+        };
+        frame = requestAnimationFrame(andar);
+      });
+    return () => {
+      vivo = false;
+      cancelAnimationFrame(frame);
+      trens.forEach((m) => m.remove());
+    };
+  }, [ready, fluxo]);
 
   // câmera: só quando o lugar muda
   const ultimo = places.at(-1);

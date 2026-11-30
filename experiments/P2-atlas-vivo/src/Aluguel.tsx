@@ -1,3 +1,4 @@
+import { fonte } from "./fonte";
 import { useEffect, useState } from "react";
 
 interface Dados {
@@ -17,7 +18,7 @@ export function Aluguel() {
   const [orcamento, setOrcamento] = useState(2500);
 
   useEffect(() => {
-    fetch("/gen/aluguel.json")
+    fetch(fonte("aluguel.json"))
       .then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? (r.json() as Promise<Dados>) : null))
       .then(setDados)
       .catch(() => setDados(null));

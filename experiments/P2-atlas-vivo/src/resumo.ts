@@ -16,6 +16,8 @@ export interface Item {
 }
 
 export interface Entrada {
+  /** sem a rede de ruas não há como calcular o caminho: não é o mesmo que não existir */
+  semRuas?: boolean;
   /** caminhada que a pessoa considera boa; 10 se não escolheu */
   limite?: number;
   /** minutos a pé; null = nada mapeado ao alcance; undefined = ainda calculando */
@@ -62,7 +64,10 @@ export function resumir(e: Entrada): Item[] {
     frase: `Estação ${e.estacao.nome} a ${distancia}`, curto: `${e.estacao.nome}, ${distancia}`,
     detalhe: "Distância em linha reta.",
   });
-  itens.push(servico("mercado", "mercado", e.mercado, limite), servico("farmacia", "farmácia", e.farmacia, limite));
+  const dia = [servico("mercado", "mercado", e.mercado, limite), servico("farmacia", "farmácia", e.farmacia, limite)];
+  itens.push(...(e.semRuas
+    ? dia.map((d): Item => ({ ...d, tom: "semdado", frase: `${d.rotulo}: só no site completo`, curto: "sem dado", detalhe: "Este arquivo não leva o mapa de ruas." }))
+    : dia));
 
   const agua = { id: "agua", grupo: "Riscos" as const, rotulo: "Inundação" };
   if (e.riscos === null) {

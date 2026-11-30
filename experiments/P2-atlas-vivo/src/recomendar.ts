@@ -1,3 +1,4 @@
+import { fonte } from "./fonte";
 import { describe, type Dados } from "./data";
 import { avaliar, estabilidade, servicos, valores, type Acesso, type Lugar, type Pesos, type Servico } from "./score";
 
@@ -28,12 +29,12 @@ async function json<T>(url: string): Promise<T | null> {
 }
 
 export async function loadBase(data: Dados): Promise<Base> {
-  const caminhada = await json<{ tipos: string[]; celulas: Record<string, Acesso[]> }>("/gen/caminhada.json");
+  const caminhada = await json<{ tipos: string[]; celulas: Record<string, Acesso[]> }>(fonte("caminhada.json"));
   if (!caminhada) throw new Error("Falta caminhada.json. Rode build_walk.py.");
   let tempos: Base["tempos"] = null;
-  const meta = await json<{ celulas: string[] }>("/gen/tempos.json");
+  const meta = await json<{ celulas: string[] }>(fonte("tempos.json"));
   if (meta) {
-    const bytes = new Uint8Array(await (await fetch("/gen/tempos.bin")).arrayBuffer());
+    const bytes = new Uint8Array(await (await fetch(fonte("tempos.bin"))).arrayBuffer());
     const ids = meta.celulas;
     if (bytes.length === ids.length ** 2) tempos = { ids, bytes, indice: new Map(ids.map((c, i) => [c, i])) };
   }

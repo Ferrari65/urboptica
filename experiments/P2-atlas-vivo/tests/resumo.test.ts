@@ -35,3 +35,8 @@ test("o ✓ segue o limite que a pessoa escolheu", () => {
   assert.equal(de("mercado", { ...base, limite: 5 })[0].tom, "bom");
   assert.equal(de("mercado", { ...base, mercado: 8, limite: 5 })[0].tom, "atencao");
 });
+test("sem a rede de ruas, não afirma que o serviço falta", () => {
+  const [mercado] = de("mercado", { ...base, mercado: null, semRuas: true });
+  assert.equal(mercado.tom, "semdado");
+  assert.doesNotMatch(mercado.frase, /Nenhum/);
+});
