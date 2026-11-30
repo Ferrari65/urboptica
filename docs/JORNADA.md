@@ -17,7 +17,7 @@ Avaliação minha, por capturas de tela. Nenhuma pessoa de fora testou ainda.
 
 1. ~~Filtros eliminatórios~~ feitos (serviços, transporte, inundação; "preferir menos ocorrências"). Falta escolher por tipo de crime.
 2. ~~Comparação com as linhas do resumo~~ feita. Investigar um "sem dado" de mercado e farmácia visto uma vez em Pinheiros e não reproduzido.
-3. Roubo e furto de celulares 2024–2026 (arquivos baixados; uma linha por objeto, contar boletins distintos; mostrar separado das demais ocorrências para não somar duas vezes).
+3. ~~Celulares 2024 e 2025~~ no painel de segurança. 2026 pendente: o arquivo baixado falha no CRC e o servidor derrubou o novo download.
 4. Redesenho dos painéis de detalhe, segurança em tela inteira e alagamento.
 5. Celular: motivos das sugestões sem depender de apontar; botões Projeto e Só mapa.
 6. Carregamento: medir em rede lenta antes de mudar formatos.

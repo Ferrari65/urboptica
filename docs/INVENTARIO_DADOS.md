@@ -20,3 +20,7 @@ Fora de uso: `ssp/*_2022.xlsx` e `*_2023.xlsx` (excluídos por decisão). O extr
 O extrato do OSM não tem checksum publicado; foi conferido por tamanho (383.087.019 bytes) e leitura completa.
 
 Cobertura, qualidade e limitações de cada camada estão nos registros dos experimentos.
+
+## Celulares subtraídos (30/11/2026)
+
+SSP-SP, `celularesSub/CelularesSubtraidos_<ano>.xlsx`. 2024 e 2025: 325.162 boletins distintos de furto ou roubo na capital; as 86 áreas desenhadas têm dado. Contamos boletins, não aparelhos. 2026: erro de CRC na cópia baixada. Reuso: mesma condição pendente das demais bases da SSP.

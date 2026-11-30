@@ -1,3 +1,4 @@
+import { BlocoCelulares } from "./BlocoCelulares";
 import { useState } from "react";
 import { mes } from "./data";
 import { serieSomada, taxa, totalizar, variacao, type Periodo, type Seguranca } from "./seguranca";
@@ -185,6 +186,8 @@ export function PainelSeguranca(p: Props) {
 
       </details>
 
+      <BlocoCelulares area={alvos[0]} nome={nomeDa(alvos[0])} />
+
       {fora.length > 0 && <p className="aviso">Fora desta soma, por privacidade ou falta de série: {fora.join(", ")}.</p>}
       <details className="metodo">
         <summary>Como ler estes números</summary>
@@ -194,7 +197,7 @@ export function PainelSeguranca(p: Props) {
           {dados.semPoligono.circunscricoes} delegacias, com {dados.semPoligono.registros_pct.toLocaleString("pt-BR")}% dos
           registros, não têm área desenhada: entram no total da cidade, não no mapa.
         </p>
-        <p>Dados históricos, não são ao vivo. Fonte: SSP-SP. Áreas e moradores: dadoscrimesp (CC BY-SA 4.0), Censo 2022. Furto e roubo de celular não estão separados nesta base.</p>
+        <p>Dados históricos, não são ao vivo. Fonte: SSP-SP. Áreas e moradores: dadoscrimesp (CC BY-SA 4.0), Censo 2022. O celular aparece à parte, no quadro acima.</p>
       </details>
     </article>
   );
