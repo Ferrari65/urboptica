@@ -11,7 +11,11 @@ Nada é versionado nem publicado. Licenças em [LICENCAS.md](LICENCAS.md). Data 
 | `ref/municipio_3550308.geojson` | servicodados.ibge.gov.br, API de malhas | não informada | pendente | `f1bdf75deb96e3f7a990387b2e74cde752ddb8e87eebe448de006e36926bb718` |
 | `ref/dc_delegacias.csv` | github.com/JeanBR1993/dadoscrimesp-dados | Censo 2022 | CC BY-SA 4.0 | `9adfb9e287d92064c1bed61c82b4e4226310f39b415d50cd86f08f0b2420a833` |
 | `ref/dc_ocorrencias_mensais.csv.gz` | idem | até set/2026 | CC BY-SA 4.0 | `61a8d4ca3c0f66560c0f225b8039909744ed7dcbd8e44e787968ef69eccb938d` |
+| `ref/sao-paulo-uf.osm.pbf` | download.openstreetmap.fr, extrato do estado de São Paulo | 29/11/2026 | ODbL | `d2370a0d6cb3c4a3e83970af1df01f5307e9d3bb489375bc94ef28147d7ba0fc` |
+| `cnefe/3550308_SAO_PAULO.zip` | ftp.ibge.gov.br, CNEFE do Censo 2022 | Censo 2022 (arquivo de 05/2024) | pendente | `6071947b633a096e093c7a04399ba6b24f8bcfef41b8d034c462cd70dc6fecc3` |
 
-Fora de uso: `ssp/*_2022.xlsx` e `*_2023.xlsx` (excluídos por decisão) e `ref/sudeste.osm.pbf` (**incompleto**, cerca de 250 de 865 MB).
+Fora de uso: `ssp/*_2022.xlsx` e `*_2023.xlsx` (excluídos por decisão). O extrato do Sudeste (Geofabrik) foi abandonado e apagado por lentidão.
+
+O extrato do OSM não tem checksum publicado; foi conferido por tamanho (383.087.019 bytes) e leitura completa.
 
 Cobertura, qualidade e limitações de cada camada estão nos registros dos experimentos.
