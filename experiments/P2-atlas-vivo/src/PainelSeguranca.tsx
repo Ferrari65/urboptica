@@ -73,6 +73,16 @@ export function PainelSeguranca(p: Props) {
           {pct(variacao(principal.atual, principal.anterior))} sobre o ano anterior
         </small>
       </div>
+      <p className="leitura">
+        {(() => {
+          const v = variacao(principal.atual, principal.anterior);
+          const maior = categorias.map((c) => [dados.categorias[c].nome.toLowerCase(), totalizar(dados, alvos[0], [c], periodo).atual] as const)
+            .sort((a, b) => b[1] - a[1])[0];
+          const onde = alvos[0] === null ? "Na cidade" : "Nesta área";
+          const mudou = v === null ? "não há base para comparar com o ano anterior" : Math.abs(v) < 5 ? "ficaram praticamente estáveis" : `${v > 0 ? "subiram" : "caíram"} ${Math.abs(v).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%`;
+          return `${onde}, os registros escolhidos ${mudou}. A categoria que mais pesa é ${maior[0]} (${n(maior[1])}).`;
+        })()}
+      </p>
       <button type="button" className="expandir" aria-pressed={cheia} onClick={() => setCheia(!cheia)}>
         {cheia ? "Voltar ao mapa" : "Tela inteira"}
       </button>

@@ -1,6 +1,33 @@
 /** Metadados de cada camada exibida. Mantenha em acordo com docs/INVENTARIO_DADOS.md e docs/LICENCAS.md. */
 export const camadas = [
   {
+    nome: "Suscetibilidade e risco",
+    origem: "Serviço Geológico do Brasil (geoportal.sgb.gov.br)",
+    atualizacao: "inundação 2019; enxurrada e corrida de massa 2013 a 2017",
+    cobertura: "município de São Paulo; 9 setores de risco",
+    qualidade: "modelo validado em campo, segundo o SGB",
+    limites: "tendência do terreno, não previsão; fora do polígono não é sem risco",
+    licenca: "pendente",
+  },
+  {
+    nome: "Histórico de alagamentos",
+    origem: "CGE, coletado pelo projeto yssgor/sp-alagamentos (código MIT)",
+    atualizacao: "01/2005 a 30/11/2026",
+    cobertura: "cidade, por subprefeitura (limites Urbis, CC BY-SA 4.0)",
+    qualidade: "pontos anotados pelo CGE, sobretudo em vias",
+    limites: "depende da chuva e da observação; não geocodificado",
+    licenca: "pendente",
+  },
+  {
+    nome: "Imagem e relevo",
+    origem: "Esri World Imagery; Mapzen Terrain Tiles",
+    atualizacao: "datas variam por local",
+    cobertura: "mundial",
+    qualidade: "imagem de alta resolução; relevo de cerca de 30 m",
+    limites: "não é imagem ao vivo",
+    licenca: "pendente",
+  },
+  {
     nome: "Segurança por área de delegacia",
     origem: "SSP-SP; áreas e moradores do dadoscrimesp (CC BY-SA 4.0)",
     atualizacao: "dados até 09/2026",

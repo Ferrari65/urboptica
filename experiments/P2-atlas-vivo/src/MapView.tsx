@@ -5,6 +5,7 @@ import { categorias, listaCategorias, marcador, type Categoria } from "./categor
 import type { Dados, Familia, Linha, Place } from "./data";
 import type { Entorno } from "./entorno";
 import { nomeDa } from "./linhas";
+import { coresHistorico, coresInundacao, type CamadasRisco } from "./PainelAmbiente";
 import { circulo, metros } from "./geo";
 import { tiposRaio, type NoRaio } from "./raio";
 import { themes, type Theme, type ThemeId } from "./themes";
@@ -37,6 +38,8 @@ interface MapProps {
   foco: NoRaio | null;
   aPe: ((ponto: [number, number]) => number | null) | null;
   opacidade: number;
+  ambiente: { camadas: CamadasRisco; ano: string; cortes: number[] } | null;
+  onSubprefeitura: (id: string) => void;
   /** muda para voltar à visão inicial */
   restaurar: number;
   onPick: (lng: number, lat: number) => void;
@@ -76,7 +79,7 @@ function dica(titulo: string, detalhe: string): HTMLElement {
 }
 
 export function MapView(props: MapProps) {
-  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar } = props;
+  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente } = props;
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const latest = useRef(props);
@@ -106,6 +109,16 @@ export function MapView(props: MapProps) {
         map.addSource(id, { type: "geojson", data: vazio });
       }
       map.addSource("hab-cells", { type: "geojson", data: data.cells });
+      // imagem e relevo entram por baixo de tudo que é do HABITAT; só são pedidos quando usados
+      map.addSource("hab-imagem", { type: "raster", tileSize: 256, maxzoom: 19,
+        tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+        attribution: "Imagem: Esri, Maxar, Earthstar Geographics" });
+      map.addSource("hab-dem", { type: "raster-dem", tileSize: 256, maxzoom: 14, encoding: "terrarium",
+        tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+        attribution: "Relevo: Mapzen Terrain Tiles" });
+      map.addLayer({ id: "hab-imagem", type: "raster", source: "hab-imagem", layout: { visibility: "none" },
+        paint: { "raster-saturation": -0.15, "raster-brightness-max": 0.92, "raster-fade-duration": 300 } }, first);
+      for (const id of ["hab-sub", "hab-susc", "hab-setores"]) map.addSource(id, { type: "geojson", data: vazio });
       map.addSource("hab-stations", { type: "geojson", data: stations });
       map.addSource("hab-city", { type: "geojson", data: "/gen/municipio.geojson" });
       map.addSource("hab-dp", { type: "geojson", data: "/gen/delegacias.geojson", promoteId: "id" });
@@ -125,6 +138,12 @@ export function MapView(props: MapProps) {
         paint: { "fill-opacity": 0.7, "fill-color": "#334", "fill-color-transition": { duration: 600 } } }, first);
       map.addLayer({ id: "hab-dp-borda", type: "line", source: "hab-dp", layout: { visibility: "none" },
         paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.6 } });
+      map.addLayer({ id: "hab-sub", type: "fill", source: "hab-sub", paint: { "fill-opacity": 0.55 } }, first);
+      map.addLayer({ id: "hab-sub-borda", type: "line", source: "hab-sub", paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.6 } });
+      map.addLayer({ id: "hab-susc", type: "fill", source: "hab-susc", paint: { "fill-opacity": 0.6,
+        "fill-color": ["match", ["get", "tipo"], "enxurrada", "#00e0c6", "corrida", "#ff9d5c",
+          ["match", ["get", "classe"], "Alta", coresInundacao.Alta, "Média", coresInundacao["Média"], coresInundacao.Baixa]] } }, first);
+      map.addLayer({ id: "hab-setores", type: "line", source: "hab-setores", paint: { "line-color": "#ff4d6d", "line-width": 3 } });
       map.addLayer({ id: "hab-city", type: "line", source: "hab-city", paint: { "line-width": 1.4, "line-opacity": 0.6 } });
       map.addLayer({ id: "hab-score", type: "fill-extrusion", source: "hab-score",
         paint: { "fill-extrusion-opacity": 0.7, "fill-extrusion-height-transition": { duration: 900 } } });
@@ -171,12 +190,20 @@ export function MapView(props: MapProps) {
       mostrar("hab-alcance", (p) => [`${p.t} min`, "de transporte público até aqui"]);
       mostrar("hab-rail", (p) => [String(p.rotulo), "trajeto de metrô ou trem"]);
       mostrar("hab-pin", (p) => [String(p.nome), "estação. Clique para ver o entorno."]);
+      mostrar("hab-susc", (p) => [`Suscetibilidade: ${p.tipo === "inundacao" ? `inundação ${String(p.classe).toLowerCase()}` : p.tipo}`, `Serviço Geológico do Brasil, ${p.ano}. Não é previsão.`]);
+      mostrar("hab-setores", (p) => ["Setor de risco mapeado", [p.tipologia, p.grau, p.local].filter(Boolean).join(" · ")]);
+      mostrar("hab-sub", (p) => [String(p.nome), "subprefeitura. Clique para ver o histórico."]);
       mostrar("hab-dp", (p) => [String(p.nome), "área de uma delegacia. Clique para ver os números."]);
       setReady(true);
     });
     map.on("click", (e) => {
       const atingidos = map.queryRenderedFeatures(e.point);
       if (atingidos.some((f) => f.layer.id.startsWith("poi-") || f.layer.id === "hab-locais")) return;
+      const sub = atingidos.find((f) => f.layer.id === "hab-sub");
+      if (sub) {
+        latest.current.onSubprefeitura(String(sub.properties.id));
+        return;
+      }
       const area = atingidos.find((f) => f.layer.id === "hab-dp");
       if (area) {
         latest.current.onArea(String(area.properties.id));
@@ -281,14 +308,48 @@ export function MapView(props: MapProps) {
     map.flyTo({ center: [-46.64, -23.57], zoom: 10.8, pitch: themes[latest.current.theme].pitch, bearing: -14, padding: 0, duration: reduced() ? 0 : 1500 });
   }, [ready, restaurar]);
 
+  // meio ambiente: os arquivos só são baixados quando o modo é aberto
+  const carregado = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    if (ambiente && !carregado.current) {
+      carregado.current = true;
+      for (const [fonte, arquivo] of [["hab-sub", "subprefeituras"], ["hab-susc", "suscetibilidade"], ["hab-setores", "setores_risco"]]) {
+        (map.getSource(fonte) as maplibregl.GeoJSONSource).setData(`/gen/${arquivo}.geojson`);
+      }
+    }
+    const ver = (id: string, v: boolean | undefined) => map.setLayoutProperty(id, "visibility", v ? "visible" : "none");
+    ver("hab-sub", ambiente?.camadas.historico);
+    ver("hab-sub-borda", ambiente?.camadas.historico);
+    ver("hab-setores", ambiente?.camadas.setores);
+    const tipos = ambiente ? (["inundacao", "enxurrada", "corrida"] as const).filter((k) => ambiente.camadas[k]) : [];
+    ver("hab-susc", tipos.length > 0);
+    map.setFilter("hab-susc", ["in", ["get", "tipo"], ["literal", tipos]]);
+    if (ambiente) {
+      map.setPaintProperty("hab-sub", "fill-color",
+        ["step", ["coalesce", ["get", ambiente.ano, ["get", "anos"]], 0], coresHistorico[0],
+          ...ambiente.cortes.flatMap((c, i) => [c, coresHistorico[i + 1]])] as unknown as Expr);
+    }
+  }, [ready, ambiente]);
+
   // aparência
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
     const t = themes[theme];
-    const escuro = theme === "pulso";
+    const escuro = theme === "pulso" || !!t.imagem;
     paintBase(map, t);
+    // na imagem, o desenho do mapa some e ficam só os nomes
+    for (const layer of map.getStyle().layers) {
+      if (layer.id.startsWith("hab-") || layer.id.startsWith("poi-") || layer.type === "symbol") continue;
+      map.setLayoutProperty(layer.id, "visibility", t.imagem ? "none" : "visible");
+    }
+    map.setLayoutProperty("hab-imagem", "visibility", t.imagem ? "visible" : "none");
+    map.setTerrain(t.relevo ? { source: "hab-dem", exaggeration: t.relevo } : null);
     map.setPaintProperty("hab-3d", "fill-extrusion-color", t.building);
+    // sobre a imagem os prédios ficam translúcidos para os telhados aparecerem
+    map.setPaintProperty("hab-3d", "fill-extrusion-opacity", t.imagem ? 0.5 : 0.85);
     map.setLayoutProperty("hab-3d", "visibility", t.pitch ? "visible" : "none");
     map.setPaintProperty("hab-city", "line-color", t.limit);
     map.setPaintProperty("hab-rail-glow", "line-opacity", escuro ? 0.65 : 0);

@@ -9,7 +9,7 @@ Impacto, esforço e dependências são estimativas.
 | 3 | V04 e ADR-009 | Alto | Baixo | | **Feito**; falta conferir 20 trajetos |
 | 4 | Safety: painel por área de delegacia, períodos, dia e horário, revisão dos 50 pontos | Alto | Médio | SSP | **Parte feita**: faltam celulares, residências e comércios, calor, distritos e preferências de crime na nota |
 | 4b | Modos de exploração, raio de proximidade, camadas e glossário | Alto | Médio | OSM, GTFS | **Feita** no protótipo |
-| 5 | Ambiente: vegetação, alagamento, deslizamento, temperatura | Alto | Médio a alto | Auditar MapBiomas, SGB, Cemaden, Landsat | Pendente |
+| 5 | Ambiente: suscetibilidade, setores e histórico de alagamentos | Alto | Médio | SGB, CGE, Urbis | **Parte feita**; vegetação, temperatura, chuva e ar pendentes |
 | 6 | Imobiliário: ITBI por região e ano | Alto | Médio | Download manual (a página recusa robôs) | Pendente |
 | 7 | Celular, acessibilidade, desempenho | Alto | Médio | | Pendente |
 | 8 | Relatório, link e favoritos | Médio | Médio | | Pendente |

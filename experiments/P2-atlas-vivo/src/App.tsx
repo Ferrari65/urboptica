@@ -12,6 +12,8 @@ import { nomeDa, numeroDa, tintaSobre } from "./linhas";
 import { MapView } from "./MapView";
 import { Projeto } from "./Projeto";
 import { celulaDe, descobrir, firmeza, loadBase, minutosEntre, sugestoes, type Base } from "./recomendar";
+import { riscosNoPonto, nomesRisco, type Suscetibilidade } from "./ambiente";
+import { coresHistorico, PainelAmbiente, type Alagamentos, type CamadasRisco, type Subprefeitura } from "./PainelAmbiente";
 import { PainelRaio } from "./PainelRaio";
 import { dentroDoRaio, type Local, type NoRaio } from "./raio";
 import { pesosIniciais, type Pesos } from "./score";
@@ -22,16 +24,17 @@ import { Icon } from "./ui";
 import type { Pois } from "./vizinhanca";
 
 const listaFamilias = Object.keys(familias) as Familia[];
-type Gaveta = "pesos" | "lugar" | "fontes" | "estilo" | "seguranca" | "camadas" | null;
-type Modo = "explorar" | "morar" | "seguranca" | "servicos" | "mobilidade";
+type Gaveta = "pesos" | "lugar" | "fontes" | "estilo" | "seguranca" | "camadas" | "ambiente" | null;
+type Modo = "explorar" | "morar" | "seguranca" | "servicos" | "mobilidade" | "ambiente";
 const modos: [Modo, string, string][] = [
   ["explorar", "Explorar", "Mapa limpo para navegar. Clique em um ponto para ver o entorno."],
   ["morar", "Onde morar", "Áreas coloridas pelo quanto combinam com o que você pediu."],
   ["seguranca", "Segurança", "Registros de ocorrências por área de delegacia."],
   ["servicos", "Serviços", "Mercados, saúde, escolas e outros. Ligue os tipos à direita."],
   ["mobilidade", "Mobilidade", "Metrô, trem e até onde se chega a partir de um ponto."],
+  ["ambiente", "Alagamento e risco", "Onde o terreno tende a inundar e quantos alagamentos já foram registrados."],
 ];
-const emBreve = ["Imóveis", "Meio ambiente", "Obras"];
+const emBreve = ["Imóveis", "Obras"];
 const coresTotal = ["#1b3a5c", "#245f8a", "#2f8fa8", "#7cc8b0", "#e6f5b0"];
 const coresVariacao = ["#2166ac", "#92c5de", "#6b7280", "#f4a582", "#b2182b"];
 
@@ -99,6 +102,12 @@ export function App() {
   const [selecionadas, setSelecionadas] = useState<string[]>([]);
   const [opacidade, setOpacidade] = useState(1);
   const [restaurar, setRestaurar] = useState(0);
+  const [alag, setAlag] = useState<Alagamentos | null>(null);
+  const [subs, setSubs] = useState<Subprefeitura[]>([]);
+  const [susc, setSusc] = useState<Suscetibilidade | null>(null);
+  const [sub, setSub] = useState<string | null>(null);
+  const [anoAlag, setAnoAlag] = useState("2025");
+  const [camadasRisco, setCamadasRisco] = useState<CamadasRisco>({ inundacao: true, enxurrada: false, corrida: false, setores: true, historico: false });
 
   useEffect(() => {
     loadData().then(setData).catch((e: Error) => setErro(e.message));
@@ -115,6 +124,16 @@ export function App() {
         setAreas(new Map(g.features.map((f) => [f.properties.id, f.properties])));
       })
       .catch(() => setErro("Falta seguranca.json. Rode build_safety.py."));
+  }, []);
+  useEffect(() => {
+    const json = <T,>(u: string) => fetch(u).then((r) => r.json() as Promise<T>);
+    Promise.all([json<Alagamentos>("/gen/alagamentos.json"), json<{ features: { properties: Subprefeitura }[] }>("/gen/subprefeituras.geojson"), json<Suscetibilidade>("/gen/suscetibilidade.geojson")])
+      .then(([al, g, s]) => {
+        setAlag(al);
+        setSubs(g.features.map((f) => f.properties));
+        setSusc(s);
+      })
+      .catch(() => setErro("Faltam os dados de alagamento. Rode build_environment.py."));
   }, []);
   useEffect(() => {
     if (data) loadBase(data).then(setBase).catch((e: Error) => setErro(e.message));
@@ -225,12 +244,17 @@ export function App() {
       : null),
     [centro?.lng, centro?.lat, raioLigado, raioM, noRaio, ocultos],
   );
+  const mapaAmbiente = useMemo(() => {
+    if (modo !== "ambiente") return null;
+    const valores = subs.map((s) => s.anos[anoAlag] ?? 0);
+    return { camadas: camadasRisco, ano: anoAlag, cortes: cortes(valores) };
+  }, [modo, camadasRisco, anoAlag, subs]);
   const trocarModo = (m: Modo) => {
     setModo(m);
     setLocalFoco(null);
-    setGaveta(m === "seguranca" ? "seguranca" : m === "morar" ? "pesos" : null);
+    setGaveta(m === "seguranca" ? "seguranca" : m === "morar" ? "pesos" : m === "ambiente" ? "ambiente" : null);
     if (m === "servicos") setVisiveis(new Set(["mercado", "farmacia", "saude", "escola"]));
-    if (m === "explorar" || m === "morar" || m === "seguranca") setVisiveis(new Set());
+    if (m === "explorar" || m === "morar" || m === "seguranca" || m === "ambiente") setVisiveis(new Set());
     if (m === "mobilidade") {
       setTrilhos(true);
       setCamada("transporte");
@@ -262,6 +286,7 @@ export function App() {
         places={abertos} destinos={pontos} notas={notas} alcance={alcance}
         entorno={foco && camada === "pe" ? (entornoFoco ?? null) : null}
         seguranca={mapaSeguranca} raio={raio} foco={localFoco} aPe={entornoFoco?.aPe ?? null} opacidade={opacidade} restaurar={restaurar}
+        ambiente={mapaAmbiente} onSubprefeitura={(id) => { setSub((old) => (old === id ? null : id)); setGaveta("ambiente"); }}
         onArea={(id) => {
           setSelecionadas((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old.slice(-2), id]));
           setGaveta("seguranca");
@@ -356,6 +381,16 @@ export function App() {
               {comparing && places.length < 4 && (
                 <p className="aviso">Clique no mapa ou busque outro endereço. {places.length} de 4 lugares.</p>
               )}
+              {!comparing && susc && places[0] && (
+                <p className="leitura">
+                  {(() => {
+                    const r = riscosNoPonto(susc, places[0].lng, places[0].lat);
+                    return r.length
+                      ? `Atenção: este ponto está em área com suscetibilidade a ${r.map((x) => `${nomesRisco[x.tipo]} (${x.classe.toLowerCase()}, SGB ${x.ano})`).join(" e ")}.`
+                      : "Este ponto está fora das áreas de suscetibilidade mapeadas pelo SGB. Isso não garante que não alague.";
+                  })()}
+                </p>
+              )}
               {!comparing && raioLigado && (
                 <PainelRaio raio={raioM} dentro={noRaio} ocultos={ocultos} onRaio={setRaioM} onOcultos={setOcultos} onAbrir={setLocalFoco} />
               )}
@@ -372,6 +407,10 @@ export function App() {
             <PainelSeguranca dados={seg} areas={areas} categorias={categoriasCrime} periodo={periodo} medida={medida}
               selecionadas={selecionadas} onCategorias={setCategoriasCrime} onPeriodo={setPeriodo} onMedida={setMedida}
               onLimpar={() => setSelecionadas([])} />
+          )}
+          {gaveta === "ambiente" && alag && (
+            <PainelAmbiente dados={alag} ano={anoAlag} camadas={camadasRisco} area={subs.find((s) => s.id === sub) ?? null}
+              onAno={setAnoAlag} onCamadas={setCamadasRisco} />
           )}
           {gaveta === "camadas" && (
             <article>
@@ -433,6 +472,24 @@ export function App() {
             </article>
           )}
         </aside>
+      )}
+
+      {modo === "ambiente" && mapaAmbiente && (
+        <section className="legenda" aria-label="Como ler o mapa">
+          <b>Risco de água e solo</b>
+          <ul>
+            {camadasRisco.inundacao && (["Alta", "Média", "Baixa"] as const).map((c, i) => (
+              <li key={c}><i style={{ background: ["#2a78d6", "#6da7ec", "#cde2fb"][i] }} />inundação: tendência {c.toLowerCase()}</li>
+            ))}
+            {camadasRisco.enxurrada && <li><i style={{ background: "#00e0c6" }} />suscetível a enxurrada</li>}
+            {camadasRisco.corrida && <li><i style={{ background: "#ff9d5c" }} />suscetível a corrida de massa</li>}
+            {camadasRisco.setores && <li><i style={{ background: "transparent", border: "2px solid #ff4d6d" }} />setor de risco mapeado</li>}
+            {camadasRisco.historico && coresHistorico.map((cor, i) => (
+              <li key={cor}><i style={{ background: cor }} />{i === 0 ? `menos de ${mapaAmbiente.cortes[0]}` : i === 4 ? `${mapaAmbiente.cortes[3]} ou mais` : `${mapaAmbiente.cortes[i - 1]} a ${mapaAmbiente.cortes[i]}`} registros em {anoAlag}</li>
+            ))}
+          </ul>
+          <p className="sub">Sem cor não quer dizer sem risco. SGB e CGE.</p>
+        </section>
       )}
 
       {modo === "seguranca" && mapaSeguranca && (

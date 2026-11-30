@@ -277,6 +277,32 @@ main[data-tema="pulso"] .barras i { background: linear-gradient(#5ce1ff, #2547a8
 .frase, .gaveta { top: 148px; }
 .frase ~ .gaveta, .marcadores { top: 244px; }
 
+/* menos cartum: cantos retos, traço fino, rótulos de instrumento */
+main[data-tema="pulso"], main[data-tema="satelite"], main[data-tema="relevo"] {
+  --papel: rgba(7, 11, 17, .86); --tinta: #e6edf5; --sub: #8a99ad; --fio: rgba(160, 190, 220, .18); --marca: #7ee7ff; --foco: #7ee7ff; color-scheme: dark;
+}
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) :is(.topo, .modos, .frase, .gaveta, .legenda, .trajeto, .guia, .dock, .achados, .projeto, .contexto, .marcadores button) {
+  background: var(--papel); border: 1px solid var(--fio); border-radius: 4px; box-shadow: 0 18px 50px -24px #000; backdrop-filter: blur(16px) saturate(1.2);
+}
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) :is(button, select, input, .destaque, .aviso, .leitura, .bento div, .modos button) { border-radius: 3px; box-shadow: none; }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) :is(.palavra, .modos button, .raios button, .alternar button)[aria-pressed="true"] { background: rgba(126, 231, 255, .14); color: var(--marca); border: 1px solid var(--marca); }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .palavra { border-width: 1px; border-style: solid; border-color: var(--fio); }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .destaque { background: transparent; padding: 4px 0 12px; border-bottom: 1px solid var(--marca); }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .destaque strong { color: var(--tinta); font-weight: 600; text-shadow: none; letter-spacing: -.02em; }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) h2 { font-weight: 600; }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .gaveta h3 { border-bottom-width: 1px; border-color: var(--fio); font-weight: 600; color: var(--sub); }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) :is(.categorias i, .horizontais i, .barras i) { background: #3987e5; border-radius: 0 2px 2px 0; }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .barras i { border-radius: 2px 2px 0 0; }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .barras button[aria-pressed="true"] i { background: var(--marca); }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) :is(.guia button, .guia li::before) { background: var(--marca); color: #04121a; border-radius: 3px; }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .logo span { border-radius: 2px; transform: rotate(45deg); animation: none; width: 18px; height: 18px; border-width: 5px; }
+.leitura { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--fio); border-left: 1px solid var(--fio); font-size: 14px; line-height: 1.5; background: rgba(126, 160, 200, .08); }
+.ponta { border-radius: 3px; }
+.estilos { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .marcadores button[aria-pressed="true"] { color: var(--tinta); border-color: var(--marca); }
+main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .marcadores > p { background: var(--papel); color: var(--sub); }
+
 @keyframes desce { from { opacity: 0; transform: translateY(-16px); } }
 @keyframes entra { from { opacity: 0; transform: translateX(-28px); } }
 @keyframes salta { from { opacity: 0; transform: scale(.6); } }
