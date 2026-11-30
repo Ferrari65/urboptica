@@ -1,4 +1,4 @@
-import { fonte } from "./fonte";
+import { arquivoUnico, fonte } from "./fonte";
 import { useEffect, useId, useState } from "react";
 import { criarBusca, type Ler, type Resultado } from "./busca";
 import type { Dados } from "./data";
@@ -47,8 +47,14 @@ export function Busca({ data, onEscolher }: { data: Dados; onEscolher: (lng: num
     const espera = setTimeout(() => {
       const estacoes: Item[] = data.stations.features
         .filter((s) => plain(s.properties.nome).includes(plain(texto.trim())))
-        .slice(0, 2)
+        .slice(0, arquivoUnico() ? 8 : 2)
         .map((s) => ({ titulo: s.properties.nome, detalhe: "estação", lng: s.geometry.coordinates[0], lat: s.geometry.coordinates[1], endereco: null }));
+      if (arquivoUnico()) {
+        setItens(estacoes);
+        setAtivo(0);
+        setEstado("parado");
+        return;
+      }
       enderecos.buscar(texto, 6)
         .then((lista) => {
           if (!atual) return;
@@ -76,9 +82,9 @@ export function Busca({ data, onEscolher }: { data: Dados; onEscolher: (lng: num
 
   return (
     <form className="busca" role="search" onSubmit={(e) => { e.preventDefault(); if (itens[ativo]) escolher(itens[ativo]); }}>
-      <label className="sr" htmlFor="busca">Buscar endereço, CEP ou estação</label>
+      <label className="sr" htmlFor="busca">{arquivoUnico() ? "Buscar estação" : "Buscar endereço, CEP ou estação"}</label>
       <input
-        id="busca" type="search" value={texto} autoComplete="off" placeholder="Rua e número, CEP ou estação"
+        id="busca" type="search" value={texto} autoComplete="off" placeholder={arquivoUnico() ? "Estação de metrô ou trem" : "Rua e número, CEP ou estação"}
         role="combobox" aria-expanded={aberta} aria-controls={id} aria-activedescendant={itens[ativo] ? `${id}-${ativo}` : undefined}
         onChange={(e) => setTexto(e.target.value)}
         onKeyDown={(e) => {
@@ -100,7 +106,7 @@ export function Busca({ data, onEscolher }: { data: Dados; onEscolher: (lng: num
           ))}
           {!itens.length && (
             <li className="sub" role="status">
-              {estado === "buscando" ? "Procurando" : estado === "falhou" ? "Busca indisponível. Rode build_index.py." : "Nada encontrado. Confira o nome da rua."}
+              {estado === "buscando" ? "Procurando" : estado === "falhou" ? "Busca indisponível. Rode build_index.py." : arquivoUnico() ? "Este arquivo busca só estações. Para outro lugar, clique no mapa." : "Nada encontrado. Confira o nome da rua."}
             </li>
           )}
         </ul>
