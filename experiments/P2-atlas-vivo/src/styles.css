@@ -68,7 +68,7 @@ input[type="search"]:focus { border-color: var(--tinta); }
 .acoes button, .acao { padding: 7px 12px; font-weight: 800; border: 2px solid var(--tinta); border-radius: 8px; }
 .acao { width: 100%; }
 .acoes button:hover, .acao:hover, .acoes button[aria-pressed="true"], .acao[aria-pressed="true"] { background: var(--marca); color: #111; }
-.destaque { padding: 14px 16px; border-radius: 12px; background: #111; color: #fff; border-bottom: 8px solid var(--marca); }
+.destaque { padding: 14px 16px; background: #111; color: #fff; border-bottom: 8px solid var(--marca); }
 .destaque p, .destaque small { display: block; color: #e6e6e0; }
 .destaque strong { display: block; margin-top: 8px; font-size: 36px; font-weight: 900; line-height: 1; color: var(--marca); }
 .aviso { margin: 10px 0; padding: 8px 10px; background: #fff3b0; color: #111; border-radius: 8px; font-size: 13px; font-weight: 600; }
@@ -156,7 +156,8 @@ main[data-tema="noite"] .faixa input { accent-color: var(--marca); }
 .alvo { border: 3px solid #111; }
 .alvo::before { content: ""; position: absolute; inset: -14px; border: 3px solid #111; border-radius: 50%; animation: onda 2s ease-out infinite; pointer-events: none; }
 .alvo.trabalho { background: #111; color: var(--marca); }
-.ponta { max-width: 190px; padding: 3px 9px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: #fff; color: #111; border: 2px solid var(--cor); border-left-width: 8px; border-radius: 8px; font-size: 12px; font-weight: 700; pointer-events: none; }
+.ponta { max-width: 190px; padding: 3px 9px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: #fff; color: #111; border: 2px solid var(--cor); border-radius: 8px; font-size: 12px; font-weight: 700; pointer-events: none; }
+.ponta::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--cor); }
 .dica .maplibregl-popup-content { padding: 8px 12px; border: 2px solid #111; border-radius: 10px; color: #111; background: #fff; font: 13px/1.35 Figtree, sans-serif; }
 .dica b, .dica span { display: block; max-width: 220px; }
 .map .maplibregl-ctrl-bottom-left { display: flex; gap: 8px; align-items: flex-end; left: 8px; bottom: 140px; }
