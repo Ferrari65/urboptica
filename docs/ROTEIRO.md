@@ -5,7 +5,7 @@ Impacto, esforço e dependências são estimativas.
 | Etapa | Entrega | Impacto | Esforço | Depende de | Situação |
 |---|---|---|---|---|---|
 | 1 | Busca por endereço, CEP e reversa | Alto | Médio | CNEFE | **Feita** no protótipo |
-| 2 | Caminhada real até serviços; comparar 3+ lugares; dois ou mais destinos | Alto | Médio | MOTIS ou grafo próprio | Próxima |
+| 2 | Caminhada real, até 4 lugares, até 3 destinos, isócronas e nota nova | Alto | Médio | OSM, matriz R5 | **Feita** no protótipo; bicicleta e carro pendentes |
 | 3 | Fechar V04; ADR do motor | Alto | Baixo | OTP em execução | Em andamento |
 | 4 | Safety: todas as categorias oficiais, filtros por período, revisão dos 50 pontos | Alto | Médio | SSP (outras bases a confirmar) | Pendente |
 | 5 | Ambiente: vegetação, alagamento, deslizamento, temperatura | Alto | Médio a alto | Auditar MapBiomas, SGB, Cemaden, Landsat | Pendente |
@@ -23,7 +23,7 @@ Impacto, esforço e dependências são estimativas.
 **O que mudou de ideia**
 - Arquivos estáticos pré-calculados dão conta de endereço, nota e tempo de viagem. Hoje não vejo motivo para PostGIS no primeiro lançamento.
 - O pré-cálculo de tempos funciona, mas a resolução de 0,7 km² é grosseira para quem mora perto de uma estação.
-- A nota satura: dezenas de áreas empatam em 100. Contagem "suficiente" precisa virar tempo a pé até o serviço.
+- A nota que saturava foi trocada (ver METODOLOGIA_NOTA.md); falta calibrar com usuários.
 
 **Mais útil:** "onde consigo morar dados os meus destinos" e o dossiê do endereço.
 

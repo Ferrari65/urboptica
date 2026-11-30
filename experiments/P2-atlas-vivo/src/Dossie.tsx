@@ -1,27 +1,100 @@
 import { categorias, Glifo } from "./categorias";
 import { distancia, familias, mes, type Familia, type Meta, type Place } from "./data";
+import type { Entorno } from "./entorno";
 import { nomeDa, numeroDa, tintaSobre } from "./linhas";
-import type { Proximo } from "./vizinhanca";
+import { minutosEntre, celulaDe, type Base } from "./recomendar";
 
 export const titulo = (p: Place) => p.endereco ?? `Perto de ${p.near[0].station.properties.nome}`;
 
 const lista = Object.keys(familias) as Familia[];
-const count = (p: Place, f: Familia) =>
-  p.cell ? (p.cell[f]?.toLocaleString("pt-BR") ?? "< 5") : "sem dado";
+const count = (p: Place, f: Familia) => (p.cell ? (p.cell[f]?.toLocaleString("pt-BR") ?? "< 5") : "sem dado");
 
-export function Dossie({ place, meta, familia, proximos }: { place: Place; meta: Meta; familia: Familia | null; proximos: Proximo[] }) {
-  const [first, ...rest] = place.near;
-  const aPe = first.metros < 30;
+export interface Destino { nome: string; ponto: [number, number] }
+export type Camada = "pe" | "transporte";
+
+function tempos(base: Base, p: Place, d: Destino): string {
+  const m = minutosEntre(base, celulaDe(base, p.lng, p.lat), celulaDe(base, ...d.ponto));
+  return m === null ? "mais de 60 min" : `${m} min`;
+}
+
+interface Props {
+  place: Place;
+  meta: Meta;
+  base: Base;
+  familia: Familia | null;
+  entorno: Entorno | null | undefined;
+  destinos: Destino[];
+  camada: Camada;
+  minuto: number;
+  onCamada: (c: Camada) => void;
+  onRever: () => void;
+}
+
+export function Dossie({ place, meta, base, familia, entorno, destinos, camada, minuto, onCamada, onRever }: Props) {
+  const [first] = place.near;
+  const maximo = camada === "pe" ? 15 : 60;
   return (
     <article>
       <div className="destaque">
         <p>{place.endereco ? "Endereço" : "Lugar"}</p>
         <h2>{titulo(place)}</h2>
-        <strong>{aPe ? "Na estação" : distancia(first.metros)}</strong>
-        <small>{aPe ? `sobre a estação ${first.station.properties.nome}` : `até a estação ${first.station.properties.nome}, em linha reta`}</small>
+        <small>Estação {first.station.properties.nome} a {distancia(first.metros)} em linha reta</small>
       </div>
 
-      <h3>Trilhos</h3>
+      <h3>Até onde se chega</h3>
+      <div className="alternar" role="group" aria-label="Modo de deslocamento">
+        <button type="button" aria-pressed={camada === "pe"} onClick={() => onCamada("pe")}>A pé</button>
+        <button type="button" aria-pressed={camada === "transporte"} disabled={!base.tempos} onClick={() => onCamada("transporte")}>
+          Transporte público
+        </button>
+      </div>
+      <div className="relogio">
+        <strong>{Math.min(minuto, maximo)}</strong><span>min</span>
+        <i style={{ width: `${(Math.min(minuto, maximo) / maximo) * 100}%` }} />
+        <button type="button" onClick={onRever}>Rever</button>
+      </div>
+      <ul className="escala-tempo">
+        {(camada === "pe"
+          ? [["#d9ff5c", "até 5 min"], ["#3ddc97", "6 a 10"], ["#22b8e6", "11 a 15"]]
+          : [["#d9ff5c", "até 15 min"], ["#3ddc97", "16 a 30"], ["#22b8e6", "31 a 45"], ["#7c5cff", "46 a 60"]]
+        ).map(([cor, texto]) => <li key={texto}><i style={{ background: cor }} />{texto}</li>)}
+      </ul>
+
+      {destinos.length > 0 && (
+        <>
+          <h3>Até seus destinos</h3>
+          <ul className="destinos-lista">
+            {destinos.map((d, i) => (
+              <li key={i}><span className="numero">{i + 1}</span><span>{d.nome}</span><em>{tempos(base, place, d)}</em></li>
+            ))}
+          </ul>
+          <p className="fonte">Transporte público, horários programados, saída às 8h. Calculado entre áreas de 0,7 km².</p>
+        </>
+      )}
+
+      <h3>A pé daqui</h3>
+      {entorno === undefined && <p className="sub" role="status">Calculando caminhos pelas ruas</p>}
+      {entorno === null && <p className="aviso">Não há rua mapeada junto deste ponto. Isso não quer dizer que não há serviços.</p>}
+      {entorno && (
+        <ul className="entorno">
+          {entorno.proximos.map((p, i) => (
+            <li key={p.tipo} style={{ animationDelay: `${i * 90}ms` }}>
+              <Glifo tipo={p.tipo} />
+              <span>
+                <b>{p.nome || categorias[p.tipo].um}</b>
+                <small>{categorias[p.tipo].um} · {p.perto} a até 1,2 km</small>
+              </span>
+              <em>{p.minutos} min<small>{distancia(p.metros)}</small></em>
+            </li>
+          ))}
+        </ul>
+      )}
+      {entorno && entorno.proximos.length < 6 && (
+        <p className="sub">Tipos que faltam não têm registro alcançável no mapa. Podem existir.</p>
+      )}
+      <p className="fonte">Caminho pela rede de ruas do OpenStreetMap a 4,3 km/h. Não considera ladeira, calçada ou travessia.</p>
+
+      <h3>Metrô e trem</h3>
       <ul className="linhas">
         {place.linhas.map((l) => (
           <li key={l.id}>
@@ -36,78 +109,75 @@ export function Dossie({ place, meta, familia, proximos }: { place: Place; meta:
           </li>
         ))}
       </ul>
-      <p className="sub">
-        {rest.map((r) => `${r.station.properties.nome} a ${distancia(r.metros)}`).join(", ")}
-      </p>
-
-      <h3>O que há em volta</h3>
-      <ul className="entorno">
-        {proximos.map((p, i) => (
-          <li key={p.tipo} style={{ animationDelay: `${i * 90}ms` }}>
-            <Glifo tipo={p.tipo} />
-            <span>
-              <b>{p.nome || categorias[p.tipo].um}</b>
-              <small>{categorias[p.tipo].um} · {p.ate800} a até 800 m</small>
-            </span>
-            <em>{distancia(p.metros)}</em>
-          </li>
-        ))}
-      </ul>
-      <p className="fonte">OpenStreetMap, distâncias em linha reta. O mapa colaborativo pode estar incompleto.</p>
 
       <h3>Ocorrências registradas</h3>
       <dl className="bento">
         {lista.map((f) => (
-          <div key={f} data-ativo={f === familia}>
-            <dt>{familias[f]}</dt>
-            <dd>{count(place, f)}</dd>
-          </div>
+          <div key={f} data-ativo={f === familia}><dt>{familias[f]}</dt><dd>{count(place, f)}</dd></div>
         ))}
       </dl>
-      {place.cell?.baixa_precisao && (
-        <p className="aviso">Precisão baixa: boa parte destes registros se concentra em poucos pontos.</p>
-      )}
+      {place.cell?.baixa_precisao && <p className="aviso">Precisão baixa: boa parte destes registros se concentra em poucos pontos.</p>}
       <p className="fonte">
-        SSP-SP, {mes(meta.inicio)} a {mes(meta.fim)}, hexágono de cerca de 0,7 km². Registros sem coordenada ficam de
-        fora. Ocorrência não é vítima, há subnotificação, e o número não diz se um lugar é seguro.
+        SSP-SP, {mes(meta.inicio)} a {mes(meta.fim)}, área de cerca de 0,7 km². Registros sem coordenada ficam de fora.
+        Ocorrência não é vítima, há subnotificação, e o número não diz se um lugar é seguro.
       </p>
-      <p className="fonte">Trilhos: GTFS da SPTrans de {meta.gtfs}, intervalos programados.</p>
-      <p className="fonte">Ainda não calculado: tempo até o trabalho, serviços em 15 minutos e preço de imóveis.</p>
     </article>
   );
 }
 
-export function Comparacao({ places }: { places: Place[] }) {
+interface Linha { rotulo: string; valores: string[] }
+
+export function Comparacao({ places, base, destinos, entornos, onRemover }: {
+  places: Place[];
+  base: Base;
+  destinos: Destino[];
+  entornos: (Entorno | null | undefined)[];
+  onRemover: (i: number) => void;
+}) {
+  const linhas: Linha[] = [
+    ...destinos.map((d, i) => ({ rotulo: `Até destino ${i + 1}`, valores: places.map((p) => tempos(base, p, d)) })),
+    ...(["mercado", "farmacia", "saude", "escola", "parque", "academia"] as const).map((tipo) => ({
+      rotulo: `${categorias[tipo].um} a pé`,
+      valores: places.map((_, i) => {
+        const e = entornos[i];
+        if (e === undefined) return "calculando";
+        const p = e?.proximos.find((x) => x.tipo === tipo);
+        return p ? `${p.minutos} min` : "sem registro";
+      }),
+    })),
+    { rotulo: "Estação, em linha reta", valores: places.map((p) => distancia(p.near[0].metros)) },
+    { rotulo: "Linhas na estação", valores: places.map((p) => String(p.linhas.length)) },
+    ...lista.map((f) => ({ rotulo: familias[f], valores: places.map((p) => count(p, f)) })),
+  ];
   return (
     <article>
-      <div className="duo">
-        {places.map((p, i) => (
-          <div key={i}>
-            <span className="letra">{"AB"[i]}</span>
-            <h2>{titulo(p)}</h2>
-          </div>
-        ))}
-      </div>
-      <table>
-        <tbody>
-          <tr>
-            <th scope="row">Até a estação</th>
-            {places.map((p, i) => <td key={i}>{p.near[0].metros < 30 ? "no local" : distancia(p.near[0].metros)}</td>)}
-          </tr>
-          <tr>
-            <th scope="row">Linhas na estação</th>
-            {places.map((p, i) => <td key={i}>{p.linhas.length}</td>)}
-          </tr>
-          {lista.map((f) => (
-            <tr key={f}>
-              <th scope="row">{familias[f]}</th>
-              {places.map((p, i) => <td key={i}>{count(p, f)}</td>)}
+      <h2>Comparação</h2>
+      <div className="rolagem">
+        <table className="comparacao">
+          <thead>
+            <tr>
+              <th scope="col"><span className="sr">Indicador</span></th>
+              {places.map((p, i) => (
+                <th scope="col" key={i}>
+                  <span className="letra">{"ABCD"[i]}</span>
+                  {titulo(p)}
+                  <button type="button" onClick={() => onRemover(i)}>remover</button>
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {linhas.map((l) => (
+              <tr key={l.rotulo}>
+                <th scope="row">{l.rotulo}</th>
+                {l.valores.map((v, i) => <td key={i}>{v}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="fonte">
-        Contagens de 12 meses na SSP-SP. Áreas com mais circulação de pessoas tendem a registrar mais. Não é um ranking.
+        Ocorrências em 12 meses na SSP-SP; áreas de maior circulação registram mais. Não é um ranking de segurança.
       </p>
     </article>
   );

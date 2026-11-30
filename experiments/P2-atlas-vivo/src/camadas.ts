@@ -1,6 +1,15 @@
 /** Metadados de cada camada exibida. Mantenha em acordo com docs/INVENTARIO_DADOS.md e docs/LICENCAS.md. */
 export const camadas = [
   {
+    nome: "Caminhada e serviços",
+    origem: "OpenStreetMap: ruas e locais",
+    atualizacao: "extrato de 29/11/2026",
+    cobertura: "região metropolitana",
+    qualidade: "mapa colaborativo, completude varia",
+    limites: "sem ladeira, calçada ou travessia; ausência no mapa não prova ausência",
+    licenca: "ODbL, com atribuição",
+  },
+  {
     nome: "Endereços",
     origem: "IBGE, CNEFE do Censo 2022",
     atualizacao: "arquivo de 05/2024",
