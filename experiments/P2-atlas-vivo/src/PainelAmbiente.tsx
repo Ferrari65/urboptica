@@ -12,8 +12,6 @@ export interface Alagamentos {
 export interface Subprefeitura { id: string; nome: string; anos: Record<string, number> }
 export interface CamadasRisco { inundacao: boolean; enxurrada: boolean; corrida: boolean; setores: boolean; historico: boolean }
 
-export const coresInundacao = { Baixa: "#256abf", "Média": "#5598e7", Alta: "#cde2fb" };
-export const coresHistorico = ["#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"];
 
 interface Props {
   dados: Alagamentos;

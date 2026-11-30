@@ -1,3 +1,4 @@
+import { fundoClaro, inundacao, rampa } from "./cores";
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useRef, useState } from "react";
@@ -5,7 +6,7 @@ import { categorias, listaCategorias, marcador, type Categoria } from "./categor
 import type { Dados, Familia, Linha, Place } from "./data";
 import type { Entorno } from "./entorno";
 import { nomeDa } from "./linhas";
-import { coresHistorico, coresInundacao, type CamadasRisco } from "./PainelAmbiente";
+import { type CamadasRisco } from "./PainelAmbiente";
 import { circulo, metros } from "./geo";
 import { tiposRaio, type NoRaio } from "./raio";
 import { themes, type Theme, type ThemeId } from "./themes";
@@ -46,6 +47,10 @@ interface MapProps {
   tematico: boolean;
   /** destaque em movimento nas linhas (modo Mobilidade) */
   fluxo: boolean;
+  /** melhores áreas no modo Onde morar */
+  sugestoes: { h3: string; lng: number; lat: number; nota: number; nome: string; motivos: string[] }[] | null;
+  destaque: string | null;
+  onDestaque: (h3: string | null) => void;
   /** muda para voltar à visão inicial */
   restaurar: number;
   onPick: (lng: number, lat: number) => void;
@@ -85,7 +90,7 @@ function dica(titulo: string, detalhe: string): HTMLElement {
 }
 
 export function MapView(props: MapProps) {
-  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente, imoveis, tematico, fluxo } = props;
+  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente, imoveis, tematico, fluxo, sugestoes, destaque } = props;
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const latest = useRef(props);
@@ -166,7 +171,7 @@ export function MapView(props: MapProps) {
       map.addLayer({ id: "hab-sub-borda", type: "line", source: "hab-sub", paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.6 } });
       map.addLayer({ id: "hab-susc", type: "fill", source: "hab-susc", paint: { "fill-opacity": 0.6,
         "fill-color": ["match", ["get", "tipo"], "enxurrada", "#00e0c6", "corrida", "#ff9d5c",
-          ["match", ["get", "classe"], "Alta", coresInundacao.Alta, "Média", coresInundacao["Média"], coresInundacao.Baixa]] } }, first);
+          ["match", ["get", "classe"], "Alta", "#0d366b", "Média", "#256abf", "#6da7ec"]] } }, first);
       map.addLayer({ id: "hab-setores-area", type: "fill", source: "hab-setores", paint: { "fill-pattern": "hachura-alerta" } });
       map.addLayer({ id: "hab-setores", type: "line", source: "hab-setores", paint: { "line-color": "#ff9d5c", "line-width": 2, "line-dasharray": [2, 1] } });
       map.addLayer({ id: "hab-dist", type: "fill", source: "hab-dist", layout: { visibility: "none" },
@@ -372,10 +377,10 @@ export function MapView(props: MapProps) {
     map.setFilter("hab-susc", ["in", ["get", "tipo"], ["literal", tipos]]);
     if (ambiente) {
       map.setPaintProperty("hab-sub", "fill-color",
-        ["step", ["coalesce", ["get", ambiente.ano, ["get", "anos"]], 0], coresHistorico[0],
-          ...ambiente.cortes.flatMap((c, i) => [c, coresHistorico[i + 1]])] as unknown as Expr);
+        ["step", ["coalesce", ["get", ambiente.ano, ["get", "anos"]], 0], rampa(theme)[0],
+          ...ambiente.cortes.flatMap((c, i) => [c, rampa(theme)[i + 1]])] as unknown as Expr);
     }
-  }, [ready, ambiente]);
+  }, [ready, ambiente, theme]);
 
   // preços por distrito; o desenho dos limites só é baixado quando o modo é aberto
   const distritos = useRef(false);
@@ -393,7 +398,7 @@ export function MapView(props: MapProps) {
       map.setFilter("hab-sel", ["in", ["get", "id"], ["literal", []]]);
       return;
     }
-    const cores = ["#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"];
+    const cores = rampa(theme);
     const pares = imoveis.valores.flatMap(({ id, v }) => {
       let i = 0;
       while (i < imoveis.cortes.length && v >= imoveis.cortes[i]) i++;
@@ -407,7 +412,7 @@ export function MapView(props: MapProps) {
       type: "Feature", properties: { nome: x.id === "" ? "" : x.rotulo.split("|")[0], valor: x.rotulo.split("|")[1] },
       geometry: { type: "Point", coordinates: x.centro },
     })) });
-  }, [ready, imoveis]);
+  }, [ready, imoveis, theme]);
 
   // ao entrar num tema, a cor se espalha e o contorno escolhido pulsa
   const temaAberto = imoveis ? "hab-dist" : seguranca ? "hab-dp" : null;
@@ -447,6 +452,24 @@ export function MapView(props: MapProps) {
     return () => clearInterval(t);
   }, [ready, fluxo]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const claro = fundoClaro(theme);
+    map.setPaintProperty("hab-dist-borda", "line-color", claro ? "#ffffff" : "#0c1117");
+    map.setPaintProperty("hab-sel", "line-color", claro ? "#c2410c" : "#ffd166");
+    map.setPaintProperty("hab-rotulo", "text-color", claro ? "#14211f" : "#ffffff");
+    map.setPaintProperty("hab-rotulo", "text-halo-color", claro ? "#ffffff" : "#0c1117");
+  }, [ready, theme]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const c = inundacao(theme);
+    map.setPaintProperty("hab-susc", "fill-color", ["case", ["==", ["get", "tipo"], "enxurrada"], "#00a38f", ["==", ["get", "tipo"], "corrida"], "#c2620e",
+      ["match", ["get", "classe"], "Alta", c.Alta, "Média", c["Média"], c.Baixa]] as unknown as Expr);
+  }, [ready, theme, ambiente]);
+
   // com um tema de dados, trilhos viram contexto
   useEffect(() => {
     const map = mapRef.current;
@@ -457,6 +480,53 @@ export function MapView(props: MapProps) {
     map.setLayerZoomRange("hab-pin", tematico ? 13 : 11, 24);
     map.setLayerZoomRange("hab-rail-name", tematico ? 13 : 10, 24);
   }, [ready, tematico, theme]);
+
+  // poucas áreas, numeradas, com o motivo à vista ao apontar
+  const alfinetes = useRef(new Map<string, HTMLElement>());
+  const assinatura = sugestoes?.map((s) => s.h3).join() ?? "";
+  useEffect(() => {
+    const map = mapRef.current;
+    const lista = latest.current.sugestoes;
+    if (!ready || !map || !lista?.length) return;
+    const criados = lista.map((s, i) => {
+      const element = document.createElement("div");
+      element.className = "sugestao";
+      element.style.setProperty("--atraso", `${i * 90}ms`);
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.setAttribute("aria-label", `${i + 1}º: perto de ${s.nome}, nota ${Math.round(s.nota)} de 100`);
+      botao.textContent = String(i + 1);
+      const cartao = document.createElement("div");
+      cartao.className = "cartao";
+      cartao.append(Object.assign(document.createElement("b"), { textContent: `Perto de ${s.nome}` }),
+        Object.assign(document.createElement("small"), { textContent: `combina ${Math.round(s.nota)} de 100` }));
+      for (const motivo of s.motivos) cartao.append(Object.assign(document.createElement("span"), { textContent: motivo }));
+      element.append(botao, cartao);
+      element.addEventListener("click", (e) => {
+        e.stopPropagation();
+        latest.current.onPick(s.lng, s.lat);
+      });
+      for (const evento of ["mouseenter", "focusin"]) element.addEventListener(evento, () => latest.current.onDestaque(s.h3));
+      for (const evento of ["mouseleave", "focusout"]) element.addEventListener(evento, () => latest.current.onDestaque(null));
+      alfinetes.current.set(s.h3, element);
+      return new maplibregl.Marker({ element, anchor: "bottom" }).setLngLat([s.lng, s.lat]).addTo(map);
+    });
+    const limites = new maplibregl.LngLatBounds();
+    lista.forEach((s) => limites.extend([s.lng, s.lat]));
+    const largo = window.innerWidth > 860;
+    map.fitBounds(limites, {
+      padding: largo ? { left: 440, right: 140, top: 270, bottom: 200 } : { left: 40, right: 60, top: 200, bottom: 220 },
+      pitch: 0, bearing: 0, maxZoom: 13.5, duration: reduced() ? 0 : 1200,
+    });
+    return () => {
+      alfinetes.current.clear();
+      criados.forEach((c) => c.remove());
+    };
+  }, [ready, assinatura]);
+
+  useEffect(() => {
+    for (const [h3, element] of alfinetes.current) element.classList.toggle("ativo", h3 === destaque);
+  }, [destaque, assinatura]);
 
   // aparência
   useEffect(() => {

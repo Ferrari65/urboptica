@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Busca, enderecos, rotulo } from "./CampoBusca";
 import type { Resultado } from "./busca";
 import { camadas } from "./camadas";
@@ -9,11 +9,14 @@ import { Dock } from "./Dock";
 import { Comparacao, Dossie, titulo, type Camada, type Destino } from "./Dossie";
 import { entorno as calcularEntorno, type Entorno } from "./entorno";
 import { nomeDa, numeroDa, tintaSobre } from "./linhas";
+import { fundoClaro, inundacao, rampa } from "./cores";
+import { espalhar } from "./geo.ts";
 import { MapView } from "./MapView";
+import { motivos } from "./motivos.ts";
 import { Projeto } from "./Projeto";
 import { celulaDe, descobrir, firmeza, loadBase, minutosEntre, sugestoes, type Base } from "./recomendar";
 import { riscosNoPonto, nomesRisco, type Suscetibilidade } from "./ambiente";
-import { coresHistorico, PainelAmbiente, type Alagamentos, type CamadasRisco, type Subprefeitura } from "./PainelAmbiente";
+import { PainelAmbiente, type Alagamentos, type CamadasRisco, type Subprefeitura } from "./PainelAmbiente";
 import { metricas, texto, valor, type Distrito, type Metrica, type Serie } from "./imoveis";
 import { PainelImoveis } from "./PainelImoveis";
 import { PainelRaio } from "./PainelRaio";
@@ -23,6 +26,11 @@ import { PainelSeguranca, type Area, type Medida } from "./PainelSeguranca";
 import { cortes, taxa, totalizar, variacao, type Periodo, type Seguranca } from "./seguranca";
 import { themes, type ThemeId } from "./themes";
 import { Icon } from "./ui";
+import { noPoligono, type Poligono } from "./ambiente";
+import { doLink, gravarSalvos, lerSalvos, type Salvo } from "./guardar";
+import { Inicio } from "./Inicio";
+import { Resumo } from "./PainelResumo";
+import { resumir, type Item } from "./resumo";
 import type { Pois } from "./vizinhanca";
 
 const listaFamilias = Object.keys(familias) as Familia[];
@@ -30,22 +38,26 @@ type Gaveta = "pesos" | "lugar" | "fontes" | "estilo" | "seguranca" | "camadas" 
 type Modo = "explorar" | "morar" | "seguranca" | "servicos" | "mobilidade" | "ambiente" | "imoveis";
 const modos: [Modo, string, string][] = [
   ["explorar", "Explorar", "Mapa limpo para navegar. Clique em um ponto para ver o entorno."],
-  ["morar", "Onde morar", "Áreas coloridas pelo quanto combinam com o que você pediu."],
+  ["morar", "Onde morar", "Oito áreas que combinam com o que você pediu. Aponte um número para saber o porquê."],
   ["seguranca", "Segurança", "Registros de ocorrências por área de delegacia."],
   ["servicos", "Serviços", "Mercados, saúde, escolas e outros. Ligue os tipos à direita."],
   ["mobilidade", "Mobilidade", "Metrô, trem e até onde se chega a partir de um ponto."],
   ["imoveis", "Imóveis", "Preço declarado nas vendas, por distrito, de 2006 a 2026."],
   ["ambiente", "Alagamento e risco", "Onde o terreno tende a inundar e quantos alagamentos já foram registrados."],
 ];
-const emBreve = ["Obras"];
-// um só tom, do menor ao maior (validado para fundo escuro)
-const coresTotal = ["#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"];
 const coresVariacao = ["#2166ac", "#92c5de", "#6b7280", "#f4a582", "#b2182b"];
 
 const frase = [
   ["trilho", "metrô ou trem"], ["mercado", "mercado"], ["farmacia", "farmácia"], ["saude", "saúde"],
   ["escola", "escola"], ["parque", "parque"], ["academia", "academia"],
 ] as const;
+
+interface Feicao {
+  geometry: { type: "Polygon"; coordinates: Poligono } | { type: "MultiPolygon"; coordinates: Poligono[] };
+  properties: { id: string; nome: string; anos?: Record<string, number[]> };
+}
+const contendo = (lista: Feicao[], lng: number, lat: number) =>
+  lista.find((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).some((p) => noPoligono(lng, lat, p)))?.properties;
 
 const reduzido = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -76,7 +88,8 @@ export function App() {
   const [base, setBase] = useState<Base | null>(null);
   const [pois, setPois] = useState<Pois | null>(null);
   const [erro, setErro] = useState("");
-  const [theme, setTheme] = useState<ThemeId>("pulso");
+  const [theme, setTheme] = useState<ThemeId>("claro");
+  const coresTotal = rampa(theme);
   const [familia, setFamilia] = useState<Familia | null>(null);
   const [trilhos, setTrilhos] = useState(true);
   const [visiveis, setVisiveis] = useState<Set<Categoria>>(new Set());
@@ -106,6 +119,13 @@ export function App() {
   const [selecionadas, setSelecionadas] = useState<string[]>([]);
   const [opacidade, setOpacidade] = useState(1);
   const [restaurar, setRestaurar] = useState(0);
+  const [altura, setAltura] = useState<"meia" | "alta" | "baixa">("meia");
+  const [inicio, setInicio] = useState(() => !doLink(location.hash));
+  const [detalhes, setDetalhes] = useState(false);
+  const [salvos, setSalvos] = useState<Salvo[]>(lerSalvos);
+  const [poligonos, setPoligonos] = useState<{ delegacias: Feicao[]; distritos: Feicao[] } | null>(null);
+  const [mostrarAreas, setMostrarAreas] = useState(false);
+  const [destaque, setDestaque] = useState<string | null>(null);
   const [distritos, setDistritos] = useState<Distrito[]>([]);
   const [precos, setPrecos] = useState<{ cidade: Serie; ultimo: string } | null>(null);
   const [anoVenda, setAnoVenda] = useState("2025");
@@ -192,9 +212,21 @@ export function App() {
     }
     setGaveta("lugar");
     setGuia(false);
+    setInicio(false);
+    setDetalhes(false);
     // na comparação os lugares se acumulam, até quatro
     setPlaces((old) => (comparing && old.length ? [...old.slice(0, 3), place] : [place]));
   }, [data, comparing, escolhendo, destinos.length]);
+
+  const abriuLink = useRef(false);
+  useEffect(() => {
+    const s = doLink(location.hash);
+    if (!s || abriuLink.current || !data) return;
+    abriuLink.current = true;
+    setPlaces([{ ...describe(data, s.lng, s.lat), endereco: s.nome }]);
+    setGaveta("lugar");
+    setGuia(false);
+  }, [data]);
 
   const celulasDestino = useMemo(
     () => (base ? destinos.map((d) => celulaDe(base, ...d.ponto)) : []),
@@ -204,17 +236,24 @@ export function App() {
     () => (base ? descobrir(base, pesos, maximo, celulasDestino) : []),
     [base, pesos, maximo, celulasDestino],
   );
-  const melhores = useMemo(() => sugestoes(resultados), [resultados]);
+  // oito áreas bem separadas, para dar escolhas de verdade
+  const melhores = useMemo(() => espalhar(sugestoes(resultados, 80), 1800, 8), [resultados]);
   const firme = useMemo(() => firmeza(resultados, melhores, pesos, maximo), [resultados, melhores, pesos, maximo]);
   const vendoLugar = gaveta === "lugar" && places.length > 0;
   // cinco classes de mesmo tamanho: o mapa sempre diferencia, sem fingir notas absolutas
   const notas = useMemo(() => {
-    if (modo !== "morar" || vendoLugar || !resultados.length) return null;
+    if (modo !== "morar" || !mostrarAreas || vendoLugar || !resultados.length) return null;
     const ordem = resultados.map((r) => r.nota).sort((a, b) => a - b);
     const cortes = [0.2, 0.4, 0.6, 0.8].map((q) => Math.round(ordem[Math.floor(ordem.length * q)]));
     cortes.forEach((c, i) => i && (cortes[i] = Math.max(c, cortes[i - 1] + 1)));
     return { valores: new Map(resultados.map((r) => [r.h3, r.nota])), cortes };
-  }, [modo, vendoLugar, resultados]);
+  }, [modo, mostrarAreas, vendoLugar, resultados]);
+  const marcadas = useMemo(
+    () => (modo === "morar" && !vendoLugar && !familia
+      ? melhores.map((m) => ({ h3: m.h3, lng: m.lng, lat: m.lat, nota: m.nota, nome: m.estacao, motivos: motivos(m.lugar, pesos) }))
+      : null),
+    [modo, vendoLugar, familia, melhores, pesos],
+  );
 
   const mapaSeguranca = useMemo(() => {
     if (modo !== "seguranca" || !seg) return null;
@@ -227,10 +266,10 @@ export function App() {
     }
     const limites = medida === "variacao" ? [-15, -5, 5, 15] : cortes([...valores.values()]);
     return { valores, cortes: limites, cores: medida === "variacao" ? coresVariacao : coresTotal, selecionadas };
-  }, [modo, seg, areas, categoriasCrime, periodo, medida, selecionadas]);
+  }, [modo, seg, areas, categoriasCrime, periodo, medida, selecionadas, theme]);
 
   const abertos = useMemo(() => (vendoLugar ? places : []), [vendoLugar, places]);
-  const foco = comparing || !vendoLugar ? null : places[0];
+  const foco = comparing || !vendoLugar || !detalhes ? null : places[0];
   const entornoFoco = foco ? entornos[chave(foco)] : undefined;
   const maximoRelogio = camada === "pe" ? 15 : 60;
   const [minuto, rever] = useMinuto(foco ? `${chave(foco)}-${camada}-${entornoFoco ? 1 : 0}` : "", maximoRelogio);
@@ -249,10 +288,10 @@ export function App() {
     [locais, centro?.lng, centro?.lat, raioM, raioLigado],
   );
   const raio = useMemo(
-    () => (centro && raioLigado
+    () => (centro && raioLigado && detalhes
       ? { centro: [centro.lng, centro.lat] as [number, number], metros: raioM, locais: noRaio.filter((n) => !ocultos.has(n.local[0])) }
       : null),
-    [centro?.lng, centro?.lat, raioLigado, raioM, noRaio, ocultos],
+    [centro?.lng, centro?.lat, raioLigado, raioM, noRaio, ocultos, detalhes],
   );
   const mapaAmbiente = useMemo(() => {
     if (modo !== "ambiente") return null;
@@ -281,10 +320,20 @@ export function App() {
     });
     return { valores, cortes: cortes(todos), selecionados: escolhidos };
   }, [modo, distritos, anoVenda, metrica, escolhidos, animando]);
+  // limites para dizer em que área e distrito o endereço está
+  useEffect(() => {
+    if (!places.length || poligonos) return;
+    const json = (u: string) => fetch(u).then((r) => r.json() as Promise<{ features: Feicao[] }>);
+    Promise.all([json("/gen/delegacias.geojson"), json("/gen/distritos.geojson")])
+      .then(([d, i]) => setPoligonos({ delegacias: d.features, distritos: i.features }))
+      .catch(() => setErro("Faltam os limites. Rode build_safety.py e build_realestate.py."));
+  }, [places.length, poligonos]);
   const trocarModo = (m: Modo) => {
+    // temas são da cidade inteira: sai do zoom de rua
+    if (m === "imoveis" || m === "seguranca" || m === "ambiente") setRestaurar((v) => v + 1);
     setModo(m);
     setLocalFoco(null);
-    setGaveta(m === "seguranca" ? "seguranca" : m === "morar" ? "pesos" : m === "ambiente" ? "ambiente" : m === "imoveis" ? "imoveis" : null);
+    setGaveta(m === "seguranca" ? "seguranca" : m === "ambiente" ? "ambiente" : m === "imoveis" ? "imoveis" : null);
     if (m === "servicos") setVisiveis(new Set(["mercado", "farmacia", "saude", "escola"]));
     if (m === "explorar" || m === "morar" || m === "seguranca" || m === "ambiente" || m === "imoveis") setVisiveis(new Set());
     if (m === "mobilidade") {
@@ -293,12 +342,33 @@ export function App() {
     }
   };
 
+  const lugarSalvo: Salvo | null = places[0] ? { nome: titulo(places[0]), lng: places[0].lng, lat: places[0].lat } : null;
+  const estaSalvo = !!lugarSalvo && salvos.some((s) => s.lat === lugarSalvo.lat && s.lng === lugarSalvo.lng);
+  let itens: Item[] = [];
+  const aberto = places[0];
+  if (aberto && base && seg) {
+    const ent = entornos[chave(aberto)];
+    const minutos = (tipo: string) => (ent === undefined ? undefined : (ent?.proximos.find((x) => x.tipo === tipo)?.minutos ?? null));
+    const dp = poligonos && contendo(poligonos.delegacias, aberto.lng, aberto.lat);
+    const distrito = poligonos && contendo(poligonos.distritos, aberto.lng, aberto.lat);
+    const total = dp ? totalizar(seg, dp.id, ["furto", "roubo"], { fim: seg.meses.length - 1, tamanho: 12 }) : null;
+    const venda = distrito?.anos?.["2025"];
+    itens = resumir({
+      mercado: minutos("mercado"), farmacia: minutos("farmacia"),
+      estacao: { nome: aberto.near[0].station.properties.nome, metros: aberto.near[0].metros },
+      destinos: destinos.map((d) => ({ nome: d.nome, minutos: minutosEntre(base, celulaDe(base, aberto.lng, aberto.lat), celulaDe(base, ...d.ponto)) })),
+      riscos: susc ? riscosNoPonto(susc, aberto.lng, aberto.lat).map((r) => ({ tipo: nomesRisco[r.tipo], classe: r.classe })) : null,
+      seguranca: dp && total ? { area: dp.nome, atual: total.atual, variacao: variacao(total.atual, total.anterior) } : null,
+      venda: venda && distrito ? { distrito: distrito.nome, m2: venda[1], cidade: precos?.cidade["2025"]?.[1] ?? 4852, ano: "2025" } : null,
+    });
+  }
+
   if (erro) return <p className="boot" role="alert">{erro}</p>;
   if (!data || !base) return <p className="boot">Desenhando a cidade</p>;
 
   const wide = innerWidth > 860;
   const padding = wide
-    ? { left: gaveta ? 420 : 40, right: 90, top: 150, bottom: 60 }
+    ? { left: gaveta ? 420 : 40, right: 90, top: 90, bottom: 60 }
     : { left: 0, right: 0, top: 150, bottom: gaveta ? Math.round(innerHeight * 0.5) : 140 };
   const alternar = (g: Gaveta) => setGaveta((old) => (old === g ? null : g));
   const quebras = familia ? data.meta.quebras[familia] : [];
@@ -321,6 +391,7 @@ export function App() {
         imoveis={mapaImoveis} tematico={modo === "seguranca" || modo === "ambiente" || modo === "imoveis" || modo === "morar"}
         fluxo={modo === "mobilidade"}
         onDistrito={(id) => { setEscolhidos((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old.slice(-2), id])); setGaveta("imoveis"); }}
+        sugestoes={marcadas} destaque={destaque} onDestaque={setDestaque}
         ambiente={mapaAmbiente} onSubprefeitura={(id) => { setSub((old) => (old === id ? null : id)); setGaveta("ambiente"); }}
         onArea={(id) => {
           setSelecionadas((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old.slice(-2), id]));
@@ -330,8 +401,14 @@ export function App() {
       />
 
       <header className="topo">
-        <h1 className="logo"><span aria-hidden />habitat</h1>
+        <h1 className="logo"><button type="button" onClick={() => { setInicio(true); setGaveta(null); }}><span aria-hidden />habitat</button></h1>
         <Busca data={data} onEscolher={pick} />
+      <nav className="modos" aria-label="Modo de exploração">
+        {modos.map(([id, nome, dica]) => (
+          <button key={id} type="button" aria-pressed={modo === id} title={dica} onClick={() => trocarModo(id)}>{nome}</button>
+        ))}
+        <button type="button" onClick={() => setGaveta((g) => (g === "camadas" ? null : "camadas"))} aria-expanded={gaveta === "camadas"}>Camadas</button>
+      </nav>
         <nav aria-label="Páginas">
           <button type="button" aria-expanded={gaveta === "estilo"} onClick={() => alternar("estilo")}><Icon name="sliders" /><span>Aparência</span></button>
           <button type="button" aria-expanded={gaveta === "fontes"} onClick={() => alternar("fontes")}><Icon name="info" /><span>Fontes</span></button>
@@ -340,18 +417,8 @@ export function App() {
         </nav>
       </header>
 
-      <nav className="modos" aria-label="Modo de exploração">
-        {modos.map(([id, nome, dica]) => (
-          <button key={id} type="button" aria-pressed={modo === id} title={dica} onClick={() => trocarModo(id)}>{nome}</button>
-        ))}
-        {emBreve.map((nome) => (
-          <button key={nome} type="button" disabled title="Ainda sem dados validados">{nome}<small>sem dados</small></button>
-        ))}
-        <button type="button" onClick={() => setGaveta((g) => (g === "camadas" ? null : "camadas"))} aria-expanded={gaveta === "camadas"}>Camadas</button>
-      </nav>
-      <p className="contexto" key={`contexto-${modo}`}>{modos.find(([id]) => id === modo)![2]}</p>
 
-      {modo === "morar" && (
+      {modo === "morar" && gaveta !== "lugar" && (
       <section className="frase" aria-label="O que você procura">
         <p>
           Quero morar a até{" "}
@@ -398,8 +465,18 @@ export function App() {
         ))}
       </div>
 
+      {inicio && (
+        <Inicio salvos={salvos}
+          onMorar={() => { setInicio(false); trocarModo("morar"); }}
+          onEndereco={() => { setInicio(false); document.getElementById("busca")?.focus(); }}
+          onExplorar={() => { setInicio(false); trocarModo("explorar"); }}
+          onAbrir={(sv) => pick(sv.lng, sv.lat, { rua: sv.nome, bairro: "", cep: "", numero: null, lng: sv.lng, lat: sv.lat, precisao: "exato" })} />
+      )}
+
       {gaveta && (
-        <aside className="gaveta" key={gaveta} data-larga={gaveta === "lugar" && comparing} aria-label="Detalhes">
+        <aside className="gaveta" key={gaveta} data-altura={altura} data-larga={gaveta === "lugar" && comparing} aria-label="Detalhes">
+          <button type="button" className="alca" aria-label="Mudar a altura do painel"
+            onClick={() => setAltura((h) => (h === "meia" ? "alta" : h === "alta" ? "baixa" : "meia"))} />
           <button type="button" className="fechar" aria-label="Fechar" onClick={() => setGaveta(null)}><Icon name="x" /></button>
           {gaveta === "pesos" && (
             <Descobrir base={base} pesos={pesos} temDestino={destinos.length > 0} sugeridas={melhores} firmeza={firme}
@@ -416,7 +493,16 @@ export function App() {
               {comparing && places.length < 4 && (
                 <p className="aviso">Clique no mapa ou busque outro endereço. {places.length} de 4 lugares.</p>
               )}
-              {!comparing && susc && places[0] && (
+              {!comparing && !detalhes && lugarSalvo && (
+                <Resumo lugar={lugarSalvo} itens={itens} salvo={estaSalvo} onDetalhes={() => setDetalhes(true)}
+                  onSalvar={() => {
+                    const lista = estaSalvo ? salvos.filter((s) => !(s.lat === lugarSalvo.lat && s.lng === lugarSalvo.lng)) : [lugarSalvo, ...salvos];
+                    setSalvos(lista);
+                    gravarSalvos(lista);
+                  }} />
+              )}
+              {!comparing && detalhes && <button type="button" className="voltar" onClick={() => setDetalhes(false)}>← Voltar ao resumo</button>}
+              {!comparing && detalhes && susc && places[0] && (
                 <p className="leitura">
                   {(() => {
                     const r = riscosNoPonto(susc, places[0].lng, places[0].lat);
@@ -426,13 +512,13 @@ export function App() {
                   })()}
                 </p>
               )}
-              {!comparing && raioLigado && (
+              {!comparing && detalhes && raioLigado && (
                 <PainelRaio raio={raioM} dentro={noRaio} ocultos={ocultos} onRaio={setRaioM} onOcultos={setOcultos} onAbrir={setLocalFoco} />
               )}
               {comparing ? (
                 <Comparacao places={places} base={base} destinos={destinos} entornos={places.map((p) => entornos[chave(p)])}
                   onRemover={(i) => setPlaces((old) => old.filter((_, j) => j !== i))} />
-              ) : (
+              ) : detalhes && (
                 <Dossie place={places[0]} meta={data.meta} base={base} familia={familia} entorno={entornos[chave(places[0])]}
                   destinos={destinos} camada={camada} minuto={minuto} onCamada={setCamada} onRever={rever} />
               )}
@@ -476,7 +562,7 @@ export function App() {
                 <dt>Até onde se chega</dt><dd>Os lugares alcançáveis em um tempo, seguindo ruas ou o transporte público (em mapas, "isócrona").</dd>
                 <dt>Linha reta</dt><dd>Distância direta, como no raio. A pé o caminho costuma ser maior.</dd>
                 <dt>Área de delegacia</dt><dd>Território atendido por um distrito policial (circunscrição).</dd>
-                <dt>Colunas 3D</dt><dd>Só no modo Onde morar: mais alta e clara, mais combina com você. Não indica segurança.</dd>
+                <dt>Números no mapa</dt><dd>No modo Onde morar: a ordem das áreas que mais combinam com o que você pediu. Não indica segurança.</dd>
               </dl>
             </article>
           )}
@@ -523,7 +609,7 @@ export function App() {
             })}
             <li><i className="hachurado" />menos de 10 vendas</li>
           </ul>
-          <p className="sub">Mais claro, mais alto. {animando ? "Durante a animação a escala é a mesma em todos os anos." : "Cinco grupos de distritos no ano escolhido."}</p>
+          <p className="sub">{fundoClaro(theme) ? "Mais escuro, mais alto. " : "Mais claro, mais alto. "}{animando ? "Durante a animação a escala é a mesma em todos os anos." : "Cinco grupos de distritos no ano escolhido."}</p>
         </section>
       )}
       {modo === "mobilidade" && (
@@ -534,12 +620,12 @@ export function App() {
           <b>Risco de água e solo</b>
           <ul>
             {camadasRisco.inundacao && (["Alta", "Média", "Baixa"] as const).map((c, i) => (
-              <li key={c}><i style={{ background: ["#cde2fb", "#5598e7", "#256abf"][i] }} />inundação: tendência {c.toLowerCase()}</li>
+              <li key={c}><i style={{ background: inundacao(theme)[c] }} />inundação: tendência {c.toLowerCase()}</li>
             ))}
-            {camadasRisco.enxurrada && <li><i style={{ background: "#00e0c6" }} />suscetível a enxurrada</li>}
-            {camadasRisco.corrida && <li><i style={{ background: "#ff9d5c" }} />suscetível a corrida de massa</li>}
+            {camadasRisco.enxurrada && <li><i style={{ background: "#00a38f" }} />suscetível a enxurrada</li>}
+            {camadasRisco.corrida && <li><i style={{ background: "#c2620e" }} />suscetível a corrida de massa</li>}
             {camadasRisco.setores && <li><i className="hachurado alerta" />setor de risco mapeado</li>}
-            {camadasRisco.historico && coresHistorico.map((cor, i) => (
+            {camadasRisco.historico && coresTotal.map((cor, i) => (
               <li key={cor}><i style={{ background: cor }} />{i === 0 ? `menos de ${mapaAmbiente.cortes[0]}` : i === 4 ? `${mapaAmbiente.cortes[3]} ou mais` : `${mapaAmbiente.cortes[i - 1]} a ${mapaAmbiente.cortes[i]}`} registros em {anoAlag}</li>
             ))}
           </ul>
@@ -564,7 +650,7 @@ export function App() {
         </section>
       )}
 
-      {(modo === "morar" || familia) && modo !== "seguranca" && !vendoLugar && (
+      {(notas || familia) && modo !== "seguranca" && !vendoLugar && (
         <section className="legenda" aria-label="Como ler o mapa">
           {familia ? (
             <>
@@ -593,15 +679,18 @@ export function App() {
 
       {modo === "morar" && !vendoLugar && !familia && (
         <section className="trajeto" aria-label="Áreas que mais combinam">
-          <h2>Combinam mais com você</h2>
+          <h2>
+            As 8 áreas que mais combinam com você
+            <label><input type="checkbox" checked={mostrarAreas} onChange={(e) => setMostrarAreas(e.target.checked)} /> pintar a cidade inteira</label>
+          </h2>
           {melhores.length ? (
             <ol key={melhores.map((m) => m.h3).join()}>
               {melhores.map((m, i) => (
-                <li key={m.h3} style={{ animationDelay: `${i * 70}ms` }}>
-                  <button type="button" onClick={() => pick(m.lng, m.lat)} title={`${titulo({ ...describe(data, m.lng, m.lat) })}`}>
-                    <b>{Math.round(m.nota)}</b>
+                <li key={m.h3} data-ativo={destaque === m.h3} style={{ animationDelay: `${i * 70}ms` }}>
+                  <button type="button" onMouseEnter={() => setDestaque(m.h3)} onMouseLeave={() => setDestaque(null)} onClick={() => pick(m.lng, m.lat)} title={`${titulo({ ...describe(data, m.lng, m.lat) })}`}>
+                    <b>{i + 1}</b>
                     <span>{m.estacao}</span>
-                    {m.lugar.minutos !== null && <small>{m.lugar.minutos} min</small>}
+                    <small>{Math.round(m.nota)} de 100{m.lugar.minutos !== null && ` · ${m.lugar.minutos} min`}</small>
                   </button>
                 </li>
               ))}
@@ -610,7 +699,7 @@ export function App() {
         </section>
       )}
 
-      {guia && !gaveta && (
+      {guia && !inicio && !gaveta && modo === "explorar" && (
         <section className="guia" role="note">
           <h2>Como usar</h2>
           <ol>

@@ -27,7 +27,7 @@ export const themes: Record<ThemeId, Theme> = {
   satelite: { nome: "Satélite", ...foto, pitch: 0 },
   relevo: { nome: "Satélite 3D", ...foto, pitch: 62, relevo: 1.4 },
   pulso: {
-    nome: "Pulso", land: "#060b16", water: "#0a1a33", green: "#0b1f1d", road: "#17294a", roadCase: "#0d1830",
+    nome: "Noite", land: "#0c1117", water: "#101c2a", green: "#111a17", road: "#222c38", roadCase: "#161d26",
     building: "#101c36", label: "#9fb6d9", halo: "#060b16", limit: "#5ce1ff", ramp: neon, nota: neon, pitch: 48,
   },
   claro: {
