@@ -1,65 +1,60 @@
-import { distancia, familias, mes, type Familia, type Linha, type Meta, type Place } from "./data";
+import { distancia, familias, mes, type Familia, type Meta, type Place } from "./data";
 
 export const titulo = (p: Place) => p.near[0].station.properties.nome;
 
-function Linhas({ linhas }: { linhas: Linha[] }) {
-  return (
-    <ul className="linhas">
-      {linhas.map((l) => (
-        <li key={l.id}>
-          <span className="cor" style={{ background: l.cor }} aria-hidden />
-          <span>{l.id}</span>
-          <span className="quiet">
-            a cada {l.min === l.max ? l.min : `${l.min} a ${l.max}`} min, das {l.de} às {l.ate}
-            {l.id.startsWith("METRÔ17") && " (horário diverge de outras fontes)"}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const count = (p: Place, f: Familia) =>
-  p.cell ? (p.cell[f]?.toLocaleString("pt-BR") ?? "menos de 5") : "sem registro mapeado";
-
 const lista = Object.keys(familias) as Familia[];
+const count = (p: Place, f: Familia) =>
+  p.cell ? (p.cell[f]?.toLocaleString("pt-BR") ?? "< 5") : "sem dado";
 
-export function Dossie({ place, meta }: { place: Place; meta: Meta }) {
+export function Dossie({ place, meta, familia }: { place: Place; meta: Meta; familia: Familia | null }) {
   const [first, ...rest] = place.near;
+  const aPe = first.metros < 30;
   return (
     <article>
-      <h1>Perto de {titulo(place)}</h1>
-      <p className="lead">
-        {first.metros < 30
-          ? "O ponto escolhido é a própria estação."
-          : `A estação mais próxima do ponto escolhido fica a ${distancia(first.metros)} em linha reta. Não é o trajeto a pé.`}
-      </p>
+      <div className="destaque">
+        <p>Perto de</p>
+        <h2>{titulo(place)}</h2>
+        <strong>{aPe ? "Na estação" : distancia(first.metros)}</strong>
+        <small>{aPe ? "ponto escolhido sobre a parada" : "em linha reta até a estação, não é o trajeto a pé"}</small>
+      </div>
 
-      <h2>Trilhos na estação mais próxima</h2>
-      <Linhas linhas={place.linhas} />
-      <ul className="outras">
-        {rest.map((r, i) => (
-          <li key={i}>Também: {r.station.properties.nome}, a {distancia(r.metros)}</li>
+      <h3>Trilhos</h3>
+      <ul className="linhas">
+        {place.linhas.map((l) => (
+          <li key={l.id}>
+            <span className="selo" style={{ background: l.cor }}>{l.id.replace(/^(METRÔ|CPTM) ?/, "")}</span>
+            <span>
+              <b>{l.id.startsWith("CPTM") ? "CPTM" : "Metrô"}</b>
+              <small>
+                a cada {l.min === l.max ? l.min : `${l.min} a ${l.max}`} min, das {l.de} às {l.ate}
+                {l.id.startsWith("METRÔ17") && " (horário diverge de outras fontes)"}
+              </small>
+            </span>
+          </li>
         ))}
       </ul>
-      <p className="fonte">GTFS da SPTrans de {meta.gtfs}. Intervalos programados.</p>
+      <p className="sub">
+        {rest.map((r) => `${r.station.properties.nome} a ${distancia(r.metros)}`).join(", ")}
+      </p>
 
-      <h2>Ocorrências registradas na área</h2>
-      <dl>
+      <h3>Ocorrências registradas</h3>
+      <dl className="bento">
         {lista.map((f) => (
-          <div key={f}><dt>{familias[f]}</dt><dd>{count(place, f)}</dd></div>
+          <div key={f} data-ativo={f === familia}>
+            <dt>{familias[f]}</dt>
+            <dd>{count(place, f)}</dd>
+          </div>
         ))}
       </dl>
       {place.cell?.baixa_precisao && (
         <p className="aviso">Precisão baixa: boa parte destes registros se concentra em poucos pontos.</p>
       )}
       <p className="fonte">
-        SSP-SP, {mes(meta.inicio)} a {mes(meta.fim)}, hexágono de cerca de 0,7 km². Registros sem coordenada ficam de fora.
-        Ocorrência não é vítima, há subnotificação, e o número não diz se um lugar é seguro.
+        SSP-SP, {mes(meta.inicio)} a {mes(meta.fim)}, hexágono de cerca de 0,7 km². Registros sem coordenada ficam de
+        fora. Ocorrência não é vítima, há subnotificação, e o número não diz se um lugar é seguro.
       </p>
-
-      <h2>Ainda não calculado</h2>
-      <p className="quiet">Tempo até o trabalho, serviços em 15 minutos e preço de imóveis.</p>
+      <p className="fonte">Trilhos: GTFS da SPTrans de {meta.gtfs}, intervalos programados.</p>
+      <p className="fonte">Ainda não calculado: tempo até o trabalho, serviços em 15 minutos e preço de imóveis.</p>
     </article>
   );
 }
@@ -67,18 +62,23 @@ export function Dossie({ place, meta }: { place: Place; meta: Meta }) {
 export function Comparacao({ places }: { places: Place[] }) {
   return (
     <article>
-      <h1>Dois lugares</h1>
+      <div className="duo">
+        {places.map((p, i) => (
+          <div key={i}>
+            <span className="letra">{"AB"[i]}</span>
+            <h2>{titulo(p)}</h2>
+          </div>
+        ))}
+      </div>
       <table>
-        <thead>
-          <tr>
-            <th scope="col"><span className="sr">Indicador</span></th>
-            {places.map((p, i) => <th scope="col" key={i}>Perto de {titulo(p)}</th>)}
-          </tr>
-        </thead>
         <tbody>
           <tr>
-            <th scope="row">Estação mais próxima</th>
+            <th scope="row">Até a estação</th>
             {places.map((p, i) => <td key={i}>{p.near[0].metros < 30 ? "no local" : distancia(p.near[0].metros)}</td>)}
+          </tr>
+          <tr>
+            <th scope="row">Linhas na estação</th>
+            {places.map((p, i) => <td key={i}>{p.linhas.length}</td>)}
           </tr>
           {lista.map((f) => (
             <tr key={f}>

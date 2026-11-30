@@ -11,7 +11,12 @@ export type Familia = keyof typeof familias;
 export type CellProps = { h3: string; baixa_precisao: boolean } & Record<Familia, number | null>;
 export interface Linha { id: string; cor: string; min: number; max: number; de: string; ate: string }
 export type StationProps = { nome: string; linhas: string };
-export interface Meta { inicio: [number, number]; fim: [number, number]; quebras: Record<Familia, number[]>; gtfs: string }
+export interface Meta {
+  inicio: [number, number]; fim: [number, number]; gtfs: string;
+  quebras: Record<Familia, number[]>;
+  /** [ano, mês, registros na cidade] */
+  serie: Record<Familia, [number, number, number][]>;
+}
 
 export interface Dados {
   cells: FeatureCollection<Polygon, CellProps>;

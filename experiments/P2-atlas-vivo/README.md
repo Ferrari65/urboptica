@@ -19,8 +19,10 @@ Busca por endereço (só estações), isócronas, serviços, preços e relatóri
 ## Serviços externos
 Tiles do OpenFreeMap e fontes do Google Fonts. O OpenFreeMap declara uso comercial permitido, sem limite e sem SLA, com atribuição obrigatória; os termos completos não foram lidos.
 
-## Decisões a tomar
-Carta, Ardósia ou Maquete.
+## Linguagem visual
+Segue a do projeto MAPA_METOS: mapa em tela cheia, painéis de vidro, trilho de ferramentas, indicador no topo, marcadores com volume e série mensal. Ícones Lucide copiados de lá (`src/icons/LICENSE`). Estilos: Noite (padrão), Carta e Maquete. Sem imagem de satélite: a licença de uso não foi verificada.
+
+A série mensal mostra a cidade inteira, com registros com e sem coordenada, e não anima o mapa (ADR-008).
 
 ## Pendências
 Teste de acessibilidade, medição de desempenho e de memória, legenda recolhível no celular, tipografia própria no mapa (hoje Noto Sans).

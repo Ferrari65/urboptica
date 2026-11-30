@@ -1,31 +1,49 @@
 import { useCallback, useEffect, useState } from "react";
-import { describe, familias, loadData, type Dados, type Familia, type Place } from "./data";
+import { describe, familias, loadData, mes, type Dados, type Familia, type Place } from "./data";
+import { Dock } from "./Dock";
 import { Comparacao, Dossie, titulo } from "./Dossie";
 import { MapView } from "./MapView";
 import { themes, type ThemeId } from "./themes";
+import { Icon, Marca, Spark } from "./ui";
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const lista = Object.keys(familias) as Familia[];
+const curto: Record<Familia, string> = { furto: "Furto", roubo: "Roubo", furto_veiculo: "Veículo", lesao: "Lesão" };
+type Folha = "camadas" | "estilo" | "fontes" | null;
 
 export function App() {
   const [data, setData] = useState<Dados | null>(null);
   const [erro, setErro] = useState("");
-  const [theme, setTheme] = useState<ThemeId>("carta");
-  const [familia, setFamilia] = useState<Familia | null>(null);
+  const [theme, setTheme] = useState<ThemeId>("noite");
+  const [familia, setFamilia] = useState<Familia | null>("roubo");
   const [trilhos, setTrilhos] = useState(true);
+  const [numeros, setNumeros] = useState(true);
   const [places, setPlaces] = useState<Place[]>([]);
   const [comparing, setComparing] = useState(false);
   const [query, setQuery] = useState("");
+  const [folha, setFolha] = useState<Folha>(null);
+  const [painel, setPainel] = useState(true);
+  const [serie, setSerie] = useState(true);
+  const [soMapa, setSoMapa] = useState(false);
 
   useEffect(() => {
     loadData().then(setData).catch((e: Error) => setErro(e.message));
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setFolha(null);
+      setSoMapa(false);
+    };
+    addEventListener("keydown", esc);
+    return () => removeEventListener("keydown", esc);
+  }, []);
 
   const pick = useCallback((lng: number, lat: number) => {
     if (!data) return;
     const place = describe(data, lng, lat);
+    setPainel(true);
+    setFolha(null);
     // em comparação, o primeiro lugar fica e o segundo é trocado
     setPlaces((old) => (comparing && old.length ? [old[0], place] : [place]));
   }, [data, comparing]);
@@ -41,80 +59,139 @@ export function App() {
     pick(lng, lat);
     setQuery("");
   };
+  const destaque = familia ?? "roubo";
+  const doze = data.meta.serie[destaque].slice(-12).map((s) => s[2]);
+  const total = doze.reduce((a, b) => a + b, 0);
   const t = themes[theme];
   const quebras = familia ? data.meta.quebras[familia] : [];
   const faixa = (i: number) =>
     i === 0 ? `5 a ${quebras[0] - 1}` : i === quebras.length ? `${quebras[i - 1]} ou mais` : `${quebras[i - 1]} a ${quebras[i] - 1}`;
+  const aberto = painel && places.length > 0;
+  const wide = innerWidth > 860;
+  const padding = wide
+    ? { left: 110, right: aberto ? 410 : 60, top: 140, bottom: serie ? 170 : 60 }
+    : { left: 0, right: 0, top: 120, bottom: aberto ? Math.round(innerHeight * 0.45) : 80 };
+  const toggleFolha = (f: Folha) => setFolha((old) => (old === f ? null : f));
 
   return (
-    <main>
-      <MapView data={data} theme={theme} familia={familia} trilhos={trilhos} places={places} onPick={pick} />
+    <main className={`${soMapa ? "so-mapa" : ""} ${aberto ? "com-painel" : ""}`}>
+      <MapView data={data} theme={theme} familia={familia} trilhos={trilhos} numeros={numeros} places={places} padding={padding} onPick={pick} />
 
-      <aside className="folha">
-        <header>
-          <p className="marca">Habitat</p>
-          <p className="interno">Estudo visual interno. Não publicar: há fontes sem licença confirmada.</p>
-        </header>
-
-        <form role="search" onSubmit={(e) => { e.preventDefault(); if (found.length) choose(0); }}>
-          <label htmlFor="busca">Buscar estação</label>
-          <input id="busca" type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ex.: Santana" autoComplete="off" />
-          {found.length > 0 && (
-            <ul className="achados">
+      <header className="topo vidro">
+        <div className="marca">
+          <Marca />
+          <span>
+            <h1>Habitat</h1>
+            <small>Inteligência territorial de São Paulo</small>
+          </span>
+        </div>
+        <div className="kpi">
+          <span>
+            <strong>{total.toLocaleString("pt-BR")}</strong>
+            <small>{familias[destaque].toLowerCase()} em 12 meses</small>
+          </span>
+          <Spark values={doze} />
+        </div>
+        <form className="busca" role="search" onSubmit={(e) => { e.preventDefault(); if (found.length) choose(0); }}>
+          <label className="sr" htmlFor="busca">Buscar estação</label>
+          <input id="busca" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar estação, ex.: República" autoComplete="off" />
+          {query.length > 1 && (
+            <ul className="achados vidro">
               {found.map((s, i) => (
                 <li key={i}><button type="button" onClick={() => choose(i)}>{s.properties.nome}</button></li>
               ))}
+              {!found.length && <li className="sub">Nenhuma estação com esse nome.</li>}
             </ul>
           )}
-          {query.length > 1 && !found.length && <p className="quiet">Nenhuma estação com esse nome.</p>}
         </form>
+        <div className="meta">
+          <span><strong>{mes(data.meta.inicio)} a {mes(data.meta.fim)}</strong><small>período</small></span>
+          <span><strong>{data.stations.features.length}</strong><small>paradas de trilho</small></span>
+        </div>
+      </header>
 
-        {places.length === 0 && (
-          <p className="convite">Clique em qualquer ponto do mapa, ou busque uma estação, para ler o lugar.</p>
-        )}
-        {places.length > 0 && (
-          <div className="acoes">
-            {comparing && places.length < 2 && <p>Escolha o segundo lugar. O primeiro fica perto de {titulo(places[0])}.</p>}
-            {comparing ? (
-              <button type="button" onClick={() => { setComparing(false); setPlaces((p) => p.slice(0, 1)); }}>Sair da comparação</button>
-            ) : (
-              <button type="button" onClick={() => setComparing(true)}>Comparar com outro lugar</button>
-            )}
-          </div>
-        )}
-        {places.length === 2 ? <Comparacao places={places} /> : places[0] && <Dossie place={places[0]} meta={data.meta} />}
-      </aside>
+      <nav className="trilho vidro" aria-label="Ferramentas">
+        <button type="button" aria-pressed={aberto} disabled={!places.length} onClick={() => setPainel((v) => !v)}>
+          <Icon name="map" />Dossiê
+        </button>
+        <button type="button" aria-pressed={comparing} disabled={!places.length} onClick={() => {
+          if (comparing) setPlaces((p) => p.slice(0, 1));
+          setComparing(!comparing);
+          setPainel(true);
+        }}>
+          <Icon name="scan" />Comparar
+        </button>
+        <button type="button" aria-expanded={folha === "camadas"} onClick={() => toggleFolha("camadas")}><Icon name="layers" />Camadas</button>
+        <button type="button" aria-expanded={folha === "estilo"} onClick={() => toggleFolha("estilo")}><Icon name="sliders" />Estilo</button>
+        <button type="button" aria-pressed={serie} onClick={() => setSerie((v) => !v)}><Icon name="chart" />Série</button>
+        <button type="button" aria-expanded={folha === "fontes"} onClick={() => toggleFolha("fontes")}><Icon name="info" />Fontes</button>
+        <button type="button" onClick={() => setSoMapa((v) => !v)}><Icon name={soMapa ? "eye" : "eyeOff"} />{soMapa ? "Mostrar" : "Só mapa"}</button>
+      </nav>
 
-      <fieldset className="estilos">
-        <legend className="sr">Direção visual</legend>
-        {(Object.keys(themes) as ThemeId[]).map((id) => (
-          <label key={id}>
-            <input type="radio" name="estilo" checked={theme === id} onChange={() => setTheme(id)} />
-            <span>{themes[id].nome}</span>
-          </label>
+      <div className="temas vidro" role="group" aria-label="Indicador no mapa">
+        {lista.map((f) => (
+          <button key={f} type="button" aria-pressed={familia === f} onClick={() => setFamilia(f)}>{curto[f]}</button>
         ))}
-      </fieldset>
+        <button type="button" aria-pressed={familia === null} onClick={() => setFamilia(null)}>Nenhum</button>
+      </div>
 
-      <section className="legenda" aria-label="Camadas e legenda">
-        <label className="linha">
-          <input type="checkbox" checked={trilhos} onChange={(e) => setTrilhos(e.target.checked)} /> Metrô e CPTM
-        </label>
-        <label htmlFor="familia">Ocorrências</label>
-        <select id="familia" value={familia ?? ""} onChange={(e) => setFamilia((e.target.value || null) as Familia | null)}>
-          <option value="">Ocultas</option>
-          {(Object.keys(familias) as Familia[]).map((f) => <option key={f} value={f}>{familias[f]}</option>)}
-        </select>
-        {familia && (
-          <>
-            <ol className="escala">
-              {t.ramp.slice(0, quebras.length + 1).map((color, i) => (
-                <li key={color}><span style={{ background: color }} aria-hidden />{faixa(i)}</li>
-              ))}
-            </ol>
-            <p className="quiet">Registros em 12 meses por hexágono. Sem cor: menos de 5. Tracejado: precisão baixa.</p>
-          </>
-        )}
-      </section>
+      {folha && (
+        <section className="folha vidro" aria-label={folha}>
+          <button type="button" className="fechar" aria-label="Fechar" onClick={() => setFolha(null)}><Icon name="x" /></button>
+          {folha === "camadas" && (
+            <>
+              <h2>Camadas</h2>
+              <label><input type="checkbox" checked={trilhos} onChange={(e) => setTrilhos(e.target.checked)} /> Metrô e CPTM</label>
+              <label><input type="checkbox" checked={numeros} onChange={(e) => setNumeros(e.target.checked)} /> Números nos hexágonos (aproxime)</label>
+            </>
+          )}
+          {folha === "estilo" && (
+            <>
+              <h2>Estilo do mapa</h2>
+              <div className="estilos">
+                {(Object.keys(themes) as ThemeId[]).map((id) => (
+                  <button key={id} type="button" aria-pressed={theme === id} onClick={() => setTheme(id)}>
+                    <i style={{ background: `linear-gradient(135deg, ${themes[id].land} 55%, ${themes[id].water} 55%)` }} />
+                    {themes[id].nome}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {folha === "fontes" && (
+            <>
+              <h2>Fontes e limites</h2>
+              <p>Ocorrências: SSP-SP. Trilhos: GTFS da SPTrans. Limite: IBGE. Mapa: OpenFreeMap, OpenMapTiles, OpenStreetMap.</p>
+              <p className="aviso">Estudo interno. Não publicar: SSP-SP, SPTrans e IBGE ainda sem licença confirmada.</p>
+            </>
+          )}
+        </section>
+      )}
+
+      {aberto && (
+        <aside className="painel vidro" aria-label="Dossiê do lugar">
+          <button type="button" className="fechar" aria-label="Fechar painel" onClick={() => setPainel(false)}><Icon name="x" /></button>
+          {comparing && places.length < 2 && <p className="dica-comparar">Escolha o lugar B no mapa. O lugar A é {titulo(places[0])}.</p>}
+          {places.length === 2 ? <Comparacao places={places} /> : <Dossie place={places[0]} meta={data.meta} familia={familia} />}
+        </aside>
+      )}
+
+      {!places.length && <p className="convite vidro">Clique em um ponto ou em uma estação para abrir o dossiê.</p>}
+
+      {familia && (
+        <details className="legenda vidro" open={wide}>
+          <summary>Legenda: {familias[familia].toLowerCase()}</summary>
+          <ol>
+            {t.ramp.slice(0, quebras.length + 1).map((color, i) => (
+              <li key={color}><span style={{ background: color }} aria-hidden />{faixa(i)}</li>
+            ))}
+            <li><span className="vazio" aria-hidden />menos de 5</li>
+            <li><span className="tracejado" aria-hidden />precisão baixa</li>
+          </ol>
+        </details>
+      )}
+
+      {serie && familia && <Dock meta={data.meta} familia={familia} />}
     </main>
   );
 }

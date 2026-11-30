@@ -117,5 +117,11 @@ write("estacoes.geojson", collection([
                                for r in sorted(served[s["stop_id"]])], ensure_ascii=False))
     for s in table("stops") if s["stop_id"] in served]))
 
-write("meta.json", {"inicio": [(last - 12) // 12, (last - 12) % 12 + 1], "fim": [(last - 1) // 12, (last - 1) % 12 + 1],
+# Série mensal da cidade: todos os registros, com ou sem coordenada (ADR-008)
+serie = {}
+for family, nat in FAMILIES.items():
+    serie[family] = [[(ym - 1) // 12, (ym - 1) % 12 + 1, n] for ym, n in con.execute(
+        "select ym, count(*) from r where nat = ? group by 1 order by 1", [nat]).fetchall()]
+
+write("meta.json", {"serie": serie, "inicio": [(last - 12) // 12, (last - 12) % 12 + 1], "fim": [(last - 1) // 12, (last - 1) % 12 + 1],
                     "quebras": breaks, "gtfs": "29/11/2026"})
