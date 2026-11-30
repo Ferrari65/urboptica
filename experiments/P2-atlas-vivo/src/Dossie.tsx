@@ -3,7 +3,7 @@ import { distancia, familias, mes, type Familia, type Meta, type Place } from ".
 import { nomeDa, numeroDa, tintaSobre } from "./linhas";
 import type { Proximo } from "./vizinhanca";
 
-export const titulo = (p: Place) => p.near[0].station.properties.nome;
+export const titulo = (p: Place) => p.endereco ?? `Perto de ${p.near[0].station.properties.nome}`;
 
 const lista = Object.keys(familias) as Familia[];
 const count = (p: Place, f: Familia) =>
@@ -15,10 +15,10 @@ export function Dossie({ place, meta, familia, proximos }: { place: Place; meta:
   return (
     <article>
       <div className="destaque">
-        <p>Perto de</p>
+        <p>{place.endereco ? "Endereço" : "Lugar"}</p>
         <h2>{titulo(place)}</h2>
         <strong>{aPe ? "Na estação" : distancia(first.metros)}</strong>
-        <small>{aPe ? "ponto escolhido sobre a parada" : "em linha reta até a estação, não é o trajeto a pé"}</small>
+        <small>{aPe ? `sobre a estação ${first.station.properties.nome}` : `até a estação ${first.station.properties.nome}, em linha reta`}</small>
       </div>
 
       <h3>Trilhos</h3>

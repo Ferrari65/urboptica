@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Busca, enderecos, rotulo } from "./CampoBusca";
+import type { Resultado } from "./busca";
 import { camadas } from "./camadas";
 import { categorias, Glifo, listaCategorias, type Categoria } from "./categorias";
 import { describe, familias, loadData, type Dados, type Familia, type Place } from "./data";
@@ -14,7 +16,6 @@ import { faixasNota, themes, type ThemeId } from "./themes";
 import { Icon } from "./ui";
 import { vizinhanca, type Pois } from "./vizinhanca";
 
-const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const listaFamilias = Object.keys(familias) as Familia[];
 type Gaveta = "pesos" | "lugar" | "fontes" | "estilo" | null;
 
@@ -40,7 +41,6 @@ export function App() {
   const [places, setPlaces] = useState<Place[]>([]);
   const [comparing, setComparing] = useState(false);
   const [gaveta, setGaveta] = useState<Gaveta>(null);
-  const [query, setQuery] = useState("");
   const [guia, setGuia] = useState(true);
   const [soMapa, setSoMapa] = useState(false);
   const [projeto, setProjeto] = useState(false);
@@ -64,14 +64,20 @@ export function App() {
     return () => removeEventListener("keydown", esc);
   }, []);
 
-  const pick = useCallback((lng: number, lat: number) => {
+  const pick = useCallback((lng: number, lat: number, endereco: Resultado | null = null) => {
     if (!data) return;
     if (escolhendo) {
       setTrabalho([lng, lat]);
       setEscolhendo(false);
       return;
     }
-    const place = describe(data, lng, lat);
+    const place = { ...describe(data, lng, lat), endereco: endereco ? rotulo(endereco) : null };
+    // clique no mapa: procura o endereço cadastrado mais próximo
+    if (!endereco) {
+      void enderecos.reversa(lng, lat).then((r) => {
+        if (r) setPlaces((old) => old.map((p) => (p.lng === lng && p.lat === lat ? { ...p, endereco: `Perto de ${rotulo(r)}` } : p)));
+      }).catch(() => undefined);
+    }
     setGaveta("lugar");
     setGuia(false);
     // em comparação, o primeiro lugar fica e o segundo é trocado
@@ -92,14 +98,6 @@ export function App() {
   if (erro) return <p className="boot" role="alert">{erro}</p>;
   if (!data || !base) return <p className="boot">Desenhando a cidade</p>;
 
-  const found = query.length > 1
-    ? data.stations.features.filter((s) => plain(s.properties.nome).includes(plain(query))).slice(0, 6)
-    : [];
-  const choose = (index: number) => {
-    const [lng, lat] = found[index].geometry.coordinates;
-    pick(lng, lat);
-    setQuery("");
-  };
   const wide = innerWidth > 860;
   const padding = wide
     ? { left: gaveta ? 420 : 40, right: 90, top: 150, bottom: 170 }
@@ -122,16 +120,7 @@ export function App() {
 
       <header className="topo">
         <h1 className="logo"><span aria-hidden />habitat</h1>
-        <form className="busca" role="search" onSubmit={(e) => { e.preventDefault(); if (found.length) choose(0); }}>
-          <label className="sr" htmlFor="busca">Buscar estação</label>
-          <input id="busca" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar estação, ex.: República" autoComplete="off" />
-          {query.length > 1 && (
-            <ul className="achados">
-              {found.map((s, i) => <li key={i}><button type="button" onClick={() => choose(i)}>{s.properties.nome}</button></li>)}
-              {!found.length && <li className="sub">Nenhuma estação com esse nome.</li>}
-            </ul>
-          )}
-        </form>
+        <Busca data={data} onEscolher={pick} />
         <nav aria-label="Páginas">
           <button type="button" aria-expanded={gaveta === "estilo"} onClick={() => alternar("estilo")}><Icon name="sliders" /><span>Aparência</span></button>
           <button type="button" aria-expanded={gaveta === "fontes"} onClick={() => alternar("fontes")}><Icon name="info" /><span>Fontes</span></button>
@@ -206,7 +195,7 @@ export function App() {
                   setComparing(!comparing);
                 }}>{comparing ? "Sair da comparação" : "Comparar com outro lugar"}</button>
               </div>
-              {comparing && places.length < 2 && <p className="aviso">Clique no mapa para escolher o lugar B. O lugar A fica perto de {titulo(places[0])}.</p>}
+              {comparing && places.length < 2 && <p className="aviso">Clique no mapa para escolher o lugar B. Lugar A: {titulo(places[0])}.</p>}
               {places.length === 2 ? <Comparacao places={places} /> : <Dossie place={places[0]} meta={data.meta} familia={familia} proximos={proximos} />}
             </>
           )}

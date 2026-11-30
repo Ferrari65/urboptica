@@ -1,6 +1,15 @@
 /** Metadados de cada camada exibida. Mantenha em acordo com docs/INVENTARIO_DADOS.md e docs/LICENCAS.md. */
 export const camadas = [
   {
+    nome: "Endereços",
+    origem: "IBGE, CNEFE do Censo 2022",
+    atualizacao: "arquivo de 05/2024",
+    cobertura: "município de São Paulo, 2,3 milhões de números",
+    qualidade: "em amostras do OpenStreetMap, 90% a 97% a até 100 m",
+    limites: "ruas homônimas; número ausente é aproximado pelo vizinho",
+    licenca: "pendente",
+  },
+  {
     nome: "Aluguel de referência",
     origem: "Índice FipeZAP de Locação (Fipe), anúncios dos portais do Grupo OLX",
     atualizacao: "informe de 10/2026",

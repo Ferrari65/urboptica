@@ -175,6 +175,12 @@ main[data-tema="noite"] .faixa input { accent-color: var(--marca); }
 
 .so-mapa .frase, .so-mapa .gaveta, .so-mapa .marcadores, .so-mapa .legenda, .so-mapa .trajeto, .so-mapa .guia, .so-mapa .dock { display: none; }
 
+.achados { max-height: 60vh; overflow-y: auto; z-index: 9; }
+.achados button b, .achados button small { display: block; }
+.achados li[aria-selected="true"] button { background: var(--marca); color: #111; }
+.achados li[aria-selected="true"] small { color: #333; }
+.destaque h2 { overflow-wrap: anywhere; }
+
 @keyframes desce { from { opacity: 0; transform: translateY(-16px); } }
 @keyframes entra { from { opacity: 0; transform: translateX(-28px); } }
 @keyframes salta { from { opacity: 0; transform: scale(.6); } }

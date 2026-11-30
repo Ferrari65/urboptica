@@ -1,0 +1,44 @@
+# Roteiro por prioridade (30/11/2026)
+
+Impacto, esforço e dependências são estimativas.
+
+| Etapa | Entrega | Impacto | Esforço | Depende de | Situação |
+|---|---|---|---|---|---|
+| 1 | Busca por endereço, CEP e reversa | Alto | Médio | CNEFE | **Feita** no protótipo |
+| 2 | Caminhada real até serviços; comparar 3+ lugares; dois ou mais destinos | Alto | Médio | MOTIS ou grafo próprio | Próxima |
+| 3 | Fechar V04; ADR do motor | Alto | Baixo | OTP em execução | Em andamento |
+| 4 | Safety: todas as categorias oficiais, filtros por período, revisão dos 50 pontos | Alto | Médio | SSP (outras bases a confirmar) | Pendente |
+| 5 | Ambiente: vegetação, alagamento, deslizamento, temperatura | Alto | Médio a alto | Auditar MapBiomas, SGB, Cemaden, Landsat | Pendente |
+| 6 | Imobiliário: ITBI por região e ano | Alto | Médio | Download manual (a página recusa robôs) | Pendente |
+| 7 | Celular, acessibilidade, desempenho | Alto | Médio | | Pendente |
+| 8 | Relatório, link e favoritos | Médio | Médio | | Pendente |
+| 9 | Business: lacunas de serviços; CNPJ por CNAE | Médio | Alto | Licenças | Pendente |
+| 10 | Future: obras e estações com estágio, linha do tempo | Médio | Alto | Fontes oficiais, algumas fora do ar no teste | Pendente |
+| 11 | Portões 3 e 4: PMTiles, banco, cache, custos, outras cidades | Médio | Médio | Etapas 2 a 5 | Pendente |
+| 12 | Assistente por IA | Baixo agora | Médio | Produto estável | Adiado |
+| Paralelo | Licenças; concorrentes; referências visuais | Alto | Baixo | Envio dos pedidos por você | Pendente |
+
+## Avaliação atualizada (opinião)
+
+**O que mudou de ideia**
+- Arquivos estáticos pré-calculados dão conta de endereço, nota e tempo de viagem. Hoje não vejo motivo para PostGIS no primeiro lançamento.
+- O pré-cálculo de tempos funciona, mas a resolução de 0,7 km² é grosseira para quem mora perto de uma estação.
+- A nota satura: dezenas de áreas empatam em 100. Contagem "suficiente" precisa virar tempo a pé até o serviço.
+
+**Mais útil:** "onde consigo morar dados os meus destinos" e o dossiê do endereço.
+
+**Informação que temos e não usamos:** ônibus no GTFS (22 mil paradas, só entra no tempo de viagem); nomes de estabelecimentos do CNEFE; horários da SSP; ruas e ciclovias do OSM.
+
+**Módulo mais promissor:** Living com Mobility. Business é o melhor candidato a receita, depois.
+
+**Para virar produto público:** licenças, preço com cobertura da cidade, caminhada real, celular, hospedagem e metodologia publicada.
+
+**Ideias**
+- Interseção de duas vidas: área que atende os destinos de duas pessoas.
+- "O que eu perco se mudar": diferença entre o endereço atual e o candidato.
+- Isócrona que cresce na tela, minuto a minuto, com a matriz já calculada.
+- Alertas quando algo mudar no lugar salvo, para trazer o usuário de volta.
+
+**Skills novas:** não recomendo instalar agora. O gargalo é dado e validação, não ferramenta de efeito.
+
+**Rever:** o limite de um motor "completo". MOTIS é leve (143 MB parado), R5 acerta frequências mas é pesado; a decisão sai do V04.

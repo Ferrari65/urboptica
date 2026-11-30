@@ -27,6 +27,8 @@ export interface Dados {
 export interface Place {
   lng: number;
   lat: number;
+  /** endereço escolhido na busca ou o mais próximo do ponto */
+  endereco?: string | null;
   cell: CellProps | null;
   near: { station: Feature<Point, StationProps>; metros: number }[];
   /** linhas da estação mais próxima, somando as paradas vizinhas (baldeação) */
