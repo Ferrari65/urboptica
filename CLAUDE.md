@@ -3,7 +3,7 @@
 Plataforma de inteligência territorial, urbana e imobiliária. Começa por São Paulo.
 
 ## Estado
-Fase 1B: portões 0 e 1 executados (`docs/RESULTADOS_VALIDACAO.md`). Não avançar ao portão 2 sem o usuário. Não há código de produto.
+Fase 1B: portões 0 e 1 executados (`docs/RESULTADOS_VALIDACAO.md`); portão 2 em andamento como teste interno. Não avançar ao portão 3 sem o usuário. Não há código de produto.
 
 ## Decisões
 Registradas em `docs/adr/README.md`. Dossiê Territorial no centro; Descobrir, Entender, Comparar.
