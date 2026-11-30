@@ -1,6 +1,15 @@
 /** Metadados de cada camada exibida. Mantenha em acordo com docs/INVENTARIO_DADOS.md e docs/LICENCAS.md. */
 export const camadas = [
   {
+    nome: "Aluguel de referência",
+    origem: "Índice FipeZAP de Locação (Fipe), anúncios dos portais do Grupo OLX",
+    atualizacao: "informe de 10/2026",
+    cobertura: "média da cidade e dez bairros representativos; apartamentos",
+    qualidade: "preço anunciado, não negociado",
+    limites: "sem condomínio e IPTU; sem os demais bairros; não entra na nota",
+    licenca: "pendente",
+  },
+  {
     nome: "Ocorrências",
     origem: "SSP-SP, SPDadosCriminais",
     atualizacao: "arquivo de 28/10/2026, dados até 09/2026",

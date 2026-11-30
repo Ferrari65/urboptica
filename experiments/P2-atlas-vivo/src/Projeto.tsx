@@ -3,7 +3,7 @@ import { Icon } from "./ui";
 
 /** Resumo de docs/VISAO_DO_PRODUTO.md. "Hoje" descreve só o que este protótipo mostra de verdade. */
 const modulos = [
-  ["Living", "Moradia, custo total, serviços próximos, áreas verdes e riscos", "planejado"],
+  ["Living", "Moradia, custo total, serviços próximos, áreas verdes e riscos", "serviços próximos e aluguel de referência em dez bairros"],
   ["Mobility", "Transporte público, rotas, isócronas e custo do deslocamento", "linhas, estações e intervalos programados"],
   ["Safety", "Ocorrências por tipo, território e tempo, com limites declarados", "quatro tipos em hexágonos e série mensal"],
   ["Business", "Concorrência, perfil do entorno e viabilidade de um ponto", "planejado"],

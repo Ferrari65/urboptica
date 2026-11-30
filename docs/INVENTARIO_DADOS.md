@@ -13,6 +13,7 @@ Nada é versionado nem publicado. Licenças em [LICENCAS.md](LICENCAS.md). Data 
 | `ref/dc_ocorrencias_mensais.csv.gz` | idem | até set/2026 | CC BY-SA 4.0 | `61a8d4ca3c0f66560c0f225b8039909744ed7dcbd8e44e787968ef69eccb938d` |
 | `ref/sao-paulo-uf.osm.pbf` | download.openstreetmap.fr, extrato do estado de São Paulo | 29/11/2026 | ODbL | `d2370a0d6cb3c4a3e83970af1df01f5307e9d3bb489375bc94ef28147d7ba0fc` |
 | `cnefe/3550308_SAO_PAULO.zip` | ftp.ibge.gov.br, CNEFE do Censo 2022 | Censo 2022 (arquivo de 05/2024) | pendente | `6071947b633a096e093c7a04399ba6b24f8bcfef41b8d034c462cd70dc6fecc3` |
+| `fipezap/fipezap-202610-locacao.pdf` | downloads.fipe.org.br | 10/2026 | pendente, direitos reservados | `85e1a92f6f1bf6cc8213a79273388dcacd69e4ba2dcad47cf37afaba9e69b2dd` |
 
 Fora de uso: `ssp/*_2022.xlsx` e `*_2023.xlsx` (excluídos por decisão). O extrato do Sudeste (Geofabrik) foi abandonado e apagado por lentidão.
 

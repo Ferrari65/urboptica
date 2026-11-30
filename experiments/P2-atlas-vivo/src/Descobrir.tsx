@@ -1,3 +1,4 @@
+import { Aluguel } from "./Aluguel";
 import { distancia } from "./data";
 import { sugestoes, type Base, type Descoberta } from "./recomendar";
 import { criterios, type Criterio, type Pesos } from "./score";
@@ -36,7 +37,8 @@ export function Descobrir(p: Props) {
         <h2>Onde faz sentido morar para você</h2>
         <small>Você define o que importa. A nota mostra o quanto cada lugar combina com isso.</small>
       </div>
-      <p className="aviso">Aluguel e preço ainda não entram na conta: falta fonte autorizada.</p>
+      <p className="aviso">A nota do mapa ainda não considera preço. O aluguel abaixo é só referência, por bairro.</p>
+      <Aluguel />
 
       <h3>Seu trabalho</h3>
       {p.base.tempos ? (

@@ -16,6 +16,7 @@ Leitura em 30/11/2026. Não é parecer jurídico. Páginas lidas por ferramenta 
 | CNES e INEP | **Pendente, com risco** | Rodapé dos portais: "Atribuição-SemDerivações 3.0" | Se valer para os dados, impede derivados. Verificar licença específica do conjunto |
 | Overture | **Pendente** | Licença varia por tema; só a exigência de atribuição foi lida literalmente | Ler licença por tema |
 | dadoscrimesp | Condicionada | CC BY-SA 4.0 no repositório | Só conferência |
+| FipeZAP (locação) | **Pendente** | A página da Fipe traz só "© 2026 Todos os direitos reservados à Fipe" ([índice](https://www.fipe.org.br/pt-br/indices/fipezap/)) | Pedir autorização a fipezap@fipe.org.br. Uso só local; valores fora do Git |
 | Termômetro (anúncios) | Proibida no produto | Origem declarada QuintoAndar | Não usar |
 
 ## Contexto legal geral
@@ -34,6 +35,9 @@ O critério exigia nenhuma fonte do MVP pendente. SSP-SP, SPTrans e IBGE estão 
 
 **À SPTrans (e-SIC municipal):**
 > Solicito informar os termos de uso do arquivo GTFS e da API Olho Vivo. Pergunto se é permitido armazenar histórico, calcular indicadores derivados, exibi-los em plataforma pública e incluí-los em serviço que tenha planos pagos, sem venda dos dados em si. Informem a atribuição exigida.
+
+**À Fipe (fipezap@fipe.org.br):**
+> Solicito informar se é permitido armazenar e exibir, em plataforma pública com atribuição, os preços médios de locação por cidade e bairro divulgados nos informes do Índice FipeZAP, inclusive em serviço com planos pagos, e quais as condições.
 
 **Ao IBGE (canal de atendimento):**
 > Solicito informar a licença aplicável ao CNEFE do Censo 2022, às malhas territoriais e aos agregados por setor, incluindo redistribuição e uso comercial de produtos derivados.
