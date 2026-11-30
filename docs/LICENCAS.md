@@ -17,6 +17,9 @@ Leitura em 30/11/2026. Não é parecer jurídico. Páginas lidas por ferramenta 
 | Overture | **Pendente** | Licença varia por tema; só a exigência de atribuição foi lida literalmente | Ler licença por tema |
 | dadoscrimesp | Condicionada | CC BY-SA 4.0 no repositório | Só conferência |
 | FipeZAP (locação) | **Pendente** | A página da Fipe traz só "© 2026 Todos os direitos reservados à Fipe" ([índice](https://www.fipe.org.br/pt-br/indices/fipezap/)) | Pedir autorização a fipezap@fipe.org.br. Uso só local; valores fora do Git |
+| ITBI agregado (itbisp/itbi-sp-dados) | Condicionada | CC BY 4.0 declarada no repositório; `LICENSE` incluído | Atribuição. O projeto cruza também com o GeoSampa (não usamos o GeoSampa diretamente) |
+| ITBI, dado de origem (Fazenda) | Condicionada, **a confirmar** | [pracadata](https://huggingface.co/datasets/pracadata/brazil-itbi) relata resposta por LAI (protocolo 103469, 29/10/2026): Lei municipal 17.901/2023 e Decreto 63.463/2024, com atribuição | Relato de terceiro: conferir a lei e, se possível, a resposta |
+| crisp-dm-iptu-itbi-sp | Não usar | Sem licença; contém cadastro e matrícula de imóveis | Privacidade |
 | Termômetro (anúncios) | Proibida no produto | Origem declarada QuintoAndar | Não usar |
 
 ## Contexto legal geral

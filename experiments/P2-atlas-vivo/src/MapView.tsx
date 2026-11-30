@@ -40,6 +40,12 @@ interface MapProps {
   opacidade: number;
   ambiente: { camadas: CamadasRisco; ano: string; cortes: number[] } | null;
   onSubprefeitura: (id: string) => void;
+  imoveis: { valores: { id: string; v: number; rotulo: string; centro: [number, number] }[]; cortes: number[]; selecionados: string[] } | null;
+  onDistrito: (id: string) => void;
+  /** há um tema de dados: trilhos e estações recuam para o fundo */
+  tematico: boolean;
+  /** destaque em movimento nas linhas (modo Mobilidade) */
+  fluxo: boolean;
   /** muda para voltar à visão inicial */
   restaurar: number;
   onPick: (lng: number, lat: number) => void;
@@ -79,7 +85,7 @@ function dica(titulo: string, detalhe: string): HTMLElement {
 }
 
 export function MapView(props: MapProps) {
-  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente } = props;
+  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente, imoveis, tematico, fluxo } = props;
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const latest = useRef(props);
@@ -93,7 +99,7 @@ export function MapView(props: MapProps) {
       center: [-46.64, -23.56], zoom: 9.6, minZoom: 9, maxPitch: 70, attributionControl: false,
     });
     mapRef.current = map;
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-left");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-left");
     map.on("error", (e) => setErro(e.error?.message ?? "Falha no mapa"));
@@ -109,6 +115,24 @@ export function MapView(props: MapProps) {
         map.addSource(id, { type: "geojson", data: vazio });
       }
       map.addSource("hab-cells", { type: "geojson", data: data.cells });
+      const hachura = (cor: string) => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 16;
+        const g = c.getContext("2d")!;
+        g.strokeStyle = cor;
+        g.lineWidth = 2;
+        g.beginPath();
+        for (const d of [-16, 0, 16]) {
+          g.moveTo(d, 16);
+          g.lineTo(d + 16, 0);
+        }
+        g.stroke();
+        return g.getImageData(0, 0, 16, 16);
+      };
+      map.addImage("hachura-cinza", hachura("rgba(190,200,215,.5)"), { pixelRatio: 2 });
+      map.addImage("hachura-alerta", hachura("#ff9d5c"), { pixelRatio: 2 });
+      map.addSource("hab-dist", { type: "geojson", data: vazio, promoteId: "id" });
+      map.addSource("hab-rotulos", { type: "geojson", data: vazio });
       // imagem e relevo entram por baixo de tudo que é do HABITAT; só são pedidos quando usados
       map.addSource("hab-imagem", { type: "raster", tileSize: 256, maxzoom: 19,
         tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
@@ -143,7 +167,14 @@ export function MapView(props: MapProps) {
       map.addLayer({ id: "hab-susc", type: "fill", source: "hab-susc", paint: { "fill-opacity": 0.6,
         "fill-color": ["match", ["get", "tipo"], "enxurrada", "#00e0c6", "corrida", "#ff9d5c",
           ["match", ["get", "classe"], "Alta", coresInundacao.Alta, "Média", coresInundacao["Média"], coresInundacao.Baixa]] } }, first);
-      map.addLayer({ id: "hab-setores", type: "line", source: "hab-setores", paint: { "line-color": "#ff4d6d", "line-width": 3 } });
+      map.addLayer({ id: "hab-setores-area", type: "fill", source: "hab-setores", paint: { "fill-pattern": "hachura-alerta" } });
+      map.addLayer({ id: "hab-setores", type: "line", source: "hab-setores", paint: { "line-color": "#ff9d5c", "line-width": 2, "line-dasharray": [2, 1] } });
+      map.addLayer({ id: "hab-dist", type: "fill", source: "hab-dist", layout: { visibility: "none" },
+        paint: { "fill-opacity": 0.85, "fill-color-transition": { duration: 700 } } }, first);
+      map.addLayer({ id: "hab-dist-sem", type: "fill", source: "hab-dist", layout: { visibility: "none" }, paint: { "fill-pattern": "hachura-cinza" } }, first);
+      map.addLayer({ id: "hab-dist-borda", type: "line", source: "hab-dist", layout: { visibility: "none" }, paint: { "line-color": "#060b16", "line-width": 1.2 } });
+      map.addLayer({ id: "hab-sel", type: "line", source: "hab-dist", filter: ["in", ["get", "id"], ["literal", []]],
+        paint: { "line-color": "#ffd166", "line-width": 3 } });
       map.addLayer({ id: "hab-city", type: "line", source: "hab-city", paint: { "line-width": 1.4, "line-opacity": 0.6 } });
       map.addLayer({ id: "hab-score", type: "fill-extrusion", source: "hab-score",
         paint: { "fill-extrusion-opacity": 0.7, "fill-extrusion-height-transition": { duration: 900 } } });
@@ -151,6 +182,8 @@ export function MapView(props: MapProps) {
         paint: { "line-color": ["get", "cor"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 8, 15, 20], "line-blur": 8, "line-opacity": 0.55 } });
       map.addLayer({ id: "hab-rail", type: "line", source: "hab-lines", layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": ["get", "cor"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 2, 15, 6] } });
+      map.addLayer({ id: "hab-fluxo", type: "line", source: "hab-lines", layout: { visibility: "none" },
+        paint: { "line-color": "#ffffff", "line-width": 2, "line-dasharray": [0, 4, 3], "line-opacity": 0.85 } });
       map.addLayer({ id: "hab-rail-name", type: "symbol", source: "hab-lines", minzoom: 10,
         layout: { "symbol-placement": "line", "symbol-spacing": 260, "text-field": ["get", "rotulo"], "text-font": ["Noto Sans Bold"],
           "text-size": ["interpolate", ["linear"], ["zoom"], 10, 10.5, 15, 14], "text-offset": [0, -1] },
@@ -181,6 +214,10 @@ export function MapView(props: MapProps) {
         const p = ev.features![0].properties;
         abrirLocal(map, JSON.parse(p.dado) as NoRaio);
       });
+      map.addLayer({ id: "hab-rotulo", type: "symbol", source: "hab-rotulos",
+        layout: { "text-field": ["step", ["zoom"], ["get", "valor"], 11.6, ["concat", ["get", "nome"], "\n", ["get", "valor"]]],
+          "text-font": ["Noto Sans Bold"], "text-size": 11, "text-padding": 4 },
+        paint: { "text-color": "#ffffff", "text-halo-color": "#060b16", "text-halo-width": 1.6 } });
       const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14, className: "dica" });
       const mostrar = (layer: string, texto: (p: Record<string, unknown>) => [string, string]) => {
         map.on("mousemove", layer, (e) => popup.setLngLat(e.lngLat).setDOMContent(dica(...texto(e.features![0].properties))).addTo(map));
@@ -199,6 +236,11 @@ export function MapView(props: MapProps) {
     map.on("click", (e) => {
       const atingidos = map.queryRenderedFeatures(e.point);
       if (atingidos.some((f) => f.layer.id.startsWith("poi-") || f.layer.id === "hab-locais")) return;
+      const distrito = atingidos.find((f) => f.layer.id === "hab-dist");
+      if (distrito) {
+        latest.current.onDistrito(String(distrito.properties.id));
+        return;
+      }
       const sub = atingidos.find((f) => f.layer.id === "hab-sub");
       if (sub) {
         latest.current.onSubprefeitura(String(sub.properties.id));
@@ -297,7 +339,8 @@ export function MapView(props: MapProps) {
     const map = mapRef.current;
     if (!ready || !map) return;
     map.setPaintProperty("hab-score", "fill-extrusion-opacity", 0.7 * opacidade);
-    map.setPaintProperty("hab-dp", "fill-opacity", 0.75 * opacidade);
+    map.setPaintProperty("hab-dp", "fill-opacity", 0.85 * opacidade);
+    map.setPaintProperty("hab-dist", "fill-opacity", 0.85 * opacidade);
     map.setPaintProperty("hab-fill", "fill-opacity", 0.6 * opacidade);
     map.setPaintProperty("hab-alcance", "fill-opacity", 0.6 * opacidade);
   }, [ready, opacidade]);
@@ -323,6 +366,7 @@ export function MapView(props: MapProps) {
     ver("hab-sub", ambiente?.camadas.historico);
     ver("hab-sub-borda", ambiente?.camadas.historico);
     ver("hab-setores", ambiente?.camadas.setores);
+    ver("hab-setores-area", ambiente?.camadas.setores);
     const tipos = ambiente ? (["inundacao", "enxurrada", "corrida"] as const).filter((k) => ambiente.camadas[k]) : [];
     ver("hab-susc", tipos.length > 0);
     map.setFilter("hab-susc", ["in", ["get", "tipo"], ["literal", tipos]]);
@@ -332,6 +376,87 @@ export function MapView(props: MapProps) {
           ...ambiente.cortes.flatMap((c, i) => [c, coresHistorico[i + 1]])] as unknown as Expr);
     }
   }, [ready, ambiente]);
+
+  // preços por distrito; o desenho dos limites só é baixado quando o modo é aberto
+  const distritos = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    if (imoveis && !distritos.current) {
+      distritos.current = true;
+      (map.getSource("hab-dist") as maplibregl.GeoJSONSource).setData("/gen/distritos.geojson");
+    }
+    for (const id of ["hab-dist", "hab-dist-sem", "hab-dist-borda"]) map.setLayoutProperty(id, "visibility", imoveis ? "visible" : "none");
+    const rotulos = map.getSource("hab-rotulos") as maplibregl.GeoJSONSource;
+    if (!imoveis) {
+      rotulos.setData(vazio);
+      map.setFilter("hab-sel", ["in", ["get", "id"], ["literal", []]]);
+      return;
+    }
+    const cores = ["#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"];
+    const pares = imoveis.valores.flatMap(({ id, v }) => {
+      let i = 0;
+      while (i < imoveis.cortes.length && v >= imoveis.cortes[i]) i++;
+      return [id, cores[i]];
+    });
+    const ids = imoveis.valores.map((x) => x.id);
+    if (pares.length) map.setPaintProperty("hab-dist", "fill-color", ["match", ["get", "id"], ...pares, "rgba(0,0,0,0)"] as unknown as Expr);
+    map.setFilter("hab-dist-sem", ["!", ["in", ["get", "id"], ["literal", ids]]]);
+    map.setFilter("hab-sel", ["in", ["get", "id"], ["literal", imoveis.selecionados]]);
+    rotulos.setData({ type: "FeatureCollection", features: imoveis.valores.map((x) => ({
+      type: "Feature", properties: { nome: x.id === "" ? "" : x.rotulo.split("|")[0], valor: x.rotulo.split("|")[1] },
+      geometry: { type: "Point", coordinates: x.centro },
+    })) });
+  }, [ready, imoveis]);
+
+  // ao entrar num tema, a cor se espalha e o contorno escolhido pulsa
+  const temaAberto = imoveis ? "hab-dist" : seguranca ? "hab-dp" : null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !temaAberto || reduced()) return;
+    map.setPaintProperty(temaAberto, "fill-opacity-transition", { duration: 0 });
+    map.setPaintProperty(temaAberto, "fill-opacity", 0);
+    const t = setTimeout(() => {
+      map.setPaintProperty(temaAberto, "fill-opacity-transition", { duration: 1100 });
+      map.setPaintProperty(temaAberto, "fill-opacity", 0.85);
+    }, 120);
+    return () => clearTimeout(t);
+  }, [ready, temaAberto]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !imoveis?.selecionados.length || reduced()) return;
+    let frame = 0;
+    const pulsar = (agora: number) => {
+      map.setPaintProperty("hab-sel", "line-width", 3 + 2 * Math.sin(agora / 260));
+      frame = requestAnimationFrame(pulsar);
+    };
+    frame = requestAnimationFrame(pulsar);
+    return () => cancelAnimationFrame(frame);
+  }, [ready, imoveis?.selecionados.length]);
+
+  // traço que corre sobre as linhas: só destaque, não representa trens
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    map.setLayoutProperty("hab-fluxo", "visibility", fluxo ? "visible" : "none");
+    if (!fluxo || reduced()) return;
+    const passos: number[][] = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0], [0, 0.5, 3, 3.5]];
+    let i = 0;
+    const t = setInterval(() => map.setPaintProperty("hab-fluxo", "line-dasharray", passos[(i = (i + 1) % passos.length)]), 90);
+    return () => clearInterval(t);
+  }, [ready, fluxo]);
+
+  // com um tema de dados, trilhos viram contexto
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    map.setPaintProperty("hab-rail", "line-color", (tematico ? "#8b93a3" : ["get", "cor"]) as unknown as Expr);
+    map.setPaintProperty("hab-rail", "line-opacity", tematico ? 0.45 : 1);
+    map.setPaintProperty("hab-rail-glow", "line-opacity", tematico || latest.current.theme === "claro" ? 0 : 0.35);
+    map.setLayerZoomRange("hab-pin", tematico ? 13 : 11, 24);
+    map.setLayerZoomRange("hab-rail-name", tematico ? 13 : 10, 24);
+  }, [ready, tematico, theme]);
 
   // aparência
   useEffect(() => {
@@ -352,7 +477,7 @@ export function MapView(props: MapProps) {
     map.setPaintProperty("hab-3d", "fill-extrusion-opacity", t.imagem ? 0.5 : 0.85);
     map.setLayoutProperty("hab-3d", "visibility", t.pitch ? "visible" : "none");
     map.setPaintProperty("hab-city", "line-color", t.limit);
-    map.setPaintProperty("hab-rail-glow", "line-opacity", escuro ? 0.65 : 0);
+    map.setPaintProperty("hab-rail-glow", "line-opacity", escuro ? 0.35 : 0);
     for (const id of ["hab-rail-name", "hab-pin-name"]) {
       map.setPaintProperty(id, "text-color", escuro ? "#eaf4ff" : "#111111");
       map.setPaintProperty(id, "text-halo-color", escuro ? "#060b16" : "#ffffff");

@@ -14,6 +14,8 @@ import { Projeto } from "./Projeto";
 import { celulaDe, descobrir, firmeza, loadBase, minutosEntre, sugestoes, type Base } from "./recomendar";
 import { riscosNoPonto, nomesRisco, type Suscetibilidade } from "./ambiente";
 import { coresHistorico, PainelAmbiente, type Alagamentos, type CamadasRisco, type Subprefeitura } from "./PainelAmbiente";
+import { metricas, texto, valor, type Distrito, type Metrica, type Serie } from "./imoveis";
+import { PainelImoveis } from "./PainelImoveis";
 import { PainelRaio } from "./PainelRaio";
 import { dentroDoRaio, type Local, type NoRaio } from "./raio";
 import { pesosIniciais, type Pesos } from "./score";
@@ -24,18 +26,20 @@ import { Icon } from "./ui";
 import type { Pois } from "./vizinhanca";
 
 const listaFamilias = Object.keys(familias) as Familia[];
-type Gaveta = "pesos" | "lugar" | "fontes" | "estilo" | "seguranca" | "camadas" | "ambiente" | null;
-type Modo = "explorar" | "morar" | "seguranca" | "servicos" | "mobilidade" | "ambiente";
+type Gaveta = "pesos" | "lugar" | "fontes" | "estilo" | "seguranca" | "camadas" | "ambiente" | "imoveis" | null;
+type Modo = "explorar" | "morar" | "seguranca" | "servicos" | "mobilidade" | "ambiente" | "imoveis";
 const modos: [Modo, string, string][] = [
   ["explorar", "Explorar", "Mapa limpo para navegar. Clique em um ponto para ver o entorno."],
   ["morar", "Onde morar", "Áreas coloridas pelo quanto combinam com o que você pediu."],
   ["seguranca", "Segurança", "Registros de ocorrências por área de delegacia."],
   ["servicos", "Serviços", "Mercados, saúde, escolas e outros. Ligue os tipos à direita."],
   ["mobilidade", "Mobilidade", "Metrô, trem e até onde se chega a partir de um ponto."],
+  ["imoveis", "Imóveis", "Preço declarado nas vendas, por distrito, de 2006 a 2026."],
   ["ambiente", "Alagamento e risco", "Onde o terreno tende a inundar e quantos alagamentos já foram registrados."],
 ];
-const emBreve = ["Imóveis", "Obras"];
-const coresTotal = ["#1b3a5c", "#245f8a", "#2f8fa8", "#7cc8b0", "#e6f5b0"];
+const emBreve = ["Obras"];
+// um só tom, do menor ao maior (validado para fundo escuro)
+const coresTotal = ["#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"];
 const coresVariacao = ["#2166ac", "#92c5de", "#6b7280", "#f4a582", "#b2182b"];
 
 const frase = [
@@ -102,6 +106,12 @@ export function App() {
   const [selecionadas, setSelecionadas] = useState<string[]>([]);
   const [opacidade, setOpacidade] = useState(1);
   const [restaurar, setRestaurar] = useState(0);
+  const [distritos, setDistritos] = useState<Distrito[]>([]);
+  const [precos, setPrecos] = useState<{ cidade: Serie; ultimo: string } | null>(null);
+  const [anoVenda, setAnoVenda] = useState("2025");
+  const [metrica, setMetrica] = useState<Metrica>("m2");
+  const [escolhidos, setEscolhidos] = useState<string[]>([]);
+  const [animando, setAnimando] = useState(false);
   const [alag, setAlag] = useState<Alagamentos | null>(null);
   const [subs, setSubs] = useState<Subprefeitura[]>([]);
   const [susc, setSusc] = useState<Suscetibilidade | null>(null);
@@ -249,12 +259,34 @@ export function App() {
     const valores = subs.map((s) => s.anos[anoAlag] ?? 0);
     return { camadas: camadasRisco, ano: anoAlag, cortes: cortes(valores) };
   }, [modo, camadasRisco, anoAlag, subs]);
+  // só baixa os preços quando o modo é aberto
+  useEffect(() => {
+    if (modo !== "imoveis" || precos) return;
+    const json = <T,>(u: string) => fetch(u).then((r) => r.json() as Promise<T>);
+    Promise.all([json<{ cidade: Serie; ultimo: string }>("/gen/imoveis.json"), json<{ features: { properties: Distrito }[] }>("/gen/distritos.geojson")])
+      .then(([p, g]) => {
+        setPrecos(p);
+        setDistritos(g.features.map((f) => f.properties));
+      })
+      .catch(() => setErro("Faltam os dados de imóveis. Rode build_realestate.py."));
+  }, [modo, precos]);
+  const mapaImoveis = useMemo(() => {
+    if (modo !== "imoveis") return null;
+    // cortes fixos sobre todos os anos: a animação mostra mudança real, não reclassificação
+    const todos = distritos.flatMap((d) => (animando ? Object.keys(d.anos) : [anoVenda]).map((a) => valor(d.anos, a, metrica)))
+      .filter((v): v is number => v !== null);
+    const valores = distritos.flatMap((d) => {
+      const v = valor(d.anos, anoVenda, metrica);
+      return v === null ? [] : [{ id: d.id, v, centro: d.centro, rotulo: `${d.nome}|${metrica === "vendas" ? texto(v, metrica) : `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`}` }];
+    });
+    return { valores, cortes: cortes(todos), selecionados: escolhidos };
+  }, [modo, distritos, anoVenda, metrica, escolhidos, animando]);
   const trocarModo = (m: Modo) => {
     setModo(m);
     setLocalFoco(null);
-    setGaveta(m === "seguranca" ? "seguranca" : m === "morar" ? "pesos" : m === "ambiente" ? "ambiente" : null);
+    setGaveta(m === "seguranca" ? "seguranca" : m === "morar" ? "pesos" : m === "ambiente" ? "ambiente" : m === "imoveis" ? "imoveis" : null);
     if (m === "servicos") setVisiveis(new Set(["mercado", "farmacia", "saude", "escola"]));
-    if (m === "explorar" || m === "morar" || m === "seguranca" || m === "ambiente") setVisiveis(new Set());
+    if (m === "explorar" || m === "morar" || m === "seguranca" || m === "ambiente" || m === "imoveis") setVisiveis(new Set());
     if (m === "mobilidade") {
       setTrilhos(true);
       setCamada("transporte");
@@ -280,12 +312,15 @@ export function App() {
     : [];
 
   return (
-    <main className={soMapa ? "so-mapa" : ""} data-tema={theme}>
+    <main className={soMapa ? "so-mapa" : ""} data-tema={theme} data-tematico={modo === "seguranca" || modo === "ambiente" || modo === "imoveis" || undefined}>
       <MapView
         data={data} theme={theme} familia={modo === "seguranca" ? null : familia} trilhos={trilhos} pois={pois} visiveis={visiveis}
         places={abertos} destinos={pontos} notas={notas} alcance={alcance}
         entorno={foco && camada === "pe" ? (entornoFoco ?? null) : null}
         seguranca={mapaSeguranca} raio={raio} foco={localFoco} aPe={entornoFoco?.aPe ?? null} opacidade={opacidade} restaurar={restaurar}
+        imoveis={mapaImoveis} tematico={modo === "seguranca" || modo === "ambiente" || modo === "imoveis" || modo === "morar"}
+        fluxo={modo === "mobilidade"}
+        onDistrito={(id) => { setEscolhidos((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old.slice(-2), id])); setGaveta("imoveis"); }}
         ambiente={mapaAmbiente} onSubprefeitura={(id) => { setSub((old) => (old === id ? null : id)); setGaveta("ambiente"); }}
         onArea={(id) => {
           setSelecionadas((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old.slice(-2), id]));
@@ -408,6 +443,10 @@ export function App() {
               selecionadas={selecionadas} onCategorias={setCategoriasCrime} onPeriodo={setPeriodo} onMedida={setMedida}
               onLimpar={() => setSelecionadas([])} />
           )}
+          {gaveta === "imoveis" && precos && (
+            <PainelImoveis cidade={precos.cidade} ultimo={precos.ultimo} distritos={distritos} ano={anoVenda} metrica={metrica}
+              selecionados={escolhidos} onAno={setAnoVenda} tocando={animando} onTocando={setAnimando} onMetrica={setMetrica} onLimpar={() => setEscolhidos([])} />
+          )}
           {gaveta === "ambiente" && alag && (
             <PainelAmbiente dados={alag} ano={anoAlag} camadas={camadasRisco} area={subs.find((s) => s.id === sub) ?? null}
               onAno={setAnoAlag} onCamadas={setCamadasRisco} />
@@ -474,16 +513,32 @@ export function App() {
         </aside>
       )}
 
+      {modo === "imoveis" && mapaImoveis && (
+        <section className="legenda" aria-label="Como ler o mapa">
+          <b>{metricas[metrica].nome}, {anoVenda}</b>
+          <ul>
+            {coresTotal.map((cor, i) => {
+              const c = mapaImoveis.cortes.map((v) => texto(v, metrica));
+              return <li key={cor}><i style={{ background: cor }} />{i === 0 ? `menos de ${c[0]}` : i === 4 ? `${c[3]} ou mais` : `de ${c[i - 1]} até menos de ${c[i]}`}</li>;
+            })}
+            <li><i className="hachurado" />menos de 10 vendas</li>
+          </ul>
+          <p className="sub">Mais claro, mais alto. {animando ? "Durante a animação a escala é a mesma em todos os anos." : "Cinco grupos de distritos no ano escolhido."}</p>
+        </section>
+      )}
+      {modo === "mobilidade" && (
+        <p className="nota-fluxo">O traço em movimento só destaca as linhas. Não são trens em tempo real.</p>
+      )}
       {modo === "ambiente" && mapaAmbiente && (
         <section className="legenda" aria-label="Como ler o mapa">
           <b>Risco de água e solo</b>
           <ul>
             {camadasRisco.inundacao && (["Alta", "Média", "Baixa"] as const).map((c, i) => (
-              <li key={c}><i style={{ background: ["#2a78d6", "#6da7ec", "#cde2fb"][i] }} />inundação: tendência {c.toLowerCase()}</li>
+              <li key={c}><i style={{ background: ["#cde2fb", "#5598e7", "#256abf"][i] }} />inundação: tendência {c.toLowerCase()}</li>
             ))}
             {camadasRisco.enxurrada && <li><i style={{ background: "#00e0c6" }} />suscetível a enxurrada</li>}
             {camadasRisco.corrida && <li><i style={{ background: "#ff9d5c" }} />suscetível a corrida de massa</li>}
-            {camadasRisco.setores && <li><i style={{ background: "transparent", border: "2px solid #ff4d6d" }} />setor de risco mapeado</li>}
+            {camadasRisco.setores && <li><i className="hachurado alerta" />setor de risco mapeado</li>}
             {camadasRisco.historico && coresHistorico.map((cor, i) => (
               <li key={cor}><i style={{ background: cor }} />{i === 0 ? `menos de ${mapaAmbiente.cortes[0]}` : i === 4 ? `${mapaAmbiente.cortes[3]} ou mais` : `${mapaAmbiente.cortes[i - 1]} a ${mapaAmbiente.cortes[i]}`} registros em {anoAlag}</li>
             ))}

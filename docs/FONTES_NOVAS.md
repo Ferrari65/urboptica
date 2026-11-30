@@ -24,6 +24,15 @@ Limitações do histórico do CGE: contagem por subprefeitura; pontos não geoco
 | CGE, página de alagamentos | Responde; já coberta pelo repositório |
 | EOX s2cloudless | Tiles respondem; resolução de 10 m; licença varia por ano |
 
+## ITBI por repositórios (30/11/2026)
+
+| Repositório | Resultado | Uso |
+|---|---|---|
+| `itbisp/itbi-sp-dados`, commit `e5b82d9` | CSV agregado 2006 a 07/09/2026; 95 distritos casados com a Urbis; soma por distrito difere do total da cidade em até 2 vendas por ano | **Usado** |
+| `felipe44776-eseg/crisp-dm-iptu-itbi-sp` | Parquet via Git LFS, 58 MB, 836.783 linhas; sem licença | Não usado |
+| `pracadata/brazil-itbi` | Amostra: São Paulo só últimos 12 meses; licença "other" | Referência de licenciamento |
+| `Rafaxdz-1000/dadosimob` | Biblioteca MIT que baixa do portal da prefeitura | Não testada: o portal recusa automação |
+
 ## Bloqueadas neste teste
 
 | Fonte | Resultado | Caminho |

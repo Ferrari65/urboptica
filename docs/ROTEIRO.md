@@ -10,7 +10,7 @@ Impacto, esforço e dependências são estimativas.
 | 4 | Safety: painel por área de delegacia, períodos, dia e horário, revisão dos 50 pontos | Alto | Médio | SSP | **Parte feita**: faltam celulares, residências e comércios, calor, distritos e preferências de crime na nota |
 | 4b | Modos de exploração, raio de proximidade, camadas e glossário | Alto | Médio | OSM, GTFS | **Feita** no protótipo |
 | 5 | Ambiente: suscetibilidade, setores e histórico de alagamentos | Alto | Médio | SGB, CGE, Urbis | **Parte feita**; vegetação, temperatura, chuva e ar pendentes |
-| 6 | Imobiliário: ITBI por região e ano | Alto | Médio | Download manual (a página recusa robôs) | Pendente |
+| 6 | Imobiliário: vendas por distrito 2006–2026 | Alto | Médio | ITBI agregado (CC BY 4.0) | **Feita** no protótipo; aluguel por distrito e rua/prédio pendentes |
 | 7 | Celular, acessibilidade, desempenho | Alto | Médio | | Pendente |
 | 8 | Relatório, link e favoritos | Médio | Médio | | Pendente |
 | 9 | Business: lacunas de serviços; CNPJ por CNAE | Médio | Alto | Licenças | Pendente |

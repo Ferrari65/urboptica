@@ -303,6 +303,19 @@ main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .logo
 main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .marcadores button[aria-pressed="true"] { color: var(--tinta); border-color: var(--marca); }
 main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) .marcadores > p { background: var(--papel); color: var(--sub); }
 
+.hachurado { background: repeating-linear-gradient(135deg, rgba(190, 200, 215, .7) 0 2px, transparent 2px 5px); }
+.hachurado.alerta { background: repeating-linear-gradient(135deg, #ff9d5c 0 2px, transparent 2px 5px); border: 1px dashed #ff9d5c !important; }
+.tempo { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; }
+.tempo b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.tempo input { width: 100%; accent-color: var(--marca); }
+.nota-fluxo { position: absolute; z-index: 3; right: 12px; bottom: 12px; max-width: 260px; padding: 8px 12px; font-size: 12px; background: var(--papel); border: 1px solid var(--fio); border-radius: 4px; }
+.map .maplibregl-ctrl-bottom-left { left: 396px; bottom: 12px; }
+.map:not(:has(~ .gaveta)) .maplibregl-ctrl-bottom-left { left: 12px; }
+.marcadores { top: 160px; gap: 4px; }
+.marcadores .glifo { width: 28px; height: 28px; }
+main[data-tematico] .marcadores { display: none; }
+@media (max-width: 860px) { .map .maplibregl-ctrl-bottom-left { left: 0; bottom: 8px; } }
+
 @keyframes desce { from { opacity: 0; transform: translateY(-16px); } }
 @keyframes entra { from { opacity: 0; transform: translateX(-28px); } }
 @keyframes salta { from { opacity: 0; transform: scale(.6); } }

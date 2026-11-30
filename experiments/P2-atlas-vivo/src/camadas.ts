@@ -1,6 +1,15 @@
 /** Metadados de cada camada exibida. Mantenha em acordo com docs/INVENTARIO_DADOS.md e docs/LICENCAS.md. */
 export const camadas = [
   {
+    nome: "Preço de venda de imóveis",
+    origem: "ITBI SP (itbisp.com), a partir da Secretaria Municipal da Fazenda; limites Urbis",
+    atualizacao: "vendas até 07/09/2026",
+    cobertura: "95 de 96 distritos, 2006 a 2026",
+    qualidade: "totais conferem com o arquivo da cidade do mesmo projeto",
+    limites: "preço declarado, só residencial, área construída do IPTU; não é aluguel nem anúncio",
+    licenca: "CC BY 4.0 (agregado) e CC BY-SA 4.0 (limites)",
+  },
+  {
     nome: "Suscetibilidade e risco",
     origem: "Serviço Geológico do Brasil (geoportal.sgb.gov.br)",
     atualizacao: "inundação 2019; enxurrada e corrida de massa 2013 a 2017",

@@ -12,8 +12,8 @@ export interface Alagamentos {
 export interface Subprefeitura { id: string; nome: string; anos: Record<string, number> }
 export interface CamadasRisco { inundacao: boolean; enxurrada: boolean; corrida: boolean; setores: boolean; historico: boolean }
 
-export const coresInundacao = { Baixa: "#cde2fb", "Média": "#6da7ec", Alta: "#2a78d6" };
-export const coresHistorico = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#1c5cab"];
+export const coresInundacao = { Baixa: "#256abf", "Média": "#5598e7", Alta: "#cde2fb" };
+export const coresHistorico = ["#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"];
 
 interface Props {
   dados: Alagamentos;
@@ -55,11 +55,15 @@ export function PainelAmbiente({ dados, ano, camadas, area, onAno, onCamadas }: 
         Isso depende muito de quanto choveu: um ano menor não prova que o problema foi resolvido.
       </p>
 
-      <h3>Camadas no mapa</h3>
-      {([
+      <h3>Ver no mapa</h3>
+      <div className="alternar" role="group" aria-label="Visão do mapa">
+        <button type="button" aria-pressed={!camadas.historico} onClick={() => onCamadas({ ...camadas, historico: false, inundacao: true })}>Onde o terreno inunda</button>
+        <button type="button" aria-pressed={camadas.historico}
+          onClick={() => onCamadas({ inundacao: false, enxurrada: false, corrida: false, setores: false, historico: true })}>Quantos registros</button>
+      </div>
+      {!camadas.historico && ([
         ["inundacao", "Suscetibilidade a inundação (SGB)"], ["enxurrada", "Suscetibilidade a enxurrada"],
         ["corrida", "Suscetibilidade a corrida de massa"], ["setores", `Setores de risco mapeados em campo (${dados.setores})`],
-        ["historico", "Histórico de alagamentos por subprefeitura"],
       ] as const).map(([k, nome]) => (
         <label key={k} className="chave">
           <input type="checkbox" checked={camadas[k]} onChange={(e) => onCamadas({ ...camadas, [k]: e.target.checked })} /> {nome}
