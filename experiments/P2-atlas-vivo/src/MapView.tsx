@@ -14,6 +14,9 @@ interface Props {
   trilhos: boolean;
   numeros: boolean;
   places: Place[];
+  /** nota por hexágono no modo Descobrir; null fora dele */
+  notas: Map<string, number> | null;
+  trabalho: [number, number] | null;
   /** espaço ocupado pelos painéis flutuantes, para centralizar o lugar na área livre */
   padding: maplibregl.PaddingOptions;
   onPick: (lng: number, lat: number) => void;
@@ -48,7 +51,7 @@ function paintBase(map: maplibregl.Map, t: Theme) {
   }
 }
 
-export function MapView({ data, theme, familia, trilhos, numeros, places, padding, onPick }: Props) {
+export function MapView({ data, theme, familia, trilhos, numeros, places, notas, trabalho, padding, onPick }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef<maplibregl.Marker[]>([]);
@@ -99,6 +102,7 @@ export function MapView({ data, theme, familia, trilhos, numeros, places, paddin
           }),
         },
       });
+      map.addSource("hab-score", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       map.addSource("hab-city", { type: "geojson", data: "/gen/municipio.geojson" });
       map.addSource("hab-lines", { type: "geojson", data: "/gen/linhas.geojson" });
       map.addSource("hab-stations", { type: "geojson", data: stations });
@@ -110,6 +114,13 @@ export function MapView({ data, theme, familia, trilhos, numeros, places, paddin
       map.addLayer({
         id: "hab-fill", type: "fill", source: "hab-cells",
         paint: { "fill-opacity": 0.55, "fill-color-transition": { duration: 500 } },
+      }, first);
+      map.addLayer({
+        id: "hab-score", type: "fill", source: "hab-score",
+        paint: {
+          "fill-opacity": 0.72,
+          "fill-color": ["step", ["get", "nota"], "#2b3358", 40, "#3f5a8a", 55, "#2f8f9d", 70, "#58c48f", 82, "#e9f27a"],
+        },
       }, first);
       map.addLayer({ id: "hab-edge", type: "line", source: "hab-cells", paint: { "line-width": 0.8, "line-opacity": 0.35 } }, first);
       map.addLayer({
@@ -192,6 +203,30 @@ export function MapView({ data, theme, familia, trilhos, numeros, places, paddin
     }
     for (const id of RAIL) map.setLayoutProperty(id, "visibility", trilhos ? "visible" : "none");
   }, [ready, theme, familia, trilhos, numeros, data]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const features = notas
+      ? data.cells.features
+          .filter((f) => notas.has(f.properties.h3))
+          .map((f) => ({ ...f, properties: { nota: notas.get(f.properties.h3)! } }))
+      : [];
+    (map.getSource("hab-score") as maplibregl.GeoJSONSource).setData({ type: "FeatureCollection", features });
+  }, [ready, notas, data]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !trabalho) return;
+    const element = document.createElement("div");
+    element.className = "alvo trabalho";
+    element.textContent = "T";
+    element.title = "Trabalho";
+    const marker = new maplibregl.Marker({ element }).setLngLat(trabalho).addTo(map);
+    return () => {
+      marker.remove();
+    };
+  }, [ready, trabalho]);
 
   // a câmera só se move quando o lugar muda, não quando o estilo muda
   useEffect(() => {

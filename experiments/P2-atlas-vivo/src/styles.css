@@ -63,6 +63,7 @@ input[type="search"] { width: 100%; height: 40px; padding: 0 16px; font: inherit
 .trilho button[aria-pressed="true"], .trilho button[aria-expanded="true"] { color: #fff; background: linear-gradient(160deg, rgba(91, 200, 245, .32), rgba(91, 120, 245, .16)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 8px 18px -10px var(--acento); }
 
 /* seletor do indicador */
+.temas[hidden] { display: none; }
 .temas { position: absolute; z-index: 2; top: 76px; left: 50%; translate: -50% 0; display: flex; gap: 2px; padding: 6px; white-space: nowrap; }
 .temas button { padding: 7px 14px; font-weight: 500; color: var(--sub); }
 .temas button[aria-pressed="true"] { color: #0a1026; background: #eef2ff; box-shadow: 0 6px 16px -8px #000; }
@@ -170,6 +171,21 @@ td { font: 600 17px "Barlow Semi Condensed", sans-serif; }
 .camada dt { color: var(--sub); }
 .camada dd { margin: 0; }
 
+.acao { width: 100%; padding: 10px; font-weight: 600; background: rgba(91, 200, 245, .18); border: 1px solid var(--acento); }
+.acao[aria-pressed="true"] { color: #1b1200; background: var(--alerta); border-color: var(--alerta); }
+.alvo.trabalho { background: var(--acento); }
+.faixa { display: block; margin: 8px 0; }
+.faixa > span { display: flex; justify-content: space-between; gap: 8px; }
+.faixa input { width: 100%; accent-color: var(--acento); }
+.sugestoes { display: grid; gap: 8px; }
+.sugestoes button { display: flex; gap: 10px; width: 100%; padding: 10px; text-align: left; background: rgba(255, 255, 255, .06); }
+.sugestoes button:hover { background: rgba(91, 200, 245, .16); transform: translateY(-2px); }
+.sugestoes button > span { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.pontos { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: #e9f27a; color: #17200a; font: 700 17px "Barlow Semi Condensed", sans-serif; }
+.item { display: block; position: relative; padding-bottom: 4px; }
+.item em { font-style: normal; font-size: 11.5px; color: var(--sub); }
+.item i { position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--acento); }
+
 @keyframes surge { from { opacity: 0; transform: translateY(8px) scale(.985); } }
 @keyframes entra { from { opacity: 0; transform: translateX(26px); } }
 @keyframes respira { 50% { transform: scale(1.14); opacity: .75; } }
@@ -180,7 +196,8 @@ td { font: 600 17px "Barlow Semi Condensed", sans-serif; }
 @media (max-width: 860px) {
   .topo { gap: 10px; padding: 0 10px; }
   .kpi, .marca span { display: none; }
-  .trilho { top: auto; bottom: 0; left: 0; right: 0; width: auto; flex-direction: row; justify-content: space-around; border-radius: 18px 18px 0 0; }
+  .trilho { top: auto; bottom: 0; left: 0; right: 0; width: auto; flex-direction: row; justify-content: space-around; border-radius: 18px 18px 0 0; overflow-x: auto; scrollbar-width: none; }
+  .trilho button { flex: none; min-width: 52px; font-size: 10.5px; }
   .temas { top: 72px; }
   .temas button { padding: 6px 9px; }
   .dock, .convite { display: none; }
