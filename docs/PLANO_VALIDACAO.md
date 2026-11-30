@@ -1,6 +1,6 @@
 # HABITAT: plano de validação técnica (Fase 1B)
 
-Status: **aguardando aprovação**. Nenhuma prova de conceito foi executada ainda.
+Status: aprovado em 30/11/2026. Portões 0 e 1 executados; ver [RESULTADOS_VALIDACAO.md](RESULTADOS_VALIDACAO.md).
 
 Organização por entregáveis e portões, sem prazo fixo. Os limites numéricos são metas propostas, não medições; ajustá-los antes de executar, nunca depois de ver o resultado.
 
@@ -41,16 +41,16 @@ Paralelo  P1 concorrentes       P2 referências e direção de arte
 
 ### V01. Licenças (cobre o item 11)
 - **Objetivo:** saber o que pode ser armazenado, exibido, derivado, redistribuído e vendido.
-- **Ferramentas:** leitura dos termos oficiais; registro em `DATA_LICENSES.md` com URL, data de leitura e trecho.
+- **Ferramentas:** leitura dos termos oficiais; registro em `LICENCAS.md` com URL, data de leitura e trecho.
 - **Escopo:** SSP-SP, SPTrans (GTFS e Olho Vivo), OSM/ODbL, Overture, Urbis, IBGE, ITBI, CNES, INEP, MapBiomas, fontes e tiles.
 - **Aprovação:** cada fonte do MVP classificada em permitida, condicionada ou proibida, com evidência. Nenhuma "a confirmar" no MVP.
 - **Risco:** termos ausentes. Mitigação: pedido via Lei de Acesso à Informação, que você envia; eu redijo.
-- **Entregável:** `DATA_LICENSES.md`. Não é parecer jurídico; antes de cobrar por algo, consultar advogado.
+- **Entregável:** `LICENCAS.md`. Não é parecer jurídico; antes de cobrar por algo, consultar advogado.
 
 ### V02. Coordenadas e pontos sobrepostos da SSP (itens 9 e 10)
 - **Objetivo:** saber em que resolução cada tipo criminal pode ser exibido.
 - **Ferramentas:** Python, DuckDB Spatial, H3; limites do Urbis ou IBGE.
-- **Método:** 2022–2026; validar contra o polígono real do município (o perfil atual usou um retângulo); comparar coordenada com circunscrição, bairro e logradouro. Nos 500 pontos mais repetidos, testar proximidade de delegacias, estações, terminais, shoppings, hospitais e centroides de vias. Revisar amostra manual.
+- **Método:** 2024–2026 (ADR-006); validar contra o polígono real do município (o perfil atual usou um retângulo); comparar coordenada com circunscrição, bairro e logradouro. Nos 500 pontos mais repetidos, testar proximidade de delegacias, estações, terminais, shoppings, hospitais e centroides de vias. Revisar amostra manual.
 - **Aprovação:** ≥90% dos registros empilhados do topo explicados ou marcados; matriz tipo x ano x qualidade; esquema estável ou diferenças mapeadas; totais reconciliados com os dados mensais oficiais, divergência explicada.
 - **Risco:** coordenadas inviáveis para hexágonos. Alternativa: distrito ou delegacia.
 - **Entregáveis:** relatório de qualidade e `CRIME_DATA_METHODOLOGY.md`.
@@ -112,7 +112,7 @@ Paralelo  P1 concorrentes       P2 referências e direção de arte
 | Denominador | População residente (Censo 2022), população circulante (Pesquisa Origem e Destino do Metrô, a verificar), extensão de vias; mostrar quanto o resultado muda com cada um |
 | Números pequenos | Suavização bayesiana empírica e intervalo; supressão |
 | Tipologia | Nunca somar tipos num índice único |
-| Tempo | 12 e 36 meses, sazonalidade, mesmo período do ano anterior; período do dia só com cobertura informada |
+| Tempo | 12 meses, sazonalidade, mesmo período do ano anterior; período do dia só com cobertura informada |
 | Concentração artificial | Marcação vinda de V02 |
 | Subnotificação | Não corrigir com fator inventado; levantar pesquisas de vitimização e declarar o viés |
 | Confiança | Selo alto, médio, baixo ou insuficiente, com regras publicadas |

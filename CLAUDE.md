@@ -3,10 +3,10 @@
 Plataforma de inteligência territorial, urbana e imobiliária. Começa por São Paulo.
 
 ## Estado
-Fase 1B: validação técnica. Plano em `docs/PLANO_VALIDACAO.md`, aguardando aprovação. Não há código de produto.
+Fase 1B: portões 0 e 1 executados (`docs/RESULTADOS_VALIDACAO.md`). Não avançar ao portão 2 sem o usuário. Não há código de produto.
 
 ## Decisões
-Registradas em `docs/DECISIONS.md`. Dossiê Territorial no centro; Descobrir, Entender, Comparar.
+Registradas em `docs/adr/README.md`. Dossiê Territorial no centro; Descobrir, Entender, Comparar.
 
 ## Restrições
 - Não usar GeoSampa.

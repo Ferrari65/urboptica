@@ -38,3 +38,14 @@ Esta seção substitui a situação "não instaladas" da tabela acima para MapLi
 - Configuração em `.claude/settings.json`. Atualizações do marketplace podem trazer conteúdo não revisado.
 - GSAP só será usado na landing; até lá o plugin pode ser desativado para economizar contexto.
 - Cópia de segurança da configuração global: `~/.claude/settings.json.bak-habitat-20261130`.
+
+## Revisão concluída (30/11/2026)
+
+Um subagente leu na íntegra os 10 `SKILL.md` do plugin MapLibre, os 8 do GSAP e o `llms.txt`. Licenças: MIT nos dois repositórios (o do MapLibre traz `NOTICE` citando a Mapbox). Não achou exfiltração, mudança de configuração nem texto oculto. O relatório não foi reconferido linha a linha.
+
+**GSAP está desativado** até a landing page.
+
+Cuidados ao usar:
+- MapLibre: rodapés pedem abrir issue no repositório, e `maplibre-skill-authoring` pede enviar material da sessão. Não fazer sem autorização.
+- MapLibre: sugere `npm install` e CDN com versão flutuante; fixar versões. Tiles públicos do OSM e Nominatim têm políticas de uso nem sempre citadas.
+- GSAP: erros apontados em `gsap-scrolltrigger` (exemplo com `Max` indefinido; ordem de `refreshPriority` invertida), `gsap-plugins` (nomes e padrões de API) e `gsap-frameworks` (tipo duplicado). Conferir na documentação oficial.

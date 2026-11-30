@@ -11,7 +11,7 @@ credentials*.json
 .claude/settings.local.json
 
 # Dados: brutos e derivados não são versionados
-data/
+data/*
 !data/README.md
 *.pbf
 *.pmtiles

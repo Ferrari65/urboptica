@@ -1,7 +1,7 @@
 {
   "enabledPlugins": {
     "maplibre-agent-skills@maplibre": true,
-    "gsap-skills@gsap-skills": true
+    "gsap-skills@gsap-skills": false
   },
   "extraKnownMarketplaces": {
     "maplibre": {

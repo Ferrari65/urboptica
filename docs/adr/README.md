@@ -26,3 +26,14 @@ Formato: contexto, decisão, consequências. Decisões novas são acrescentadas;
 
 ## Em aberto (dependem dos spikes)
 Motor de rotas (V04), deck.gl (V06), PostGIS e pré-cálculo (V08), geocodificador (V05), unidade espacial da segurança (V02). A stack descrita na avaliação estratégica é **proposta**, não decisão.
+
+## ADR-006: janela de dados criminais 2024–2026 (aceita, 30/11/2026)
+- **Decisão (pedido do usuário):** usar 2024, 2025 e 2026.
+- **Consequências:** 33 meses; sem janela de 36 meses nem tendência longa.
+
+## ADR-007: licença pendente bloqueia publicação (aceita, 30/11/2026)
+- **Decisão:** fonte sem licença clara pode ser testada internamente e não entra no produto.
+
+## ADR-008: tendência criminal não usa pontos mapeados (proposta)
+- **Contexto:** a cobertura de coordenadas sobe de 80% para 87% em 2026.
+- **Decisão proposta:** comparar períodos pelo total da circunscrição; hexágono apenas descritivo. Ver V02.
