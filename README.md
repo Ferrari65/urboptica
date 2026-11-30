@@ -7,6 +7,7 @@ Em validação técnica. Ainda não há aplicação para executar.
 | [Visão do produto](docs/VISAO_DO_PRODUTO.md) | Objetivo, perguntas, módulos e premissas |
 | [Roteiro](docs/ROTEIRO.md) | Etapas, prioridade e avaliação atual |
 | [Cartografia](docs/CARTOGRAFIA.md) | Revisão do mapa e animações |
+| [Jornada](docs/JORNADA.md) | Avaliação da jornada e próximos passos |
 | [Fontes novas](docs/FONTES_NOVAS.md) | O que foi obtido, o que bloqueou |
 | [Metodologia da nota](docs/METODOLOGIA_NOTA.md) | Cálculo, limites e alternativas |
 | [Arquitetura](docs/ARQUITETURA.md) | Estado atual e quando migrar |
