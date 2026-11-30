@@ -1,0 +1,20 @@
+{
+  "enabledPlugins": {
+    "maplibre-agent-skills@maplibre": true,
+    "gsap-skills@gsap-skills": true
+  },
+  "extraKnownMarketplaces": {
+    "maplibre": {
+      "source": {
+        "source": "github",
+        "repo": "maplibre/maplibre-agent-skills"
+      }
+    },
+    "gsap-skills": {
+      "source": {
+        "source": "github",
+        "repo": "greensock/gsap-skills"
+      }
+    }
+  }
+}

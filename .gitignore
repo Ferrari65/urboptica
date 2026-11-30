@@ -1,0 +1,71 @@
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+.claude/settings.local.json
+
+# Dados: brutos e derivados não são versionados
+data/
+!data/README.md
+*.pbf
+*.pmtiles
+*.mbtiles
+*.parquet
+*.geoparquet
+*.tif
+*.tiff
+*.gpkg
+*.gdb/
+*.shp
+*.shx
+*.dbf
+*.xlsx
+*.csv.gz
+*.zip
+*.kmz
+
+# Bancos e dumps locais
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.duckdb.wal
+*.dump
+*.backup
+pgdata/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Testes, logs e sistema
+playwright-report/
+test-results/
+.playwright-mcp/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
