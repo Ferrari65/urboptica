@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# derivados de fontes com licença pendente
+public/gen/
