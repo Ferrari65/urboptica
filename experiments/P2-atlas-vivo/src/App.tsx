@@ -3,6 +3,7 @@ import { describe, familias, loadData, mes, type Dados, type Familia, type Place
 import { Dock } from "./Dock";
 import { Comparacao, Dossie, titulo } from "./Dossie";
 import { MapView } from "./MapView";
+import { Projeto } from "./Projeto";
 import { themes, type ThemeId } from "./themes";
 import { Icon, Marca, Spark } from "./ui";
 
@@ -25,6 +26,7 @@ export function App() {
   const [painel, setPainel] = useState(true);
   const [serie, setSerie] = useState(true);
   const [soMapa, setSoMapa] = useState(false);
+  const [projeto, setProjeto] = useState(false);
 
   useEffect(() => {
     loadData().then(setData).catch((e: Error) => setErro(e.message));
@@ -125,6 +127,7 @@ export function App() {
         <button type="button" aria-expanded={folha === "estilo"} onClick={() => toggleFolha("estilo")}><Icon name="sliders" />Estilo</button>
         <button type="button" aria-pressed={serie} onClick={() => setSerie((v) => !v)}><Icon name="chart" />Série</button>
         <button type="button" aria-expanded={folha === "fontes"} onClick={() => toggleFolha("fontes")}><Icon name="info" />Fontes</button>
+        <button type="button" aria-haspopup="dialog" onClick={() => setProjeto(true)}><Icon name="shield" />Projeto</button>
         <button type="button" onClick={() => setSoMapa((v) => !v)}><Icon name={soMapa ? "eye" : "eyeOff"} />{soMapa ? "Mostrar" : "Só mapa"}</button>
       </nav>
 
@@ -167,6 +170,8 @@ export function App() {
           )}
         </section>
       )}
+
+      {projeto && <Projeto onClose={() => setProjeto(false)} />}
 
       {aberto && (
         <aside className="painel vidro" aria-label="Dossiê do lugar">

@@ -147,6 +147,20 @@ td { font: 600 17px "Barlow Semi Condensed", sans-serif; }
 .so-mapa .topo, .so-mapa .temas, .so-mapa .painel, .so-mapa .folha, .so-mapa .legenda, .so-mapa .dock, .so-mapa .convite { display: none; }
 .so-mapa .trilho button:not(:last-child) { display: none; }
 
+.projeto { width: min(760px, calc(100% - 32px)); max-height: calc(100% - 48px); padding: 18px; color: var(--txt); background-color: var(--painel-solido); animation: surge .3s var(--curva); overflow-y: auto; }
+.projeto::backdrop { background: rgba(5, 9, 32, .66); backdrop-filter: blur(3px); }
+.projeto h3 { margin: 18px 0 8px; font-size: 16px; }
+.projeto .destaque h2 { font-size: 30px; }
+.projeto .destaque small { margin-top: 8px; max-width: 62ch; font-size: 14px; }
+.projeto table { table-layout: auto; }
+.projeto thead th { font-size: 12px; }
+.projeto td { font: 400 13px/1.4 Barlow, sans-serif; vertical-align: top; }
+.projeto tbody th { color: var(--txt); font-weight: 600; vertical-align: top; }
+.projeto tr[data-pronto="true"] td:last-child { color: var(--acento); }
+.perguntas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+.perguntas li { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
+.projeto .aviso { margin-top: 16px; }
+
 @keyframes surge { from { opacity: 0; transform: translateY(8px) scale(.985); } }
 @keyframes entra { from { opacity: 0; transform: translateX(26px); } }
 @keyframes respira { 50% { transform: scale(1.14); opacity: .75; } }

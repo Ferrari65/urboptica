@@ -4,6 +4,7 @@ Em validação técnica. Ainda não há aplicação para executar.
 
 | Documento | Conteúdo |
 |---|---|
+| [Visão do produto](docs/VISAO_DO_PRODUTO.md) | Objetivo, perguntas, módulos e premissas |
 | [Avaliação estratégica](docs/AVALIACAO_ESTRATEGICA.md) | Opinião, produto, stack proposta, direção visual |
 | [Auditoria de fontes](docs/API_AUDIT.md) | O que foi testado e o que não foi |
 | [Plano de validação](docs/PLANO_VALIDACAO.md) | Próxima etapa |
