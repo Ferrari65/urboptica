@@ -161,6 +161,15 @@ td { font: 600 17px "Barlow Semi Condensed", sans-serif; }
 .perguntas li { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
 .projeto .aviso { margin-top: 16px; }
 
+.folha { max-height: calc(100% - 230px); overflow-y: auto; }
+.camada { padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
+.camada summary { cursor: pointer; font-weight: 600; }
+.camada summary span { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 400; color: var(--alerta); }
+.camada summary span[data-ok="true"] { color: var(--acento); }
+.camada dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0 0; font-size: 12px; }
+.camada dt { color: var(--sub); }
+.camada dd { margin: 0; }
+
 @keyframes surge { from { opacity: 0; transform: translateY(8px) scale(.985); } }
 @keyframes entra { from { opacity: 0; transform: translateX(26px); } }
 @keyframes respira { 50% { transform: scale(1.14); opacity: .75; } }

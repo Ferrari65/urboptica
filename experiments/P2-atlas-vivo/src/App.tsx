@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { camadas } from "./camadas";
 import { describe, familias, loadData, mes, type Dados, type Familia, type Place } from "./data";
 import { Dock } from "./Dock";
 import { Comparacao, Dossie, titulo } from "./Dossie";
@@ -164,7 +165,19 @@ export function App() {
           {folha === "fontes" && (
             <>
               <h2>Fontes e limites</h2>
-              <p>Ocorrências: SSP-SP. Trilhos: GTFS da SPTrans. Limite: IBGE. Mapa: OpenFreeMap, OpenMapTiles, OpenStreetMap.</p>
+              {camadas.map((c) => (
+                <details key={c.nome} className="camada">
+                  <summary>{c.nome}<span data-ok={c.licenca !== "pendente"}>licença {c.licenca === "pendente" ? "pendente" : "ODbL"}</span></summary>
+                  <dl>
+                    <dt>Origem</dt><dd>{c.origem}</dd>
+                    <dt>Atualização</dt><dd>{c.atualizacao}</dd>
+                    <dt>Cobertura</dt><dd>{c.cobertura}</dd>
+                    <dt>Qualidade</dt><dd>{c.qualidade}</dd>
+                    <dt>Limitações</dt><dd>{c.limites}</dd>
+                    <dt>Licença</dt><dd>{c.licenca}</dd>
+                  </dl>
+                </details>
+              ))}
               <p className="aviso">Estudo interno. Não publicar: SSP-SP, SPTrans e IBGE ainda sem licença confirmada.</p>
             </>
           )}
