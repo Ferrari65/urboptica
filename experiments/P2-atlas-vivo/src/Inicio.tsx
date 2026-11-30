@@ -5,10 +5,11 @@ interface Props {
   onMorar: () => void;
   onEndereco: () => void;
   onExplorar: () => void;
+  onTutorial: () => void;
   onAbrir: (s: Salvo) => void;
 }
 
-export function Inicio({ salvos, onMorar, onEndereco, onExplorar, onAbrir }: Props) {
+export function Inicio({ salvos, onMorar, onEndereco, onExplorar, onAbrir, onTutorial }: Props) {
   return (
     <section className="inicio" aria-labelledby="inicio-titulo">
       <h2 id="inicio-titulo">O que você quer saber sobre São Paulo?</h2>
@@ -16,6 +17,7 @@ export function Inicio({ salvos, onMorar, onEndereco, onExplorar, onAbrir }: Pro
       <button type="button" onClick={onMorar}><b>Procurar onde morar</b><span>Diga o que importa e receba oito sugestões.</span></button>
       <button type="button" onClick={onEndereco}><b>Conhecer um endereço</b><span>Transporte, comércio, água, ocorrências e preço.</span></button>
       <button type="button" onClick={onExplorar}><b>Explorar o mapa</b><span>Navegue livremente pelas camadas.</span></button>
+      <button type="button" className="ensina" onClick={onTutorial}>Ver como funciona</button>
       {salvos.length > 0 && (
         <>
           <h3>Endereços salvos</h3>

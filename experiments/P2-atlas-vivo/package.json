@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --experimental-strip-types --test tests/score.test.ts tests/vizinhanca.test.ts tests/busca.test.ts tests/caminhada.test.ts tests/seguranca.test.ts tests/raio.test.ts tests/ambiente.test.ts tests/imoveis.test.ts tests/motivos.test.ts tests/resumo.test.ts"
+    "test": "node --experimental-strip-types --test tests/score.test.ts tests/vizinhanca.test.ts tests/busca.test.ts tests/caminhada.test.ts tests/seguranca.test.ts tests/raio.test.ts tests/ambiente.test.ts tests/imoveis.test.ts tests/motivos.test.ts tests/resumo.test.ts tests/prefs.test.ts"
   },
   "dependencies": {
     "maplibre-gl": "6.20.0",

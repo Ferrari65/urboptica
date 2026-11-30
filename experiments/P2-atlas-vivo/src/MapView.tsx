@@ -344,7 +344,7 @@ export function MapView(props: MapProps) {
     const map = mapRef.current;
     if (!ready || !map) return;
     map.setPaintProperty("hab-score", "fill-extrusion-opacity", 0.7 * opacidade);
-    map.setPaintProperty("hab-dp", "fill-opacity", 0.85 * opacidade);
+    map.setPaintProperty("hab-dp", "fill-opacity", 0.62 * opacidade);
     map.setPaintProperty("hab-dist", "fill-opacity", 0.85 * opacidade);
     map.setPaintProperty("hab-fill", "fill-opacity", 0.6 * opacidade);
     map.setPaintProperty("hab-alcance", "fill-opacity", 0.6 * opacidade);
@@ -423,7 +423,7 @@ export function MapView(props: MapProps) {
     map.setPaintProperty(temaAberto, "fill-opacity", 0);
     const t = setTimeout(() => {
       map.setPaintProperty(temaAberto, "fill-opacity-transition", { duration: 1100 });
-      map.setPaintProperty(temaAberto, "fill-opacity", 0.85);
+      map.setPaintProperty(temaAberto, "fill-opacity", temaAberto === "hab-dp" ? 0.62 : 0.85);
     }, 120);
     return () => clearTimeout(t);
   }, [ready, temaAberto]);
@@ -515,7 +515,7 @@ export function MapView(props: MapProps) {
     lista.forEach((s) => limites.extend([s.lng, s.lat]));
     const largo = window.innerWidth > 860;
     map.fitBounds(limites, {
-      padding: largo ? { left: 440, right: 140, top: 270, bottom: 200 } : { left: 40, right: 60, top: 200, bottom: 220 },
+      padding: largo ? { left: 120, right: 120, top: 330, bottom: 270 } : { left: 40, right: 60, top: 200, bottom: 220 },
       pitch: 0, bearing: 0, maxZoom: 13.5, duration: reduced() ? 0 : 1200,
     });
     return () => {

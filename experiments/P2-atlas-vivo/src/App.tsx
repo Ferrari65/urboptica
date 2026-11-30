@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Busca, enderecos, rotulo } from "./CampoBusca";
 import type { Resultado } from "./busca";
 import { camadas } from "./camadas";
-import { categorias, Glifo, listaCategorias, type Categoria } from "./categorias";
+import { categorias, listaCategorias, type Categoria } from "./categorias";
 import { describe, familias, loadData, type Dados, type Familia, type Place } from "./data";
 import { Descobrir } from "./Descobrir";
 import { Dock } from "./Dock";
-import { Comparacao, Dossie, titulo, type Camada, type Destino } from "./Dossie";
+import { Dossie, titulo, type Camada, type Destino } from "./Dossie";
 import { entorno as calcularEntorno, type Entorno } from "./entorno";
 import { nomeDa, numeroDa, tintaSobre } from "./linhas";
 import { fundoClaro, inundacao, rampa } from "./cores";
@@ -28,7 +28,10 @@ import { themes, type ThemeId } from "./themes";
 import { Icon } from "./ui";
 import { noPoligono, type Poligono } from "./ambiente";
 import { doLink, gravarSalvos, lerSalvos, type Salvo } from "./guardar";
+import { atende, exigencias, gravarPrefs, lerPrefs, type Exigencia, type Prefs } from "./prefs.ts";
+import { Comparar } from "./Comparar";
 import { Inicio } from "./Inicio";
+import { Tutorial } from "./Tutorial";
 import { Resumo } from "./PainelResumo";
 import { resumir, type Item } from "./resumo";
 import type { Pois } from "./vizinhanca";
@@ -119,6 +122,8 @@ export function App() {
   const [selecionadas, setSelecionadas] = useState<string[]>([]);
   const [opacidade, setOpacidade] = useState(1);
   const [restaurar, setRestaurar] = useState(0);
+  const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
+  const [tutorial, setTutorial] = useState(false);
   const [altura, setAltura] = useState<"meia" | "alta" | "baixa">("meia");
   const [inicio, setInicio] = useState(() => !doLink(location.hash));
   const [detalhes, setDetalhes] = useState(false);
@@ -232,9 +237,15 @@ export function App() {
     () => (base ? destinos.map((d) => celulaDe(base, ...d.ponto)) : []),
     [base, destinos],
   );
+  useEffect(() => gravarPrefs(prefs), [prefs]);
+  // áreas cujo centro cai em inundação mapeada, calculadas uma vez
+  const alagaveis = useMemo(
+    () => new Set(base && susc ? base.celulas.filter((c) => riscosNoPonto(susc, c.lng, c.lat).some((x) => x.tipo === "inundacao")).map((c) => c.h3) : []),
+    [base, susc],
+  );
   const resultados = useMemo(
-    () => (base ? descobrir(base, pesos, maximo, celulasDestino) : []),
-    [base, pesos, maximo, celulasDestino],
+    () => (base ? descobrir(base, pesos, maximo, celulasDestino).filter((r) => atende(r.lugar, prefs, alagaveis.has(r.h3))) : []),
+    [base, pesos, maximo, celulasDestino, prefs, alagaveis],
   );
   // oito áreas bem separadas, para dar escolhas de verdade
   const melhores = useMemo(() => espalhar(sugestoes(resultados, 80), 1800, 8), [resultados]);
@@ -300,7 +311,7 @@ export function App() {
   }, [modo, camadasRisco, anoAlag, subs]);
   // só baixa os preços quando o modo é aberto
   useEffect(() => {
-    if (modo !== "imoveis" || precos) return;
+    if ((modo !== "imoveis" && modo !== "morar" && !places.length) || precos) return;
     const json = <T,>(u: string) => fetch(u).then((r) => r.json() as Promise<T>);
     Promise.all([json<{ cidade: Serie; ultimo: string }>("/gen/imoveis.json"), json<{ features: { properties: Distrito }[] }>("/gen/distritos.geojson")])
       .then(([p, g]) => {
@@ -308,7 +319,7 @@ export function App() {
         setDistritos(g.features.map((f) => f.properties));
       })
       .catch(() => setErro("Faltam os dados de imóveis. Rode build_realestate.py."));
-  }, [modo, precos]);
+  }, [modo, precos, places.length]);
   const mapaImoveis = useMemo(() => {
     if (modo !== "imoveis") return null;
     // cortes fixos sobre todos os anos: a animação mostra mudança real, não reclassificação
@@ -322,12 +333,12 @@ export function App() {
   }, [modo, distritos, anoVenda, metrica, escolhidos, animando]);
   // limites para dizer em que área e distrito o endereço está
   useEffect(() => {
-    if (!places.length || poligonos) return;
+    if ((!places.length && modo !== "morar") || poligonos) return;
     const json = (u: string) => fetch(u).then((r) => r.json() as Promise<{ features: Feicao[] }>);
     Promise.all([json("/gen/delegacias.geojson"), json("/gen/distritos.geojson")])
       .then(([d, i]) => setPoligonos({ delegacias: d.features, distritos: i.features }))
       .catch(() => setErro("Faltam os limites. Rode build_safety.py e build_realestate.py."));
-  }, [places.length, poligonos]);
+  }, [places.length, poligonos, modo]);
   const trocarModo = (m: Modo) => {
     // temas são da cidade inteira: sai do zoom de rua
     if (m === "imoveis" || m === "seguranca" || m === "ambiente") setRestaurar((v) => v + 1);
@@ -344,24 +355,26 @@ export function App() {
 
   const lugarSalvo: Salvo | null = places[0] ? { nome: titulo(places[0]), lng: places[0].lng, lat: places[0].lat } : null;
   const estaSalvo = !!lugarSalvo && salvos.some((s) => s.lat === lugarSalvo.lat && s.lng === lugarSalvo.lng);
-  let itens: Item[] = [];
-  const aberto = places[0];
-  if (aberto && base && seg) {
+  const resumirLugar = (aberto: Place): Item[] => {
+    if (!base || !seg) return [];
     const ent = entornos[chave(aberto)];
     const minutos = (tipo: string) => (ent === undefined ? undefined : (ent?.proximos.find((x) => x.tipo === tipo)?.minutos ?? null));
     const dp = poligonos && contendo(poligonos.delegacias, aberto.lng, aberto.lat);
     const distrito = poligonos && contendo(poligonos.distritos, aberto.lng, aberto.lat);
     const total = dp ? totalizar(seg, dp.id, ["furto", "roubo"], { fim: seg.meses.length - 1, tamanho: 12 }) : null;
     const venda = distrito?.anos?.["2025"];
-    itens = resumir({
+    const cidade = precos?.cidade["2025"]?.[1];
+    return resumir({
+      limite: prefs.minutos,
       mercado: minutos("mercado"), farmacia: minutos("farmacia"),
       estacao: { nome: aberto.near[0].station.properties.nome, metros: aberto.near[0].metros },
       destinos: destinos.map((d) => ({ nome: d.nome, minutos: minutosEntre(base, celulaDe(base, aberto.lng, aberto.lat), celulaDe(base, ...d.ponto)) })),
       riscos: susc ? riscosNoPonto(susc, aberto.lng, aberto.lat).map((r) => ({ tipo: nomesRisco[r.tipo], classe: r.classe })) : null,
       seguranca: dp && total ? { area: dp.nome, atual: total.atual, variacao: variacao(total.atual, total.anterior) } : null,
-      venda: venda && distrito ? { distrito: distrito.nome, m2: venda[1], cidade: precos?.cidade["2025"]?.[1] ?? 4852, ano: "2025" } : null,
+      venda: venda && distrito && cidade ? { distrito: distrito.nome, m2: venda[1], cidade, ano: "2025" } : null,
     });
-  }
+  };
+  const itens = places[0] ? resumirLugar(places[0]) : [];
 
   if (erro) return <p className="boot" role="alert">{erro}</p>;
   if (!data || !base) return <p className="boot">Desenhando a cidade</p>;
@@ -403,19 +416,32 @@ export function App() {
       <header className="topo">
         <h1 className="logo"><button type="button" onClick={() => { setInicio(true); setGaveta(null); }}><span aria-hidden />habitat</button></h1>
         <Busca data={data} onEscolher={pick} />
-      <nav className="modos" aria-label="Modo de exploração">
-        {modos.map(([id, nome, dica]) => (
-          <button key={id} type="button" aria-pressed={modo === id} title={dica} onClick={() => trocarModo(id)}>{nome}</button>
-        ))}
-        <button type="button" onClick={() => setGaveta((g) => (g === "camadas" ? null : "camadas"))} aria-expanded={gaveta === "camadas"}>Camadas</button>
+      <nav className="modos" aria-label="O que fazer">
+        <button type="button" aria-pressed={modo === "morar" && gaveta !== "lugar"} onClick={() => { setInicio(false); trocarModo("morar"); }}>Onde morar</button>
+        <button type="button" aria-pressed={gaveta === "lugar"} onClick={() => {
+          setInicio(false);
+          if (places.length) setGaveta("lugar");
+          else document.getElementById("busca")?.focus();
+        }}>Endereço</button>
+        <button type="button" aria-pressed={modo !== "morar" && gaveta !== "lugar" && !inicio} onClick={() => { setInicio(false); trocarModo("explorar"); }}>Explorar</button>
       </nav>
         <nav aria-label="Páginas">
+          <button type="button" className="ajuda" aria-haspopup="dialog" onClick={() => setTutorial(true)}>Como funciona</button>
           <button type="button" aria-expanded={gaveta === "estilo"} onClick={() => alternar("estilo")}><Icon name="sliders" /><span>Aparência</span></button>
           <button type="button" aria-expanded={gaveta === "fontes"} onClick={() => alternar("fontes")}><Icon name="info" /><span>Fontes</span></button>
           <button type="button" aria-haspopup="dialog" onClick={() => setProjeto(true)}><Icon name="shield" /><span>Projeto</span></button>
           <button type="button" onClick={() => setSoMapa((v) => !v)}><Icon name={soMapa ? "eye" : "eyeOff"} /><span>{soMapa ? "Mostrar" : "Só mapa"}</span></button>
         </nav>
       </header>
+
+      {modo !== "morar" && gaveta !== "lugar" && !inicio && (
+        <nav className="temas" aria-label="Assunto no mapa">
+          {modos.filter(([id]) => id !== "morar").map(([id, nome, dica]) => (
+            <button key={id} type="button" aria-pressed={modo === id} title={dica} onClick={() => trocarModo(id)}>{id === "explorar" ? "Mapa" : nome}</button>
+          ))}
+          <button type="button" aria-expanded={gaveta === "camadas"} onClick={() => alternar("camadas")}>Camadas</button>
+        </nav>
+      )}
 
 
       {modo === "morar" && gaveta !== "lugar" && (
@@ -446,29 +472,28 @@ export function App() {
           ))}
           <button type="button" className="ajustar" aria-expanded={gaveta === "pesos"} onClick={() => alternar("pesos")}>Ajustar pesos e aluguel</button>
         </div>
+        <div className="palavras obrigatorio">
+          <span>Não pode faltar a até</span>
+          <select aria-label="Caminhada máxima" value={prefs.minutos} onChange={(e) => setPrefs({ ...prefs, minutos: Number(e.target.value) })}>
+            {[5, 10, 15, 20].map((m) => <option key={m} value={m}>{m} min a pé</option>)}
+          </select>
+          {(Object.keys(exigencias) as Exigencia[]).map((x) => (
+            <button key={x} type="button" className="palavra" aria-pressed={prefs.precisa.includes(x)}
+              onClick={() => setPrefs({ ...prefs, precisa: prefs.precisa.includes(x) ? prefs.precisa.filter((y) => y !== x) : [...prefs.precisa, x] })}>{exigencias[x]}</button>
+          ))}
+          <button type="button" className="palavra" aria-pressed={prefs.foraDeInundacao}
+            onClick={() => setPrefs({ ...prefs, foraDeInundacao: !prefs.foraDeInundacao })}>fora de inundação mapeada</button>
+          <button type="button" className="palavra" aria-pressed={pesos.registros > 0}
+            onClick={() => setPesos({ ...pesos, registros: pesos.registros ? 0 : 2 })}>preferir menos ocorrências</button>
+        </div>
       </section>
       )}
-
-      <div className="marcadores" role="group" aria-label="Mostrar no mapa">
-        <p>No mapa</p>
-        <button type="button" aria-pressed={trilhos} onClick={() => setTrilhos((v) => !v)}>
-          <span className="glifo trem" aria-hidden>M</span><span>Metrô e trem</span>
-        </button>
-        {listaCategorias.map((tipo) => (
-          <button key={tipo} type="button" aria-pressed={visiveis.has(tipo)} onClick={() => setVisiveis((old) => {
-            const next = new Set(old);
-            if (!next.delete(tipo)) next.add(tipo);
-            return next;
-          })}>
-            <Glifo tipo={tipo} /><span>{categorias[tipo].nome}</span>
-          </button>
-        ))}
-      </div>
 
       {inicio && (
         <Inicio salvos={salvos}
           onMorar={() => { setInicio(false); trocarModo("morar"); }}
           onEndereco={() => { setInicio(false); document.getElementById("busca")?.focus(); }}
+          onTutorial={() => setTutorial(true)}
           onExplorar={() => { setInicio(false); trocarModo("explorar"); }}
           onAbrir={(sv) => pick(sv.lng, sv.lat, { rua: sv.nome, bairro: "", cep: "", numero: null, lng: sv.lng, lat: sv.lat, precisao: "exato" })} />
       )}
@@ -516,8 +541,8 @@ export function App() {
                 <PainelRaio raio={raioM} dentro={noRaio} ocultos={ocultos} onRaio={setRaioM} onOcultos={setOcultos} onAbrir={setLocalFoco} />
               )}
               {comparing ? (
-                <Comparacao places={places} base={base} destinos={destinos} entornos={places.map((p) => entornos[chave(p)])}
-                  onRemover={(i) => setPlaces((old) => old.filter((_, j) => j !== i))} />
+                <Comparar nomes={places.map(titulo)} itens={places.map(resumirLugar)}
+                  onRemover={(k) => setPlaces((old) => old.filter((_, x) => x !== k))} />
               ) : detalhes && (
                 <Dossie place={places[0]} meta={data.meta} base={base} familia={familia} entorno={entornos[chave(places[0])]}
                   destinos={destinos} camada={camada} minuto={minuto} onCamada={setCamada} onRever={rever} />
@@ -540,7 +565,17 @@ export function App() {
           {gaveta === "camadas" && (
             <article>
               <h2>Camadas</h2>
-              <p className="sub">Ligue só o que quiser ver. Os tipos de local ficam nos botões à direita.</p>
+              <p className="sub">Ligue só o que quiser ver.</p>
+              <h3>Lugares no mapa</h3>
+              <div className="palavras">
+                {listaCategorias.map((tipo) => (
+                  <button key={tipo} type="button" className="palavra" aria-pressed={visiveis.has(tipo)} onClick={() => setVisiveis((old) => {
+                    const next = new Set(old);
+                    if (!next.delete(tipo)) next.add(tipo);
+                    return next;
+                  })}>{categorias[tipo].nome}</button>
+                ))}
+              </div>
               <label className="faixa"><span>Ocorrências em hexágonos (4 tipos)</span>
                 <select value={familia ?? ""} onChange={(e) => setFamilia((e.target.value || null) as Familia | null)}>
                   <option value="">Não mostrar</option>
@@ -680,22 +715,27 @@ export function App() {
       {modo === "morar" && !vendoLugar && !familia && (
         <section className="trajeto" aria-label="Áreas que mais combinam">
           <h2>
-            As 8 áreas que mais combinam com você
+            {melhores.length ? `${melhores.length} áreas que combinam, da primeira à última` : "Nenhuma área cumpre tudo"}
             <label><input type="checkbox" checked={mostrarAreas} onChange={(e) => setMostrarAreas(e.target.checked)} /> pintar a cidade inteira</label>
           </h2>
           {melhores.length ? (
             <ol key={melhores.map((m) => m.h3).join()}>
-              {melhores.map((m, i) => (
-                <li key={m.h3} data-ativo={destaque === m.h3} style={{ animationDelay: `${i * 70}ms` }}>
-                  <button type="button" onMouseEnter={() => setDestaque(m.h3)} onMouseLeave={() => setDestaque(null)} onClick={() => pick(m.lng, m.lat)} title={`${titulo({ ...describe(data, m.lng, m.lat) })}`}>
-                    <b>{i + 1}</b>
-                    <span>{m.estacao}</span>
-                    <small>{Math.round(m.nota)} de 100{m.lugar.minutos !== null && ` · ${m.lugar.minutos} min`}</small>
-                  </button>
-                </li>
-              ))}
+              {melhores.map((m, i) => {
+                const distrito = poligonos && contendo(poligonos.distritos, m.lng, m.lat);
+                const m2 = distrito?.anos?.["2025"]?.[1];
+                return (
+                  <li key={m.h3} data-ativo={destaque === m.h3} style={{ animationDelay: `${i * 70}ms` }}>
+                    <button type="button" onMouseEnter={() => setDestaque(m.h3)} onMouseLeave={() => setDestaque(null)} onClick={() => pick(m.lng, m.lat)}>
+                      <b>{i + 1}</b>
+                      <span>{distrito?.nome ?? m.estacao}<small>perto de {m.estacao}</small></span>
+                      <ul>{motivos(m.lugar, pesos, 3).map((x) => <li key={x}>{x}</li>)}</ul>
+                      <small>{m2 ? `vendas: R$ ${m2.toLocaleString("pt-BR")} por m²` : "sem preço de venda"}</small>
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
-          ) : <p className="sub">Nada atende. Aumente o tempo ou escolha outra palavra na frase.</p>}
+          ) : <p className="sub">Tire uma exigência, aumente a caminhada ou o tempo até o destino.</p>}
         </section>
       )}
 
@@ -712,6 +752,23 @@ export function App() {
       )}
 
       {familia && modo !== "seguranca" && !vendoLugar && <Dock meta={data.meta} familia={familia} />}
+      {tutorial && (
+        <Tutorial onClose={() => setTutorial(false)} onCena={(cena) => {
+          setSoMapa(false);
+          setComparing(false);
+          setGuia(false);
+          setInicio(false);
+          if (cena === "inicio") { setInicio(true); setGaveta(null); }
+          if (cena === "morar") trocarModo("morar");
+          if (cena === "explorar") trocarModo("explorar");
+          if (cena === "endereco") {
+            // exemplo fixo, junto à estação Ana Rosa, se nada estiver aberto
+            if (places.length) { setGaveta("lugar"); setDetalhes(false); }
+            else pick(-46.6383, -23.5815);
+            setAltura("alta");
+          }
+        }} />
+      )}
       {projeto && <Projeto onClose={() => setProjeto(false)} />}
     </main>
   );

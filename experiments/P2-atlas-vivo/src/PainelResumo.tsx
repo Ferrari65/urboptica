@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { paraLink, type Salvo } from "./guardar";
-import type { Item } from "./resumo";
+import { grupos, type Item } from "./resumo";
 
 const rotulo = { bom: "A favor", atencao: "Atenção", neutro: "Informação", semdado: "Sem dado" } as const;
 const sinal = { bom: "✓", atencao: "!", neutro: "i", semdado: "?" } as const;
@@ -29,18 +29,22 @@ export function Resumo({ lugar, itens, salvo, onSalvar, onDetalhes }: Props) {
         <span data-tom="atencao">{contagem("atencao")} {contagem("atencao") === 1 ? "pede" : "pedem"} atenção</span>
         <span data-tom="semdado">{contagem("semdado")} sem dado</span>
       </p>
-      <ul>
-        {itens.map((i, k) => (
-          <li key={k} data-tom={i.tom} style={{ animationDelay: `${k * 55}ms` }}>
-            <b aria-hidden>{sinal[i.tom]}</b>
-            <div>
-              <small>{i.tema}<span className="sr">, {rotulo[i.tom]}</span></small>
-              <p>{i.frase}</p>
-              {i.detalhe && <small className="detalhe">{i.detalhe}</small>}
-            </div>
-          </li>
-        ))}
-      </ul>
+      {grupos.map((g) => (
+        <section key={g} className="grupo">
+          <h3>{g}</h3>
+          <ul>
+            {itens.filter((i) => i.grupo === g).map((i, k) => (
+              <li key={i.id} data-tom={i.tom} style={{ animationDelay: `${k * 55}ms` }}>
+                <b aria-hidden>{sinal[i.tom]}</b>
+                <div>
+                  <p><span className="sr">{rotulo[i.tom]}: </span>{i.frase}</p>
+                  {i.detalhe && <small>{i.detalhe}</small>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <div className="botoes">
         <button type="button" className="primario" onClick={onDetalhes}>Ver no mapa os detalhes</button>
         <button type="button" aria-pressed={salvo} onClick={onSalvar}>{salvo ? "★ Salvo" : "☆ Salvar"}</button>

@@ -3,9 +3,21 @@
  * Regra: falta de dado vira "sem dado", nunca "sem risco" ou "sem serviço".
  */
 export type Tom = "bom" | "atencao" | "neutro" | "semdado";
-export interface Item { tema: string; frase: string; tom: Tom; detalhe: string }
+export const grupos = ["Deslocamento", "Dia a dia", "Riscos", "Preço"] as const;
+export interface Item {
+  id: string;
+  grupo: (typeof grupos)[number];
+  /** nome da linha na comparação */
+  rotulo: string;
+  frase: string;
+  curto: string;
+  tom: Tom;
+  detalhe: string;
+}
 
 export interface Entrada {
+  /** caminhada que a pessoa considera boa; 10 se não escolheu */
+  limite?: number;
   /** minutos a pé; null = nada mapeado ao alcance; undefined = ainda calculando */
   mercado: number | null | undefined;
   farmacia: number | null | undefined;
@@ -23,66 +35,66 @@ export interface Entrada {
 const n = (v: number) => v.toLocaleString("pt-BR");
 const pct = (v: number) => `${Math.abs(Math.round(v))}%`;
 
-function servico(tema: string, um: string, minutos: number | null | undefined): Item {
-  if (minutos === undefined) return { tema, tom: "neutro", frase: "Calculando o caminho a pé", detalhe: "" };
+function servico(id: string, um: string, minutos: number | null | undefined, limite: number): Item {
+  const nome = `${um[0].toUpperCase()}${um.slice(1)}`;
+  const base = { id, grupo: "Dia a dia" as const, rotulo: `${nome} a pé` };
+  if (minutos === undefined) return { ...base, tom: "neutro", frase: "Calculando o caminho a pé", curto: "calculando", detalhe: "" };
   if (minutos === null) {
-    return { tema, tom: "semdado", frase: `Nenhum registro de ${um} ao alcance no mapa`, detalhe: "Pode existir e não estar no OpenStreetMap." };
+    return { ...base, tom: "semdado", frase: `Nenhum registro de ${um} ao alcance no mapa`, curto: "sem dado", detalhe: "Pode existir e não estar no OpenStreetMap." };
   }
-  return {
-    tema, tom: minutos <= 10 ? "bom" : "atencao",
-    frase: `${um[0].toUpperCase()}${um.slice(1)} a ${minutos} min a pé`, detalhe: "Caminho pelas ruas, OpenStreetMap.",
-  };
+  return { ...base, tom: minutos <= limite ? "bom" : "atencao", frase: `${nome} a ${minutos} min a pé`, curto: `${minutos} min`, detalhe: "Caminho pelas ruas, OpenStreetMap." };
 }
 
 export function resumir(e: Entrada): Item[] {
+  const limite = e.limite ?? 10;
   const itens: Item[] = [];
-  for (const d of e.destinos) {
+  e.destinos.forEach((d, k) => {
+    const base = { id: `destino${k}`, grupo: "Deslocamento" as const, rotulo: `Até ${d.nome}` };
     itens.push(d.minutos === null
-      ? { tema: "Deslocamento", tom: "atencao", frase: `Mais de 1 hora até ${d.nome}`, detalhe: "Transporte público, horários programados." }
-      : { tema: "Deslocamento", tom: d.minutos <= 45 ? "bom" : "atencao", frase: `${d.minutos} min até ${d.nome}`, detalhe: "Transporte público, saída às 8h, horários programados." });
-  }
-  const m = Math.round(e.estacao.metros / 10) * 10;
-  itens.push({
-    tema: "Transporte", tom: e.estacao.metros <= 800 ? "bom" : "atencao",
-    frase: `Estação ${e.estacao.nome} a ${m < 1000 ? `${m} m` : `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`}`,
-    detalhe: "Metrô ou trem, distância em linha reta.",
+      ? { ...base, tom: "atencao", frase: `Mais de 1 hora até ${d.nome}`, curto: "mais de 1 h", detalhe: "Transporte público, horários programados." }
+      : { ...base, tom: d.minutos <= 45 ? "bom" : "atencao", frase: `${d.minutos} min até ${d.nome}`, curto: `${d.minutos} min`, detalhe: "Transporte público, saída às 8h, horários programados." });
   });
-  itens.push(servico("No dia a dia", "mercado", e.mercado), servico("No dia a dia", "farmácia", e.farmacia));
+  const m = Math.round(e.estacao.metros / 10) * 10;
+  const distancia = m < 1000 ? `${m} m` : `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`;
+  itens.push({
+    id: "estacao", grupo: "Deslocamento", rotulo: "Metrô ou trem",
+    tom: e.estacao.metros <= limite * 80 ? "bom" : "atencao",
+    frase: `Estação ${e.estacao.nome} a ${distancia}`, curto: `${e.estacao.nome}, ${distancia}`,
+    detalhe: "Distância em linha reta.",
+  });
+  itens.push(servico("mercado", "mercado", e.mercado, limite), servico("farmacia", "farmácia", e.farmacia, limite));
 
+  const agua = { id: "agua", grupo: "Riscos" as const, rotulo: "Inundação" };
   if (e.riscos === null) {
-    itens.push({ tema: "Água", tom: "semdado", frase: "Mapa de inundação ainda não carregado", detalhe: "" });
+    itens.push({ ...agua, tom: "semdado", frase: "Mapa de inundação ainda não carregado", curto: "sem dado", detalhe: "" });
   } else if (e.riscos.length) {
-    itens.push({
-      tema: "Água", tom: "atencao",
-      frase: `Área com tendência a ${e.riscos.map((r) => `${r.tipo} (${r.classe.toLowerCase()})`).join(" e ")}`,
-      detalhe: "Serviço Geológico do Brasil. Tendência do terreno, não previsão.",
-    });
+    const lista = e.riscos.map((x) => `${x.tipo} (${x.classe.toLowerCase()})`).join(" e ");
+    itens.push({ ...agua, tom: "atencao", frase: `Área com tendência a ${lista}`, curto: lista, detalhe: "Serviço Geológico do Brasil. Tendência do terreno, não previsão." });
   } else {
-    itens.push({
-      tema: "Água", tom: "neutro", frase: "Fora das áreas de inundação já mapeadas",
-      detalhe: "Isso não garante que o imóvel não alague.",
-    });
+    itens.push({ ...agua, tom: "neutro", frase: "Fora das áreas de inundação já mapeadas", curto: "fora do mapeado", detalhe: "Isso não garante que o imóvel não alague." });
   }
 
   const s = e.seguranca;
+  const crime = { id: "ocorrencias", grupo: "Riscos" as const, rotulo: "Furtos e roubos, 12 meses" };
   itens.push(!s
-    ? { tema: "Ocorrências", tom: "semdado", frase: "Sem área de delegacia desenhada neste ponto", detalhe: "Não significa que não haja ocorrências." }
+    ? { ...crime, tom: "semdado", frase: "Sem área de delegacia desenhada neste ponto", curto: "sem dado", detalhe: "Não significa que não haja ocorrências." }
     : {
-      tema: "Ocorrências", tom: s.variacao !== null && s.variacao > 5 ? "atencao" : "neutro",
+      ...crime, tom: s.variacao !== null && s.variacao > 5 ? "atencao" : "neutro",
       frase: s.variacao === null ? `${n(s.atual)} furtos e roubos em 12 meses`
         : Math.abs(s.variacao) < 5 ? "Furtos e roubos estáveis em um ano"
           : `Furtos e roubos ${s.variacao > 0 ? "subiram" : "caíram"} ${pct(s.variacao)} em um ano`,
+      curto: `${n(s.atual)} registros`,
       detalhe: `${n(s.atual)} registros na área do ${s.area}. Não diz se o lugar é seguro.`,
     });
 
   const v = e.venda;
+  const preco = { id: "preco", grupo: "Preço" as const, rotulo: "m² nas vendas" };
   if (!v) {
-    itens.push({ tema: "Preço de venda", tom: "semdado", frase: "Poucas vendas para calcular", detalhe: "" });
+    itens.push({ ...preco, tom: "semdado", frase: "Poucas vendas para calcular", curto: "sem dado", detalhe: "" });
   } else {
     const dif = ((v.m2 - v.cidade) / v.cidade) * 100;
     itens.push({
-      tema: "Preço de venda", tom: "neutro",
-      frase: `R$ ${n(v.m2)} por m² em ${v.distrito}`,
+      ...preco, tom: "neutro", frase: `R$ ${n(v.m2)} por m² em ${v.distrito}`, curto: `R$ ${n(v.m2)}`,
       detalhe: `${Math.abs(dif) < 5 ? "Perto da" : `${pct(dif)} ${dif > 0 ? "acima" : "abaixo"} da`} mediana da cidade. Vendas de ${v.ano}; não é aluguel.`,
     });
   }

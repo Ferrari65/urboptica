@@ -301,6 +301,58 @@ main .map .sugestao.ativo > button, main .map .sugestao > button:hover { backgro
 
 .so-mapa :is(.frase, .gaveta, .marcadores, .legenda, .trajeto, .guia, .dock, .inicio, .nota-fluxo) { display: none; }
 
+/* abas, temas, cartões, grupos e tutorial */
+.modos { gap: 4px; }
+.topo nav[aria-label="Páginas"] button.ajuda { width: auto; padding: 0 12px; font-weight: 600; color: var(--marca); }
+.temas { position: absolute; z-index: 6; top: calc(var(--topo) + 10px); left: 50%; translate: -50% 0; display: flex; gap: 2px; max-width: calc(100% - 24px); overflow-x: auto; padding: 4px; white-space: nowrap; scrollbar-width: none; background: var(--papel); border: 1px solid var(--fio); border-radius: var(--raio); box-shadow: var(--sombra); }
+.temas button { padding: 6px 12px; font-weight: 500; color: var(--sub); }
+.temas button[aria-pressed="true"], .temas button[aria-expanded="true"] { background: var(--marca); color: var(--sobre-marca); }
+.temas ~ .gaveta { top: calc(var(--topo) + 62px); }
+.frase { flex-direction: column; align-items: flex-start; }
+.frase > p { display: flex; align-items: center; gap: 8px; }
+.frase { flex-direction: row; align-items: center; }
+.obrigatorio { padding-top: 8px; border-top: 1px solid var(--fio); width: 100%; }
+.frase ~ .gaveta { top: calc(var(--topo) + 112px); }
+.trajeto li { flex: 1 0 196px; }
+.trajeto ol > li > button { display: grid; grid-template-columns: auto 1fr; align-content: start; row-gap: 6px; }
+.trajeto ol > li > button > b { grid-row: auto; align-self: start; }
+.trajeto ol > li > button > span small { display: block; font-weight: 500; }
+.trajeto ol > li > button > ul, .trajeto ol > li > button > small { grid-column: 1 / -1; }
+.trajeto ol ul li { flex: none; font-size: 12px; line-height: 1.35; animation: none; }
+.trajeto ol > li > button > small { padding-top: 6px; border-top: 1px solid var(--fio); }
+.map:has(~ .trajeto) .maplibregl-ctrl-bottom-left { bottom: 238px; }
+.grupo h3, .gaveta .grupo h3 { margin: 18px 0 0; }
+.resumo .grupo ul { margin-top: 0; border-top: 0; }
+.resumo .grupo li:last-child { border-bottom: 0; }
+.comparacao tr[data-difere="true"] { background: var(--marca-suave); }
+.comparacao td { font-weight: 500; }
+.comparacao td[data-tom="bom"]::before { content: "✓ "; color: var(--marca); font-weight: 700; }
+.comparacao td[data-tom="atencao"] { color: var(--alerta); font-weight: 600; }
+.comparacao td[data-tom="semdado"] { color: var(--sub); }
+.recolhe { margin: 10px 0; border-bottom: 1px solid var(--fio); padding-bottom: 8px; }
+.recolhe summary { cursor: pointer; font-weight: 600; color: var(--marca); }
+.inicio > button.ensina { border: 0; background: none; color: var(--marca); font-weight: 600; text-align: left; padding: 8px 4px; }
+/* passeio guiado: escurece tudo menos o que está sendo explicado */
+.passeio { position: fixed; inset: 0; z-index: 30; }
+.foco { position: fixed; border: 2px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--marca), 0 0 0 100vmax rgba(8, 22, 20, .55); pointer-events: none; transition: left .35s var(--curva), top .35s var(--curva), width .35s var(--curva), height .35s var(--curva); }
+.veu { position: fixed; inset: 0; background: rgba(8, 22, 20, .55); }
+.explica { position: fixed; display: grid; gap: 8px; padding: 16px 18px; color: var(--tinta); background: var(--papel); border-radius: var(--raio); box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .5); animation: sobe .3s var(--curva); }
+.explica h2 { font-size: 18px; }
+.explica > div { display: flex; gap: 6px; margin-top: 6px; }
+.explica button { padding: 7px 12px; font-weight: 600; border: 1px solid var(--fio); }
+.explica .proximo { margin-left: auto; background: var(--marca); color: var(--sobre-marca); border-color: var(--marca); }
+@media print { .passeio { display: none; } }
+@media (max-width: 860px) { .explica { left: 12px !important; right: 12px; width: auto !important; } }
+@media (max-width: 860px) {
+  .topo nav[aria-label="Páginas"] button.ajuda { width: 30px; padding: 0; font-size: 0; }
+  .topo nav[aria-label="Páginas"] button.ajuda::before { content: "?"; font-size: 17px; }
+  .topo nav[aria-label="Páginas"] button:not(.ajuda) { display: none; }
+  .temas { top: calc(var(--topo) + 8px); width: calc(100% - 16px); }
+  .frase { flex-direction: row; align-items: center; }
+  .obrigatorio { padding: 0 0 0 12px; border-top: 0; border-left: 1px solid var(--fio); width: auto; }
+  .trajeto li { flex-basis: 220px; }
+}
+
 @keyframes sobe { from { opacity: 0; transform: translateY(10px); } }
 @keyframes entra { from { opacity: 0; transform: translateX(-16px); } }
 @keyframes cai { from { opacity: 0; translate: 0 -26px; } }

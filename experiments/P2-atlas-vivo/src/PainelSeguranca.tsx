@@ -91,6 +91,8 @@ export function PainelSeguranca(p: Props) {
         {selecionadas.length > 0 && <button type="button" className="ajustar" onClick={p.onLimpar}>Ver a cidade</button>}
       </p>
 
+      <details className="recolhe" open={cheia || undefined}>
+        <summary>Mudar período e cor do mapa</summary>
       <div className="filtros">
         <label>Período
           <select value={periodo.tamanho} onChange={(e) => p.onPeriodo({ ...periodo, tamanho: Number(e.target.value) })}>
@@ -110,6 +112,8 @@ export function PainelSeguranca(p: Props) {
           </select>
         </label>
       </div>
+
+      </details>
 
       {selecionadas.length > 0 && (
         <table>
@@ -135,6 +139,8 @@ export function PainelSeguranca(p: Props) {
         <p className="sub">Taxa por morador: quem só passa pela área não conta no divisor, então bairros de trabalho e comércio parecem piores.</p>
       )}
 
+      <details className="recolhe" open={cheia || undefined}>
+        <summary>Ver categorias, meses e horários</summary>
       <div className="graficos">
         <figure className="grafico">
           <figcaption>Categorias (clique para ligar e desligar)</figcaption>
@@ -176,6 +182,8 @@ export function PainelSeguranca(p: Props) {
         <Barras titulo="Dia da semana (cidade, 12 meses)" rotulos={DIAS} valores={dias} />
         <Barras titulo="Horário (cidade, 12 meses)" rotulos={FAIXAS} valores={faixas} />
       </div>
+
+      </details>
 
       {fora.length > 0 && <p className="aviso">Fora desta soma, por privacidade ou falta de série: {fora.join(", ")}.</p>}
       <details className="metodo">

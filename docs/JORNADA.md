@@ -6,7 +6,7 @@ Avaliação minha, por capturas de tela. Nenhuma pessoa de fora testou ainda.
 
 | Etapa | Como está | O que ainda confunde |
 |---|---|---|
-| Chegada | Três escolhas em linguagem comum | O mapa colorido ao fundo disputa atenção |
+| Chegada | Três escolhas, três abas e passeio guiado de dez passos | O mapa colorido ao fundo disputa atenção |
 | Procurar onde morar | Frase de filtros, oito áreas numeradas | Nome da área é o da estação; "89 de 100" não diz o porquê sem apontar; no celular não há como apontar |
 | Conhecer um endereço | Resumo em frases, com "sem dado" separado | "A favor" usa limites fixos (10 min a pé, 800 m) que a pessoa não escolhe |
 | Aprofundar | "Ver no mapa os detalhes" | Os detalhes antigos continuam densos |
@@ -15,8 +15,8 @@ Avaliação minha, por capturas de tela. Nenhuma pessoa de fora testou ainda.
 
 ## Plano, em ordem
 
-1. Filtros eliminatórios e preferências por furtos, roubos, homicídios e suscetibilidade a alagamento.
-2. Comparação com as mesmas linhas do resumo.
+1. ~~Filtros eliminatórios~~ feitos (serviços, transporte, inundação; "preferir menos ocorrências"). Falta escolher por tipo de crime.
+2. ~~Comparação com as linhas do resumo~~ feita. Investigar um "sem dado" de mercado e farmácia visto uma vez em Pinheiros e não reproduzido.
 3. Roubo e furto de celulares 2024–2026 (arquivos baixados; uma linha por objeto, contar boletins distintos; mostrar separado das demais ocorrências para não somar duas vezes).
 4. Redesenho dos painéis de detalhe, segurança em tela inteira e alagamento.
 5. Celular: motivos das sugestões sem depender de apontar; botões Projeto e Só mapa.
