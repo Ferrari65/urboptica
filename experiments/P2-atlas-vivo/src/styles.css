@@ -863,3 +863,13 @@ main[data-tema="claro"] .dados .grafico2 text { font-size: 11px; }
 main[data-tema="claro"] .explica { border: 3px solid var(--tinta); border-radius: 0; }
 main[data-tema="claro"] .foco { border-radius: 0; box-shadow: 0 0 0 3px var(--sinal), 0 0 0 100vmax rgba(13, 13, 13, .55); }
 main[data-tema="claro"] .explica .proximo { background: var(--sinal); border-color: var(--sinal); color: #fff; }
+/* as oito áreas cabem na faixa em telas largas, sem cortar a última */
+@media (min-width: 1200px) {
+  .trajeto ol { overflow-x: visible; }
+  .trajeto li { flex: 1 1 0; min-width: 0; }
+  .trajeto ol > li > button { padding: 8px; }
+  .trajeto ol ul li { font-size: 11.5px; }
+}
+/* meia largura: o desenho de 340 é ampliado, então o texto do eixo encolhe na mesma proporção */
+main .dados .cartao-dados:not(.largo) .grafico2 text { font-size: 7px; }
+main .dados .cartao-dados:not(.largo) .grafico2 svg { max-height: 340px; }

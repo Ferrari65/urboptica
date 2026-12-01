@@ -7,7 +7,7 @@ interface Passo { cena: Cena; alvo: string; titulo: string; texto: string }
 
 const passos: Passo[] = [
   { cena: "inicio", alvo: ".modos", titulo: "Três caminhos", texto: "Onde morar sugere áreas. Endereço explica um lugar. Explorar mostra a cidade por assunto." },
-  { cena: "morar", alvo: ".frase > .palavras", titulo: "Diga o que importa", texto: "Ligue e desligue o que você quer por perto. Marque seu trabalho para limitar o tempo de transporte." },
+  { cena: "morar", alvo: ".frase", titulo: "Diga o que importa", texto: "Ligue e desligue o que você quer por perto. Marque seu trabalho para limitar o tempo de transporte." },
   { cena: "morar", alvo: ".obrigatorio", titulo: "O que não pode faltar", texto: "O que for ligado aqui elimina da lista a área que não cumprir." },
   { cena: "morar", alvo: ".trajeto", titulo: "As áreas sugeridas", texto: "Cada cartão diz o porquê. A ordem mostra o quanto combina com o pedido, não se o lugar é bom ou seguro." },
   { cena: "endereco", alvo: ".placar", titulo: "Resumo de um endereço", texto: "Este é um exemplo. Você pode buscar qualquer rua no alto ou clicar no mapa." },
