@@ -36,9 +36,9 @@ filtro = """(tags['tourism'] in ('hotel','hostel','guest_house','apartment','mot
 linhas = con.execute(f"""
 with n as (select id, lat, lon, tags from st_readosm('{PBF}') where kind='node' and {caixa}),
 w as (select id, tags, unnest(refs) node_id from st_readosm('{PBF}') where kind='way' and tags is not null and {filtro})
-select tags['tourism'], tags['amenity'], tags['name'], tags['website'], lat, lon from n where tags is not null and {filtro}
+select tags['tourism'], tags['amenity'], coalesce(tags['name'], tags['short_name'], tags['official_name']), tags['website'], lat, lon from n where tags is not null and {filtro}
 union all
-select any_value(w.tags['tourism']), any_value(w.tags['amenity']), any_value(w.tags['name']), any_value(w.tags['website']),
+select any_value(w.tags['tourism']), any_value(w.tags['amenity']), any_value(coalesce(w.tags['name'], w.tags['short_name'], w.tags['official_name'])), any_value(w.tags['website']),
   avg(n.lat), avg(n.lon) from w join n on n.id = w.node_id group by w.id""").fetchall()
 
 cidade = json.loads(pathlib.Path("data/raw/ref/municipio_3550308.geojson").read_text(encoding="utf-8"))

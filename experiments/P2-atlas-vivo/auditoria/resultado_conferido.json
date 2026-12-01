@@ -1,0 +1,1302 @@
+[
+ {
+  "sub": "Aricanduva / Formosa / Carrão",
+  "end": "Rua Rêgo Barros, 1104",
+  "osm": [
+   -46.5136947,
+   -23.5675837
+  ],
+  "geo": [
+   -46.51372,
+   -23.56755
+  ],
+  "prec": "exato",
+  "dp": "41º DP – Vila Rica",
+  "distrito": "Aricanduva",
+  "susc": [],
+  "h3": "88a810724bfffff",
+  "cel": [
+   128,
+   74,
+   42,
+   15
+  ],
+  "est": "Vila União",
+  "est_reta": 3945,
+  "est_pe": null,
+  "horario": "METRÔ 15:4h40 à 00h00",
+  "erro_geo_m": 5,
+  "ssp_recontado": [
+   128,
+   74,
+   42,
+   15
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Butantã",
+  "end": "Rua Edgar Machado Sant'ana, 217",
+  "osm": [
+   -46.7330966,
+   -23.5717618
+  ],
+  "geo": [
+   -46.73303,
+   -23.57179
+  ],
+  "prec": "exato",
+  "dp": "51º DP – Butantã",
+  "distrito": "Butantã",
+  "susc": [],
+  "h3": "88a81005adfffff",
+  "cel": [
+   140,
+   67,
+   15,
+   13
+  ],
+  "est": "São Paulo - Morumbi",
+  "est_reta": 1871,
+  "est_pe": null,
+  "horario": "METRÔ L4:sem tabela",
+  "erro_geo_m": 7,
+  "ssp_recontado": [
+   140,
+   67,
+   15,
+   13
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Campo Limpo",
+  "end": "Avenida Carlos Lacerda, 3019",
+  "osm": [
+   -46.7763288,
+   -23.6570089
+  ],
+  "geo": [
+   -46.7762,
+   -23.6572
+  ],
+  "prec": "aproximado",
+  "dp": "47º DP – Capão Redondo",
+  "distrito": "Capão Redondo",
+  "susc": [],
+  "h3": "88a810044dfffff",
+  "cel": [
+   184,
+   174,
+   26,
+   29
+  ],
+  "est": "Capão Redondo",
+  "est_reta": 825,
+  "est_pe": 955,
+  "horario": "METRÔ L5:sem tabela",
+  "erro_geo_m": 25,
+  "ssp_recontado": [
+   184,
+   174,
+   26,
+   29
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Capela Do Socorro",
+  "end": "Avenida Dona Belmira Marin, 705",
+  "osm": [
+   -46.6934428,
+   -23.7369235
+  ],
+  "geo": [
+   -46.69357,
+   -23.73706
+  ],
+  "prec": "exato",
+  "dp": "85º DP – Jardim Mirna",
+  "distrito": "Grajaú",
+  "susc": [],
+  "h3": "88a81002c5fffff",
+  "cel": [
+   205,
+   128,
+   18,
+   28
+  ],
+  "est": "Grajaú",
+  "est_reta": 367,
+  "est_pe": 472,
+  "horario": "CPTM L09:sem tabela",
+  "erro_geo_m": 20,
+  "ssp_recontado": [
+   205,
+   128,
+   18,
+   28
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Casa Verde / Limão / Cachoeirinha",
+  "end": "Avenida Deputado Emílio Carlos, 1834",
+  "osm": [
+   -46.6758779,
+   -23.4912015
+  ],
+  "geo": [
+   -46.67594,
+   -23.49124
+  ],
+  "prec": "exato",
+  "dp": "40º DP – Vila Santa Maria",
+  "distrito": "Limão",
+  "susc": [],
+  "h3": "88a8100cbbfffff",
+  "cel": [
+   87,
+   39,
+   13,
+   13
+  ],
+  "est": "João Paulo I",
+  "est_reta": 1607,
+  "est_pe": null,
+  "horario": "METRÔ L6:sem tabela",
+  "erro_geo_m": 8,
+  "ssp_recontado": [
+   87,
+   39,
+   13,
+   13
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Cidade Ademar",
+  "end": "Avenida Cupecê, 5310",
+  "osm": [
+   -46.6394901,
+   -23.680534
+  ],
+  "geo": [
+   -46.6393,
+   -23.6804
+  ],
+  "prec": "exato",
+  "dp": "98º DP – Jardim Míriam",
+  "distrito": "Cidade Ademar",
+  "susc": [],
+  "h3": "88a8100033fffff",
+  "cel": [
+   209,
+   95,
+   27,
+   28
+  ],
+  "est": "Jabaquara",
+  "est_reta": 3830,
+  "est_pe": null,
+  "horario": "METRÔ L1:4h40 à 00h06",
+  "erro_geo_m": 24,
+  "ssp_recontado": [
+   209,
+   95,
+   27,
+   28
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Cidade Tiradentes",
+  "end": "Rua do Pai Nosso, 47",
+  "osm": [
+   -46.3935633,
+   -23.5792597
+  ],
+  "geo": [
+   -46.39359,
+   -23.57936
+  ],
+  "prec": "exato",
+  "dp": "54º DP – Cidade Tiradentes",
+  "distrito": "Cidade Tiradentes",
+  "susc": [],
+  "h3": "88a8104681fffff",
+  "cel": [
+   52,
+   45,
+   15,
+   28
+  ],
+  "est": "Antônio Gianetti Neto",
+  "est_reta": 2965,
+  "est_pe": null,
+  "horario": "CPTM L11:sem tabela",
+  "erro_geo_m": 11,
+  "ssp_recontado": [
+   52,
+   45,
+   15,
+   28
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Ermelino Matarazzo",
+  "end": "Rua Sonho Gaúcho, 113",
+  "osm": [
+   -46.4802883,
+   -23.525587
+  ],
+  "geo": [
+   -46.48026,
+   -23.52566
+  ],
+  "prec": "exato",
+  "dp": "64º DP – Cidade A. E. Carvalho",
+  "distrito": "Artur Alvim",
+  "susc": [],
+  "h3": "88a8107223fffff",
+  "cel": [
+   111,
+   27,
+   15,
+   28
+  ],
+  "est": "Artur Alvim",
+  "est_reta": 1670,
+  "est_pe": null,
+  "horario": "METRÔ L3:4h40 à 00h21",
+  "erro_geo_m": 9,
+  "ssp_recontado": [
+   111,
+   27,
+   15,
+   28
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Freguesia / Brasilândia",
+  "end": "Rua Balsa, 682",
+  "osm": [
+   -46.700534,
+   -23.5050208
+  ],
+  "geo": [
+   -46.7009,
+   -23.50486
+  ],
+  "prec": "exato",
+  "dp": "28º DP – Freguesia do Ó",
+  "distrito": "Freguesia Do Ó",
+  "susc": [
+   "inundacao:Alta"
+  ],
+  "h3": "88a8100c9bfffff",
+  "cel": [
+   158,
+   52,
+   39,
+   19
+  ],
+  "est": "Freguesia Do Ó",
+  "est_reta": 811,
+  "est_pe": 1073,
+  "horario": "METRÔ L6:sem tabela",
+  "erro_geo_m": 41,
+  "ssp_recontado": [
+   158,
+   52,
+   39,
+   19
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [
+   "Alta"
+  ],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Guaianases",
+  "end": "Avenida Nordestina, 5834",
+  "osm": [
+   -46.4173981,
+   -23.5288043
+  ],
+  "geo": [
+   -46.42002,
+   -23.51965
+  ],
+  "prec": "aproximado",
+  "dp": "67º DP – Jardim Robru",
+  "distrito": "Vila Curuçá",
+  "susc": [],
+  "h3": "88a8107323fffff",
+  "cel": [
+   106,
+   66,
+   13,
+   28
+  ],
+  "est": "José Bonifácio",
+  "est_reta": 2473,
+  "est_pe": null,
+  "horario": "CPTM L11:sem tabela",
+  "erro_geo_m": 1052,
+  "ssp_recontado": [
+   106,
+   66,
+   13,
+   28
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Ipiranga",
+  "end": "Rua Cirino Faro, 70",
+  "osm": [
+   -46.6199154,
+   -23.6051815
+  ],
+  "geo": [
+   -46.62018,
+   -23.6051
+  ],
+  "prec": "exato",
+  "dp": "16º DP – Vila Clementino",
+  "distrito": "Cursino",
+  "susc": [],
+  "h3": "88a8100e25fffff",
+  "cel": [
+   159,
+   80,
+   95,
+   17
+  ],
+  "est": "Alto Do Ipiranga",
+  "est_reta": 842,
+  "est_pe": 1098,
+  "horario": "METRÔ L2:4h40 à 00h13",
+  "erro_geo_m": 28,
+  "ssp_recontado": [
+   159,
+   80,
+   95,
+   17
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Itaim Paulista",
+  "end": "Avenida dos Ipês, 514",
+  "osm": [
+   -46.4152059,
+   -23.5043808
+  ],
+  "geo": [
+   -46.41518,
+   -23.50452
+  ],
+  "prec": "aproximado",
+  "dp": "59º DP – Jardim Noêmia",
+  "distrito": "Vila Curuçá",
+  "susc": [],
+  "h3": "88a8107141fffff",
+  "cel": [
+   57,
+   39,
+   15,
+   25
+  ],
+  "est": "Jardim Helena - Vila Mara",
+  "est_reta": 1412,
+  "est_pe": 1691,
+  "horario": "CPTM L12:sem tabela",
+  "erro_geo_m": 16,
+  "ssp_recontado": [
+   57,
+   39,
+   15,
+   25
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Itaquera",
+  "end": "Rua São Teodoro, 1198",
+  "osm": [
+   -46.4501828,
+   -23.556431
+  ],
+  "geo": [
+   -46.45018,
+   -23.55644
+  ],
+  "prec": "exato",
+  "dp": "53º DP – Parque do Carmo",
+  "distrito": "Parque Do Carmo",
+  "susc": [],
+  "h3": "88a810735dfffff",
+  "cel": [
+   102,
+   74,
+   59,
+   21
+  ],
+  "est": "Dom Bosco",
+  "est_reta": 1654,
+  "est_pe": 1873,
+  "horario": "CPTM L11:sem tabela",
+  "erro_geo_m": 1,
+  "ssp_recontado": [
+   102,
+   74,
+   59,
+   21
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Jabaquara",
+  "end": "Avenida do Café, 33",
+  "osm": [
+   -46.6408269,
+   -23.6362305
+  ],
+  "geo": [
+   -46.64029,
+   -23.63542
+  ],
+  "prec": "exato",
+  "dp": "35º DP – Jabaquara",
+  "distrito": "Jabaquara",
+  "susc": [],
+  "h3": "88a8100e45fffff",
+  "cel": [
+   287,
+   122,
+   83,
+   19
+  ],
+  "est": "Conceição",
+  "est_reta": 106,
+  "est_pe": 203,
+  "horario": "METRÔ L1:4h40 à 00h08",
+  "erro_geo_m": 105,
+  "ssp_recontado": [
+   287,
+   122,
+   83,
+   19
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Jaçanã / Tremembé",
+  "end": "Avenida Edú Chaves, 412",
+  "osm": [
+   -46.5723153,
+   -23.4713596
+  ],
+  "geo": [
+   -46.5722,
+   -23.47148
+  ],
+  "prec": "aproximado",
+  "dp": "73º DP – Jaçanã",
+  "distrito": "Jaçanã",
+  "susc": [
+   "inundacao:Baixa"
+  ],
+  "h3": "88a8107745fffff",
+  "cel": [
+   115,
+   30,
+   19,
+   26
+  ],
+  "est": "Tucuruvi",
+  "est_reta": 3306,
+  "est_pe": null,
+  "horario": "METRÔ L1:4h40 à 00h14",
+  "erro_geo_m": 18,
+  "ssp_recontado": [
+   115,
+   30,
+   19,
+   26
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [
+   "Baixa"
+  ],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Lapa",
+  "end": "Rua Aliança Liberal, 37",
+  "osm": [
+   -46.7223399,
+   -23.5228359
+  ],
+  "geo": [
+   -46.72228,
+   -23.52275
+  ],
+  "prec": "exato",
+  "dp": "91º DP – Ceagesp",
+  "distrito": "Vila Leopoldina",
+  "susc": [],
+  "h3": "88a8103b05fffff",
+  "cel": [
+   211,
+   45,
+   35,
+   6
+  ],
+  "est": "Domingos De Moraes",
+  "est_reta": 446,
+  "est_pe": 585,
+  "horario": "CPTM L08:sem tabela",
+  "erro_geo_m": 11,
+  "ssp_recontado": [
+   211,
+   45,
+   35,
+   6
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "M'Boi Mirim",
+  "end": "Rua Nova Providência, 489",
+  "osm": [
+   -46.7764124,
+   -23.7019348
+  ],
+  "geo": [
+   -46.77636,
+   -23.70187
+  ],
+  "prec": "aproximado",
+  "dp": null,
+  "distrito": "Jardim Ângela",
+  "susc": [],
+  "h3": "88a810066dfffff",
+  "cel": [
+   69,
+   75,
+   9,
+   25
+  ],
+  "est": "Capão Redondo",
+  "est_reta": 4731,
+  "est_pe": null,
+  "horario": "METRÔ L5:sem tabela",
+  "erro_geo_m": 9,
+  "ssp_recontado": [
+   69,
+   75,
+   9,
+   25
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Mooca",
+  "end": "Avenida Rangel Pestana, 1350",
+  "osm": [
+   -46.6213123,
+   -23.5458863
+  ],
+  "geo": [
+   -46.62149,
+   -23.54577
+  ],
+  "prec": "exato",
+  "dp": "12º DP – Pari",
+  "distrito": "Brás",
+  "susc": [
+   "inundacao:Média"
+  ],
+  "h3": "88a8100c3dfffff",
+  "cel": [
+   832,
+   215,
+   45,
+   44
+  ],
+  "est": "Brás",
+  "est_reta": 529,
+  "est_pe": 1104,
+  "horario": "CPTM L10:sem tabela | CPTM L11:sem tabela | CPTM L12:sem tabela",
+  "erro_geo_m": 22,
+  "ssp_recontado": [
+   832,
+   215,
+   45,
+   44
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [
+   "Média"
+  ],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Parelheiros",
+  "end": "Estrada Ecoturistica de Parelheiros, 5252",
+  "osm": [
+   -46.7360418,
+   -23.8154181
+  ],
+  "geo": [
+   -46.73485,
+   -23.82486
+  ],
+  "prec": "aproximado",
+  "dp": "25º DP – Parelheiros",
+  "distrito": "Parelheiros",
+  "susc": [],
+  "h3": "88a8101705fffff",
+  "cel": [
+   7,
+   6,
+   null,
+   null
+  ],
+  "est": "Varginha",
+  "est_reta": 6495,
+  "est_pe": null,
+  "horario": "CPTM L09:sem tabela",
+  "erro_geo_m": 1057,
+  "ssp_recontado": [
+   7,
+   6,
+   2,
+   1
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [
+   "Baixa"
+  ],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Penha",
+  "end": "Rua Padre Tomás de Vilanova, 66",
+  "osm": [
+   -46.4832801,
+   -23.5482076
+  ],
+  "geo": [
+   -46.48318,
+   -23.54813
+  ],
+  "prec": "exato",
+  "dp": "65º DP – Artur Alvim",
+  "distrito": "Artur Alvim",
+  "susc": [],
+  "h3": "88a8107263fffff",
+  "cel": [
+   109,
+   42,
+   51,
+   23
+  ],
+  "est": "Artur Alvim",
+  "est_reta": 913,
+  "est_pe": null,
+  "horario": "METRÔ L3:4h40 à 00h21",
+  "erro_geo_m": 13,
+  "ssp_recontado": [
+   109,
+   42,
+   51,
+   23
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Perus / Anhanguera",
+  "end": "Rua Dedalion, 327",
+  "osm": [
+   -46.7380182,
+   -23.4080102
+  ],
+  "geo": [
+   -46.73802,
+   -23.40806
+  ],
+  "prec": "exato",
+  "dp": "46º DP – Perus",
+  "distrito": "Perus",
+  "susc": [],
+  "h3": "88a81039a3fffff",
+  "cel": [
+   129,
+   67,
+   null,
+   9
+  ],
+  "est": "Perus",
+  "est_reta": 1738,
+  "est_pe": null,
+  "horario": "CPTM L07:sem tabela",
+  "erro_geo_m": 6,
+  "ssp_recontado": [
+   129,
+   67,
+   4,
+   9
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Pinheiros",
+  "end": "Rua Padre João Manuel, 1163",
+  "osm": [
+   -46.6670836,
+   -23.566675
+  ],
+  "geo": [
+   -46.66624,
+   -23.56546
+  ],
+  "prec": "exato",
+  "dp": "78º DP – Jardins",
+  "distrito": "Jardim Paulista",
+  "susc": [],
+  "h3": "88a8100eadfffff",
+  "cel": [
+   683,
+   141,
+   21,
+   30
+  ],
+  "est": "Oscar Freire",
+  "est_reta": 800,
+  "est_pe": 853,
+  "horario": "METRÔ L4:sem tabela",
+  "erro_geo_m": 160,
+  "ssp_recontado": [
+   683,
+   141,
+   21,
+   30
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Pirituba / Jaraguá",
+  "end": "Rua Rosalio José da Conceição, 423",
+  "osm": [
+   -46.7229197,
+   -23.4952383
+  ],
+  "geo": [
+   -46.72282,
+   -23.49525
+  ],
+  "prec": "exato",
+  "dp": "87º DP – Vila Pereira Barreto",
+  "distrito": "Pirituba",
+  "susc": [],
+  "h3": "88a810394bfffff",
+  "cel": [
+   61,
+   36,
+   29,
+   8
+  ],
+  "est": "Pirituba",
+  "est_reta": 825,
+  "est_pe": 1695,
+  "horario": "CPTM L07:sem tabela",
+  "erro_geo_m": 10,
+  "ssp_recontado": [
+   61,
+   36,
+   29,
+   8
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Santana / Tucuruvi",
+  "end": "Avenida Nova Cantareira, 200",
+  "osm": [
+   -46.6222941,
+   -23.4880505
+  ],
+  "geo": [
+   -46.61542,
+   -23.46138
+  ],
+  "prec": "aproximado",
+  "dp": "20º DP – Água Fria",
+  "distrito": "Tremembé",
+  "susc": [],
+  "h3": "88a810775bfffff",
+  "cel": [
+   15,
+   null,
+   null,
+   null
+  ],
+  "est": "Tucuruvi",
+  "est_reta": 2420,
+  "est_pe": null,
+  "horario": "METRÔ L1:4h40 à 00h14",
+  "erro_geo_m": 3047,
+  "ssp_recontado": [
+   15,
+   3,
+   3,
+   1
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [
+   "Média"
+  ],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Santo Amaro",
+  "end": "Rua Marituba, 363",
+  "osm": [
+   -46.6784387,
+   -23.6429124
+  ],
+  "geo": [
+   -46.67845,
+   -23.6429
+  ],
+  "prec": "exato",
+  "dp": "11º DP – Santo Amaro",
+  "distrito": "Santo Amaro",
+  "susc": [],
+  "h3": "88a81000b1fffff",
+  "cel": [
+   174,
+   70,
+   7,
+   12
+  ],
+  "est": "Washington Luís",
+  "est_reta": 1393,
+  "est_pe": 1739,
+  "horario": "METRÔ17W:sem tabela",
+  "erro_geo_m": 2,
+  "ssp_recontado": [
+   174,
+   70,
+   7,
+   12
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Sapopemba",
+  "end": "Rua Benedito Jacinto Mendes, 77",
+  "osm": [
+   -46.5175174,
+   -23.5976514
+  ],
+  "geo": [
+   -46.51656,
+   -23.59842
+  ],
+  "prec": "exato",
+  "dp": "41º DP – Vila Rica",
+  "distrito": "Sapopemba",
+  "susc": [],
+  "h3": "88a8100885fffff",
+  "cel": [
+   87,
+   54,
+   38,
+   24
+  ],
+  "est": "Vila União",
+  "est_reta": 510,
+  "est_pe": 762,
+  "horario": "METRÔ 15:4h40 à 00h00",
+  "erro_geo_m": 130,
+  "ssp_recontado": [
+   87,
+   54,
+   38,
+   24
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "São Mateus",
+  "end": "Avenida Mateo Bei, 1252",
+  "osm": [
+   -46.488377,
+   -23.5940312
+  ],
+  "geo": [
+   -46.48828,
+   -23.59411
+  ],
+  "prec": "exato",
+  "dp": "49º DP – São Mateus",
+  "distrito": "São Mateus",
+  "susc": [],
+  "h3": "88a81009d3fffff",
+  "cel": [
+   104,
+   45,
+   62,
+   27
+  ],
+  "est": "Fazenda Da Juta",
+  "est_reta": 1976,
+  "est_pe": null,
+  "horario": "METRÔ 15:4h40 à 00h00",
+  "erro_geo_m": 13,
+  "ssp_recontado": [
+   104,
+   45,
+   62,
+   27
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "São Miguel",
+  "end": "Rua Dona Amélia de Leuchtemberg, 299",
+  "osm": [
+   -46.4350683,
+   -23.5172195
+  ],
+  "geo": [
+   -46.4351,
+   -23.51729
+  ],
+  "prec": "exato",
+  "dp": "32º DP – Itaquera",
+  "distrito": "São Miguel",
+  "susc": [],
+  "h3": "88a8107331fffff",
+  "cel": [
+   70,
+   42,
+   21,
+   22
+  ],
+  "est": "José Bonifácio",
+  "est_reta": 2455,
+  "est_pe": null,
+  "horario": "CPTM L11:sem tabela",
+  "erro_geo_m": 8,
+  "ssp_recontado": [
+   70,
+   42,
+   21,
+   22
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Sé",
+  "end": "Rua Marconi, 125",
+  "osm": [
+   -46.6401887,
+   -23.5453817
+  ],
+  "geo": [
+   -46.64015,
+   -23.54546
+  ],
+  "prec": "exato",
+  "dp": "3º DP – Campos Elíseos",
+  "distrito": "República",
+  "susc": [],
+  "h3": "88a8100c15fffff",
+  "cel": [
+   3353,
+   969,
+   17,
+   194
+  ],
+  "est": "República",
+  "est_reta": 274,
+  "est_pe": 360,
+  "horario": "METRÔ L3:4h40 à 00h25 | METRÔ L4:sem tabela",
+  "erro_geo_m": 10,
+  "ssp_recontado": [
+   3353,
+   969,
+   17,
+   194
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Vila Maria / Vila Guilherme",
+  "end": "Rua Silva Guimarães, 691",
+  "osm": [
+   -46.5960041,
+   -23.4915868
+  ],
+  "geo": [
+   -46.59606,
+   -23.49153
+  ],
+  "prec": "aproximado",
+  "dp": "39º DP – Vila Gustavo",
+  "distrito": "Vila Medeiros",
+  "susc": [],
+  "h3": "88a8100dbdfffff",
+  "cel": [
+   57,
+   13,
+   25,
+   9
+  ],
+  "est": "Parada Inglesa",
+  "est_reta": 1399,
+  "est_pe": 1847,
+  "horario": "METRÔ L1:4h40 à 00h16",
+  "erro_geo_m": 9,
+  "ssp_recontado": [
+   57,
+   13,
+   25,
+   9
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Vila Mariana",
+  "end": "Travessa Eleru, 7",
+  "osm": [
+   -46.6339058,
+   -23.6127792
+  ],
+  "geo": [
+   -46.63395,
+   -23.61266
+  ],
+  "prec": "exato",
+  "dp": "16º DP – Vila Clementino",
+  "distrito": "Saúde",
+  "susc": [],
+  "h3": "88a8100e29fffff",
+  "cel": [
+   217,
+   96,
+   92,
+   19
+  ],
+  "est": "Praça Da Árvore",
+  "est_reta": 466,
+  "est_pe": 665,
+  "horario": "METRÔ L1:4h40 à 00h14",
+  "erro_geo_m": 14,
+  "ssp_recontado": [
+   217,
+   96,
+   92,
+   19
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Vila Prudente",
+  "end": "Rua Orfanato, 363",
+  "osm": [
+   -46.5820224,
+   -23.5799225
+  ],
+  "geo": [
+   -46.58216,
+   -23.58002
+  ],
+  "prec": "exato",
+  "dp": "56º DP – Vila Alpina",
+  "distrito": "Vila Prudente",
+  "susc": [],
+  "h3": "88a8100f35fffff",
+  "cel": [
+   225,
+   107,
+   83,
+   23
+  ],
+  "est": "Vila Prudente",
+  "est_reta": 494,
+  "est_pe": 675,
+  "horario": "METRÔ 15:4h40 à 00h00 | METRÔ L2:4h40 à 00h07",
+  "erro_geo_m": 18,
+  "ssp_recontado": [
+   225,
+   107,
+   83,
+   23
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ },
+ {
+  "sub": "Santana / Tucuruvi (pedido)",
+  "end": "Rua Pedro Madureira, 415",
+  "osm": null,
+  "geo": [
+   -46.61806,
+   -23.4938
+  ],
+  "prec": "exato",
+  "dp": null,
+  "distrito": "Santana",
+  "susc": [],
+  "h3": "88a8100d95fffff",
+  "cel": [
+   98,
+   44,
+   146,
+   13
+  ],
+  "est": "Jardim São Paulo-ayrton Senna",
+  "est_reta": 143,
+  "est_pe": 142,
+  "horario": "METRÔ L1:4h40 à 00h18",
+  "erro_geo_m": null,
+  "ssp_recontado": [
+   98,
+   44,
+   146,
+   13
+  ],
+  "boletins_repetidos": 0,
+  "ocorrencias_conferem": true,
+  "sgb_original": [],
+  "sgb_ate_50m": [],
+  "inundacao_confere": true
+ }
+]

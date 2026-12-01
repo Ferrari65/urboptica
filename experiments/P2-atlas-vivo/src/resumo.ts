@@ -30,6 +30,8 @@ export interface Entrada {
   destinos: { nome: string; minutos: number | null }[];
   /** riscos de água no ponto; null = camada não carregada */
   riscos: { tipo: string; classe: string }[] | null;
+  /** furtos e roubos pelos pontos dos boletins na área de cerca de 0,7 km² em volta; null = sem dado ou contagem pequena */
+  celula?: { furto: number | null; roubo: number | null } | null;
   /** furtos e roubos da área de delegacia; null = ponto sem área */
   seguranca: { area: string; atual: number; variacao: number | null } | null;
   /** preço do m² do distrito; null = sem dado */
@@ -86,8 +88,15 @@ export function resumir(e: Entrada): Item[] {
 
   const s = e.seguranca;
   const crime = { id: "ocorrencias", grupo: "Riscos" as const, rotulo: "Furtos e roubos, 12 meses" };
+  const cel = e.celula;
+  const emVolta = cel && cel.furto !== null && cel.roubo !== null ? cel.furto + cel.roubo : null;
   itens.push(!s
-    ? { ...crime, tom: "semdado", frase: "Sem área de delegacia desenhada neste ponto", curto: "sem dado", detalhe: "Não significa que não haja ocorrências." }
+    ? emVolta !== null
+      ? {
+        ...crime, tom: "neutro", frase: `${n(emVolta)} furtos e roubos registrados em volta, em 12 meses`, curto: `${n(emVolta)} em volta`,
+        detalhe: "Contagem pelos pontos informados nos boletins, numa área de cerca de 0,7 km². Este ponto fica numa delegacia sem limite desenhado, por isso não há série por área.",
+      }
+      : { ...crime, tom: "semdado", frase: "Sem área de delegacia desenhada neste ponto", curto: "sem dado", detalhe: "Não significa que não haja ocorrências." }
     : {
       ...crime, tom: s.variacao !== null && s.variacao > 5 ? "atencao" : "neutro",
       frase: s.variacao === null ? `${n(s.atual)} furtos e roubos em 12 meses`
@@ -110,7 +119,7 @@ export function resumir(e: Entrada): Item[] {
   }
   const datas: Record<string, string> = {
     estacao: "transporte de nov/2026", mercado: "mapa de nov/2026", farmacia: "mapa de nov/2026",
-    agua: "mapeamento de 2019", ocorrencias: "dados até out/2026", preco: "vendas de 2025",
+    agua: "carta IPT de 2014, base SGB", ocorrencias: "dados até out/2026", preco: "vendas de 2025",
   };
   return itens.map((i) => ({ ...i, data: i.id.startsWith("destino") ? "horários de nov/2026" : datas[i.id] }));
 }

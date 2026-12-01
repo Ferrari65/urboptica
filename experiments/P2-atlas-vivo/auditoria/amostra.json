@@ -1,0 +1,226 @@
+[
+ {
+  "sub": "Aricanduva / Formosa / Carrão",
+  "rua": "Rua Rêgo Barros",
+  "numero": 1104,
+  "lat": -23.5675837,
+  "lng": -46.5136947
+ },
+ {
+  "sub": "Butantã",
+  "rua": "Rua Edgar Machado Sant'ana",
+  "numero": 217,
+  "lat": -23.5717618,
+  "lng": -46.7330966
+ },
+ {
+  "sub": "Campo Limpo",
+  "rua": "Avenida Carlos Lacerda",
+  "numero": 3019,
+  "lat": -23.6570089,
+  "lng": -46.7763288
+ },
+ {
+  "sub": "Capela Do Socorro",
+  "rua": "Avenida Dona Belmira Marin",
+  "numero": 705,
+  "lat": -23.736923500000003,
+  "lng": -46.6934428
+ },
+ {
+  "sub": "Casa Verde / Limão / Cachoeirinha",
+  "rua": "Avenida Deputado Emílio Carlos",
+  "numero": 1834,
+  "lat": -23.491201500000003,
+  "lng": -46.6758779
+ },
+ {
+  "sub": "Cidade Ademar",
+  "rua": "Avenida Cupecê",
+  "numero": 5310,
+  "lat": -23.680534,
+  "lng": -46.6394901
+ },
+ {
+  "sub": "Cidade Tiradentes",
+  "rua": "Rua do Pai Nosso",
+  "numero": 47,
+  "lat": -23.5792597,
+  "lng": -46.393563300000004
+ },
+ {
+  "sub": "Ermelino Matarazzo",
+  "rua": "Rua Sonho Gaúcho",
+  "numero": 113,
+  "lat": -23.525587,
+  "lng": -46.480288300000005
+ },
+ {
+  "sub": "Freguesia / Brasilândia",
+  "rua": "Rua Balsa",
+  "numero": 682,
+  "lat": -23.5050208,
+  "lng": -46.700534000000005
+ },
+ {
+  "sub": "Guaianases",
+  "rua": "Avenida Nordestina",
+  "numero": 5834,
+  "lat": -23.5288043,
+  "lng": -46.4173981
+ },
+ {
+  "sub": "Ipiranga",
+  "rua": "Rua Cirino Faro",
+  "numero": 70,
+  "lat": -23.6051815,
+  "lng": -46.619915400000004
+ },
+ {
+  "sub": "Itaim Paulista",
+  "rua": "Avenida dos Ipês",
+  "numero": 514,
+  "lat": -23.5043808,
+  "lng": -46.415205900000004
+ },
+ {
+  "sub": "Itaquera",
+  "rua": "Rua São Teodoro",
+  "numero": 1198,
+  "lat": -23.556431,
+  "lng": -46.4501828
+ },
+ {
+  "sub": "Jabaquara",
+  "rua": "Avenida do Café",
+  "numero": 33,
+  "lat": -23.6362305,
+  "lng": -46.6408269
+ },
+ {
+  "sub": "Jaçanã / Tremembé",
+  "rua": "Avenida Edú Chaves",
+  "numero": 412,
+  "lat": -23.471359600000003,
+  "lng": -46.5723153
+ },
+ {
+  "sub": "Lapa",
+  "rua": "Rua Aliança Liberal",
+  "numero": 37,
+  "lat": -23.5228359,
+  "lng": -46.7223399
+ },
+ {
+  "sub": "M'Boi Mirim",
+  "rua": "Rua Nova Providência",
+  "numero": 489,
+  "lat": -23.7019348,
+  "lng": -46.776412400000005
+ },
+ {
+  "sub": "Mooca",
+  "rua": "Avenida Rangel Pestana",
+  "numero": 1350,
+  "lat": -23.545886300000003,
+  "lng": -46.6213123
+ },
+ {
+  "sub": "Parelheiros",
+  "rua": "Estrada Ecoturistica de Parelheiros",
+  "numero": 5252,
+  "lat": -23.815418100000002,
+  "lng": -46.7360418
+ },
+ {
+  "sub": "Penha",
+  "rua": "Rua Padre Tomás de Vilanova",
+  "numero": 66,
+  "lat": -23.5482076,
+  "lng": -46.4832801
+ },
+ {
+  "sub": "Perus / Anhanguera",
+  "rua": "Rua Dedalion",
+  "numero": 327,
+  "lat": -23.408010200000003,
+  "lng": -46.738018200000006
+ },
+ {
+  "sub": "Pinheiros",
+  "rua": "Rua Padre João Manuel",
+  "numero": 1163,
+  "lat": -23.566675,
+  "lng": -46.667083600000005
+ },
+ {
+  "sub": "Pirituba / Jaraguá",
+  "rua": "Rua Rosalio José da Conceição",
+  "numero": 423,
+  "lat": -23.4952383,
+  "lng": -46.722919700000006
+ },
+ {
+  "sub": "Santana / Tucuruvi",
+  "rua": "Avenida Nova Cantareira",
+  "numero": 200,
+  "lat": -23.4880505,
+  "lng": -46.622294100000005
+ },
+ {
+  "sub": "Santo Amaro",
+  "rua": "Rua Marituba",
+  "numero": 363,
+  "lat": -23.6429124,
+  "lng": -46.6784387
+ },
+ {
+  "sub": "Sapopemba",
+  "rua": "Rua Benedito Jacinto Mendes",
+  "numero": 77,
+  "lat": -23.5976514,
+  "lng": -46.5175174
+ },
+ {
+  "sub": "São Mateus",
+  "rua": "Avenida Mateo Bei",
+  "numero": 1252,
+  "lat": -23.5940312,
+  "lng": -46.488377
+ },
+ {
+  "sub": "São Miguel",
+  "rua": "Rua Dona Amélia de Leuchtemberg",
+  "numero": 299,
+  "lat": -23.517219500000003,
+  "lng": -46.435068300000005
+ },
+ {
+  "sub": "Sé",
+  "rua": "Rua Marconi",
+  "numero": 125,
+  "lat": -23.5453817,
+  "lng": -46.6401887
+ },
+ {
+  "sub": "Vila Maria / Vila Guilherme",
+  "rua": "Rua Silva Guimarães",
+  "numero": 691,
+  "lat": -23.4915868,
+  "lng": -46.5960041
+ },
+ {
+  "sub": "Vila Mariana",
+  "rua": "Travessa Eleru",
+  "numero": 7,
+  "lat": -23.612779200000002,
+  "lng": -46.6339058
+ },
+ {
+  "sub": "Vila Prudente",
+  "rua": "Rua Orfanato",
+  "numero": 363,
+  "lat": -23.579922500000002,
+  "lng": -46.5820224
+ }
+]

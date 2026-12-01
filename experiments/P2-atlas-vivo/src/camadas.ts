@@ -12,7 +12,7 @@ export const camadas = [
   {
     nome: "Suscetibilidade e risco",
     origem: "Serviço Geológico do Brasil (geoportal.sgb.gov.br)",
-    atualizacao: "inundação 2019; enxurrada e corrida de massa 2013 a 2017",
+    atualizacao: "cartas do IPT de 2014, registradas na base do SGB em 2019 (inundação) e 2017 (enxurrada e corrida)",
     cobertura: "município de São Paulo; 9 setores de risco",
     qualidade: "modelo validado em campo, segundo o SGB",
     limites: "tendência do terreno, não previsão; fora do polígono não é sem risco",

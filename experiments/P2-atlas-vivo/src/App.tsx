@@ -34,6 +34,7 @@ import { doLink, gravarSalvos, lerSalvos, type Salvo } from "./guardar";
 import { atende, exigencias, gravarPrefs, lerPrefs, type Exigencia, type Prefs } from "./prefs.ts";
 import { Comparar } from "./Comparar";
 import { Inicio } from "./Inicio";
+import { Relatorio } from "./Relatorio";
 import { Hospedar, type MapaStay } from "./Hospedar";
 import { decodificar } from "./roteiro.ts";
 import { PainelDados } from "./PainelDados";
@@ -151,6 +152,7 @@ export function App() {
   const [restaurar, setRestaurar] = useState(0);
   const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
   const [tutorial, setTutorial] = useState(false);
+  const [fotoMapa, setFotoMapa] = useState<{ imagem: string; x: number; y: number } | null>(null);
   const [dadosAbertos, setDadosAbertos] = useState(false);
   const [icones3d, setIcones3d] = useState<Set<Tipo3d>>(() => {
     try {
@@ -370,7 +372,7 @@ export function App() {
   }, [modo, camadasRisco, anoAlag, subs]);
   // só baixa os preços quando o modo é aberto
   useEffect(() => {
-    if ((modo !== "imoveis" && modo !== "morar" && !places.length) || precos) return;
+    if ((modo !== "imoveis" && modo !== "morar" && !places.length && !hospedando) || precos) return;
     const json = <T,>(u: string) => fetch(u).then((r) => r.json() as Promise<T>);
     Promise.all([json<{ cidade: Serie; ultimo: string }>(fonte("imoveis.json")), json<{ features: { properties: Distrito }[] }>(fonte("distritos.geojson"))])
       .then(([p, g]) => {
@@ -430,11 +432,13 @@ export function App() {
       estacao: { nome: aberto.near[0].station.properties.nome, metros: aberto.near[0].metros },
       destinos: destinos.map((d) => ({ nome: d.nome, minutos: minutosEntre(base, celulaDe(base, aberto.lng, aberto.lat), celulaDe(base, ...d.ponto)) })),
       riscos: susc ? riscosNoPonto(susc, aberto.lng, aberto.lat).map((r) => ({ tipo: nomesRisco[r.tipo], classe: r.classe })) : null,
+      celula: aberto.cell ? { furto: aberto.cell.furto ?? null, roubo: aberto.cell.roubo ?? null } : null,
       seguranca: dp && total ? { area: dp.nome, atual: total.atual, variacao: variacao(total.atual, total.anterior) } : null,
       venda: venda && distrito && cidade ? { distrito: distrito.nome, m2: venda[1], cidade, ano: "2025" } : null,
     });
   };
-  const itens = places[0] ? resumirLugar(places[0]) : [];
+  const aberto = places[0];
+  const itens = aberto ? resumirLugar(aberto) : [];
   const meios = (p: Place): Meio[] => {
     const ent = entornos[chave(p)];
     const [estacao] = p.near;
@@ -611,7 +615,23 @@ export function App() {
                 <p className="aviso">Clique no mapa ou busque outro endereço. {places.length} de 4 lugares.</p>
               )}
               {!comparing && !detalhes && lugarSalvo && (
-                <Resumo lugar={lugarSalvo} onTrabalho={() => setPerguntando(true)} meios={meios(places[0])} itens={itens} salvo={estaSalvo} onDetalhes={() => setDetalhes(true)}
+                <Resumo lugar={lugarSalvo} onPdf={() => {
+                  const tela = document.querySelector<HTMLCanvasElement>(".map canvas");
+                  try {
+                    // posição do marcador do endereço sobre a imagem, em fração da tela do mapa
+                    const q = tela?.getBoundingClientRect();
+                    const m = document.querySelector(".alvo")?.getBoundingClientRect();
+                    setFotoMapa(tela && q ? {
+                      imagem: tela.toDataURL("image/jpeg", 0.85),
+                      x: m ? (m.left + m.width / 2 - q.left) / q.width : 0.5,
+                      y: m ? (m.top + m.height / 2 - q.top) / q.height : 0.5,
+                    } : null);
+                  } catch {
+                    setFotoMapa(null);
+                  }
+                  // espera o relatório desenhar com a imagem antes de abrir a impressão
+                  setTimeout(() => window.print(), 300);
+                }} onTrabalho={() => setPerguntando(true)} meios={meios(places[0])} itens={itens} salvo={estaSalvo} onDetalhes={() => setDetalhes(true)}
                   onSalvar={() => {
                     const lista = estaSalvo ? salvos.filter((s) => !(s.lat === lugarSalvo.lat && s.lng === lugarSalvo.lng)) : [lugarSalvo, ...salvos];
                     setSalvos(lista);
@@ -867,6 +887,12 @@ export function App() {
         </ul>
       )}
       {!inicio && !soMapa && !hospedando && !dadosAbertos && <NoMapa ligadas={icones3d} onMudar={setIcones3d} />}
+      {aberto && seg && (
+        <Relatorio nome={titulo(aberto)} place={aberto} itens={itens} entorno={entornos[chave(aberto)]} mapa={fotoMapa}
+          distrito={(() => { const d = poligonos && contendo(poligonos.distritos, aberto.lng, aberto.lat); return d?.anos ? { nome: d.nome, anos: d.anos } : null; })()}
+          cidade={precos?.cidade ?? null}
+          periodo={`${String(seg.meses.at(-12)![1]).padStart(2, "0")}/${seg.meses.at(-12)![0]} a ${String(seg.meses.at(-1)![1]).padStart(2, "0")}/${seg.meses.at(-1)![0]}`} />
+      )}
       {tutorial && (
         <Tutorial onClose={() => setTutorial(false)} onCena={(cena) => {
           setSoMapa(false);

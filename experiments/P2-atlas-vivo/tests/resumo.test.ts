@@ -44,3 +44,9 @@ test("tempo muito curto não vira zero minuto", () => {
   const [d] = de("destino0", { ...base, destinos: [{ nome: "Trabalho", minutos: 0 }] });
   assert.equal(d.curto, "menos de 5 min");
 });
+test("sem área de delegacia, usa a contagem em volta e diz o método", () => {
+  const [o] = de("ocorrencias", { ...base, celula: { furto: 98, roubo: 44 } });
+  assert.equal(o.frase, "142 furtos e roubos registrados em volta, em 12 meses");
+  assert.match(o.detalhe, /0,7 km²/);
+  assert.equal(de("ocorrencias", { ...base, celula: { furto: 98, roubo: null } })[0].tom, "semdado");
+});

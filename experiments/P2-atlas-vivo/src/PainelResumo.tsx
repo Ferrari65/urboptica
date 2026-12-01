@@ -15,9 +15,10 @@ interface Props {
   onSalvar: () => void;
   onDetalhes: () => void;
   onTrabalho: () => void;
+  onPdf: () => void;
 }
 
-export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes, onTrabalho }: Props) {
+export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes, onTrabalho, onPdf }: Props) {
   const [aviso, setAviso] = useState("");
   const compartilhar = () => {
     const link = paraLink(location.href.split("#")[0], lugar);
@@ -63,7 +64,7 @@ export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes, onTra
         <button type="button" className="primario" onClick={onDetalhes}>Ver no mapa os detalhes</button>
         <button type="button" aria-pressed={salvo} onClick={onSalvar}>{salvo ? "★ Salvo" : "☆ Salvar"}</button>
         <button type="button" onClick={compartilhar}>Compartilhar</button>
-        <button type="button" onClick={() => window.print()}>Gerar PDF</button>
+        <button type="button" onClick={onPdf}>Gerar PDF</button>
       </div>
       {aviso && <p className="sub" role="status">{aviso}</p>}
       <p className="fonte">

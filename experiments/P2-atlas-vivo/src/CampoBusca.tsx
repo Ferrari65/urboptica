@@ -23,7 +23,7 @@ export const rotulo = (r: Resultado) => `${titulado(r.rua)}${r.numero === null ?
 
 const aviso = (r: Resultado) =>
   r.ambiguo ? "confira o bairro: há outra rua igual"
-    : r.precisao === "aproximado" ? "posição aproximada"
+    : r.precisao === "aproximado" ? "número não encontrado: posição estimada, pode errar por centenas de metros"
       : r.precisao === "rua" ? "meio da rua, sem número" : "";
 
 interface Item { titulo: string; detalhe: string; lng: number; lat: number; endereco: Resultado | null }

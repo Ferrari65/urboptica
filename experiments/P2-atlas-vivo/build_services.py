@@ -25,10 +25,10 @@ con = duckdb.connect(config={"extension_directory": "data/tools/duckdb_ext"})
 con.execute("load spatial")
 box = "lat between -24.02 and -23.34 and lon between -46.85 and -46.35"
 rows = con.execute(f"""
-with w as (select id, {CLASS} k, tags['name'] nome, unnest(refs) node_id from st_readosm('{PBF}')
+with w as (select id, {CLASS} k, coalesce(tags['name'], tags['short_name'], tags['official_name']) nome, unnest(refs) node_id from st_readosm('{PBF}')
            where kind='way' and tags is not null and ({CLASS}) is not null),
 n as (select id, lat, lon from st_readosm('{PBF}') where kind='node' and {box})
-select {CLASS} k, lat, lon, tags['name'] nome from st_readosm('{PBF}')
+select {CLASS} k, lat, lon, coalesce(tags['name'], tags['short_name'], tags['official_name']) nome from st_readosm('{PBF}')
   where kind='node' and tags is not null and ({CLASS}) is not null and {box}
 union all
 select w.k, avg(n.lat), avg(n.lon), any_value(w.nome) from w join n on n.id = w.node_id group by w.id, w.k""").fetchall()

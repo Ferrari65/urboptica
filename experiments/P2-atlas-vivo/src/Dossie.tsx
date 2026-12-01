@@ -1,3 +1,4 @@
+import { horarioOficial } from "./horarios";
 import { categorias, Glifo } from "./categorias";
 import { distancia, familias, mes, type Familia, type Meta, type Place } from "./data";
 import type { Entorno } from "./entorno";
@@ -109,8 +110,10 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
             <span>
               <b>{nomeDa(l.id)}</b>
               <small>
-                a cada {l.min === l.max ? l.min : `${l.min} a ${l.max}`} min, das {l.de} às {l.ate}
-                {l.id.startsWith("METRÔ17") && " (horário diverge de outras fontes)"}
+                {horarioOficial(l.id, first.station.properties.nome)
+                  ? `estação aberta ${horarioOficial(l.id, first.station.properties.nome)} (Metrô). `
+                  : "horário da estação: consulte a operadora. "}
+                Intervalo na grade do GTFS: {l.min === l.max ? l.min : `${l.min} a ${l.max}`} min, valor aproximado.
               </small>
             </span>
           </li>

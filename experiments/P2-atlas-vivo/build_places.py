@@ -17,7 +17,7 @@ OUT = pathlib.Path("experiments/P2-atlas-vivo/public/gen")
 CLASS = """case
  when tags['shop'] in ('supermarket','greengrocer') or tags['amenity']='marketplace' then 'mercado'
  when tags['amenity']='pharmacy' then 'farmacia'
- when regexp_matches(coalesce(tags['name'],''), '(^|\\s)(UBS|Unidade Básica de Saúde)(\\s|$)') then 'ubs'
+ when regexp_matches(coalesce(coalesce(tags['name'], tags['short_name'], tags['official_name']),''), '(^|\\s)(UBS|Unidade Básica de Saúde)(\\s|$)') then 'ubs'
  when tags['amenity']='hospital' then 'hospital'
  when tags['amenity'] in ('clinic','doctors') then 'clinica'
  when tags['amenity'] in ('school','kindergarten') then 'escola'
@@ -26,17 +26,17 @@ CLASS = """case
  when tags['amenity']='restaurant' then 'restaurante'
  when tags['amenity']='cafe' then 'cafe'
  when tags['amenity']='bank' then 'banco'
- when tags['place']='square' or (tags['leisure']='park' and tags['name'] like 'Praça%') then 'praca'
+ when tags['place']='square' or (tags['leisure']='park' and coalesce(tags['name'], tags['short_name'], tags['official_name']) like 'Praça%') then 'praca'
  when tags['leisure'] in ('park','nature_reserve') then 'parque'
  end"""
 con = duckdb.connect(config={"extension_directory": "data/tools/duckdb_ext"})
 con.execute("load spatial")
 box = "lat between -24.02 and -23.34 and lon between -46.85 and -46.35"
 rows = con.execute(f"""
-with w as (select id, {CLASS} k, tags['name'] nome, tags['opening_hours'] h, unnest(refs) node_id
+with w as (select id, {CLASS} k, coalesce(tags['name'], tags['short_name'], tags['official_name']) nome, tags['opening_hours'] h, unnest(refs) node_id
            from st_readosm('{PBF}') where kind='way' and tags is not null and ({CLASS}) is not null),
 n as (select id, lat, lon from st_readosm('{PBF}') where kind='node' and {box})
-select {CLASS} k, lon, lat, tags['name'], tags['opening_hours'] from st_readosm('{PBF}')
+select {CLASS} k, lon, lat, coalesce(tags['name'], tags['short_name'], tags['official_name']), tags['opening_hours'] from st_readosm('{PBF}')
   where kind='node' and tags is not null and ({CLASS}) is not null and {box}
 union all
 select w.k, avg(n.lon), avg(n.lat), any_value(w.nome), any_value(w.h) from w join n on n.id = w.node_id group by w.id, w.k""").fetchall()

@@ -749,15 +749,57 @@ h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .meios b, .trajeto b,
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* relatório: só o resumo, em papel */
+/* dossiê para impressão: escondido na tela */
+.relatorio { display: none; }
+@page { size: A4; margin: 14mm 14mm 16mm; }
 @media print {
-  html, body, #root, main { height: auto; overflow: visible; }
-  main { color: #111; }
-  main > :not(.gaveta), .fechar, .alca, .acoes, .botoes, .voltar, .gaveta > :not(:has(.resumo)):not(.resumo) { display: none !important; }
-  .gaveta { position: static !important; width: auto !important; height: auto !important; overflow: visible; border: 0; box-shadow: none; animation: none; }
-  .resumo li { animation: none; break-inside: avoid; }
-  .resumo::before { content: "urbóptica — relatório do endereço"; display: block; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #111; font-weight: 700; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { color-scheme: light !important; background: #fff !important; }
+  html, body, #root, main { height: auto !important; overflow: visible !important; background: #fff !important; }
+  .rel-mapa-caixa { position: relative; }
+  .rel-mapa-caixa .rel-mapa { display: block; }
+  .rel-pino { position: absolute; width: 16pt; height: 16pt; translate: -50% -50%; border-radius: 50%; background: #ff4f00; border: 3pt solid #0d0d0d; box-shadow: 0 0 0 3pt #fff; }
+  main > :not(.relatorio) { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+  .relatorio { display: block; color: #0d0d0d; font: 10pt/1.4 "IBM Plex Sans", "Archivo", sans-serif; }
+  .relatorio h1, .relatorio h2 { font-family: "Archivo", sans-serif; font-stretch: 62%; font-weight: 800; margin: 0; }
+  .rel-topo { border-bottom: 3pt solid #0d0d0d; padding-bottom: 6pt; margin-bottom: 8pt; }
+  .rel-marca { font-size: 8pt; letter-spacing: .04em; color: #4f534d; }
+  .rel-topo h1 { font-size: 26pt; line-height: 1; margin-top: 2pt; }
+  .rel-meta { font-size: 8pt; color: #4f534d; margin-top: 3pt; }
+  .rel-abertura { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10pt; margin-bottom: 8pt; break-inside: avoid; }
+  .rel-mapa { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1.5pt solid #0d0d0d; }
+  .rel-mapa.vazio { display: grid; place-items: center; color: #4f534d; }
+  .rel-abertura h2 { font-size: 14pt; }
+  .rel-conclusao { font-size: 11pt; margin: 4pt 0 8pt; }
+  .rel-placar { display: flex; gap: 10pt; list-style: none; padding: 0; margin: 0; }
+  .rel-placar li { display: grid; font-size: 8pt; }
+  .rel-placar b { font-family: "Archivo", sans-serif; font-stretch: 62%; font-size: 22pt; line-height: 1; }
+  .rel-bloco { margin-top: 8pt; break-inside: avoid; }
+  .rel-bloco h2 { font-size: 13pt; border-bottom: 1.5pt solid #0d0d0d; padding-bottom: 2pt; margin-bottom: 4pt; }
+  .relatorio table { width: 100%; border-collapse: collapse; }
+  .relatorio th, .relatorio td { text-align: left; vertical-align: top; padding: 3pt 4pt; border-bottom: .5pt solid #cfd2cb; font-size: 9pt; }
+  .relatorio th { font-weight: 600; color: #4f534d; }
+  .relatorio td small { display: block; color: #4f534d; font-size: 8pt; }
+  .rel-sinal { width: 14pt; font-weight: 700; text-align: center !important; }
+  .rel-sinal[data-tom="bom"] { color: #0d0d0d; }
+  .rel-sinal[data-tom="atencao"] { color: #b83c00; }
+  .rel-sinal[data-tom="semdado"] { color: #7c8079; }
+  .rel-data { width: 22%; color: #4f534d; font-size: 8pt !important; font-style: italic; }
+  .rel-num { font-family: "Archivo", sans-serif; font-stretch: 75%; font-weight: 800; font-size: 14pt !important; }
+  .rel-nota { font-size: 7.5pt; color: #4f534d; margin-top: 3pt; }
+  .rel-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .rel-grande { font-family: "Archivo", sans-serif; font-stretch: 62%; font-weight: 900; font-size: 26pt; line-height: 1; margin: 4pt 0; }
+  .rel-grande small { font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 8pt; }
+  .rel-grafico { width: 100%; height: auto; }
+  .rel-grafico line { stroke: #cfd2cb; stroke-width: .6; }
+  .rel-grafico text { font-size: 7px; fill: #4f534d; }
+  .rel-grafico path { fill: none; stroke-width: 1.6; }
+  .rel-grafico .distrito { stroke: #ff4f00; }
+  .rel-grafico .cidade { stroke: #0d0d0d; stroke-dasharray: 3 2; }
+  .rel-legenda { font-size: 8pt; }
+  .rel-legenda i { display: inline-block; width: 14pt; height: 0; vertical-align: middle; border-top: 2pt solid #ff4f00; margin: 0 3pt; }
+  .rel-legenda i.cidade { border-top: 2pt dashed #0d0d0d; }
+  .relatorio .selo-mini { margin-right: 4pt; }
 }
 
 /* Diagrama, identidade padrão (direção A).

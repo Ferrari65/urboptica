@@ -108,7 +108,7 @@ export function MapView(props: MapProps) {
   useEffect(() => {
     const map = new maplibregl.Map({
       container: box.current!, style: "https://tiles.openfreemap.org/styles/positron",
-      center: [-46.64, -23.56], zoom: 9.6, minZoom: 9, maxPitch: 70, attributionControl: false,
+      center: [-46.64, -23.56], zoom: 9.6, minZoom: 9, maxPitch: 70, attributionControl: false, canvasContextAttributes: { preserveDrawingBuffer: true },
     });
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-left");
