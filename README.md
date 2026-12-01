@@ -1,4 +1,4 @@
-# HABITAT: descubra o melhor lugar para viver
+# Urbotica: descubra o melhor lugar para viver
 
 Em validação técnica. Ainda não há aplicação para executar.
 
