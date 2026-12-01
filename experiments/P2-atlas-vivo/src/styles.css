@@ -494,7 +494,7 @@ h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .meios b, .trajeto b,
   .modos { flex: none; flex-direction: column; width: 100%; gap: 4px; margin-top: 14px; overflow: visible; }
   .modos button { flex-direction: column; justify-content: center; gap: 4px; width: 100%; height: 64px; padding: 4px; font-size: 11.5px; white-space: normal; line-height: 1.15; border: 0; border-radius: var(--raio-p); }
   .modos button svg { width: 22px; height: 22px; }
-  .modos button[aria-pressed="true"], .modos button[aria-expanded="true"] { background: var(--marca-suave); color: var(--marca); box-shadow: inset 3px 0 0 var(--marca); }
+  .modos button[aria-pressed="true"], .modos button[aria-expanded="true"] { background: var(--marca-suave); color: var(--marca); box-shadow: inset 0 0 0 1px var(--marca); }
   .topo nav[aria-label="Páginas"] { flex-direction: column; align-items: center; margin: auto 0 0; }
   .topo nav[aria-label="Páginas"] button.ajuda { width: 76px; height: auto; padding: 8px 4px; font-size: 11.5px; line-height: 1.2; }
   .gaveta { left: calc(var(--lado) + 12px); top: 70px; }
