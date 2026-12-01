@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direção C: Maquete</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&family=Instrument+Sans:wght@400;600&display=swap" />
+<style>
+  :root { --tinta: #1d2a2a; --papel: #f3f4f1; --sinal: #0f6b5c; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Instrument Sans", sans-serif; color: var(--tinta); background: #dfe3df; height: 100vh; overflow: hidden; }
+  #mapa { position: fixed; inset: 0; }
+  .folha { position: fixed; z-index: 2; left: 28px; bottom: 28px; width: 380px; padding: 26px 26px 22px; background: var(--papel); box-shadow: 0 30px 60px -30px rgba(20,40,40,.55); }
+  .folha p.sobre { font-size: 12px; color: #5f6d6b; }
+  .folha h1 { font-family: Fraunces, serif; font-weight: 400; font-size: 38px; line-height: 1.02; letter-spacing: -.02em; margin: 8px 0 14px; }
+  .folha h1 em { color: var(--sinal); }
+  .folha figure { margin: 0 -26px 14px; height: 190px; background: #cfd5d2; overflow: hidden; position: relative; }
+  .folha figure img { width: 100%; height: 100%; object-fit: cover; transition: opacity .5s; }
+  .folha figcaption { position: absolute; left: 10px; bottom: 8px; font-size: 10.5px; color: #fff; text-shadow: 0 1px 6px #000; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  dt { font-size: 11px; color: #5f6d6b; }
+  dd { margin: 0; font-family: Fraunces, serif; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .chave { position: fixed; z-index: 2; right: 28px; top: 28px; background: var(--papel); padding: 12px 14px; font-size: 12px; }
+  .chave div { display: flex; height: 10px; width: 200px; margin: 6px 0 4px; }
+  .chave div i { flex: 1; }
+  .chave span { display: flex; justify-content: space-between; color: #5f6d6b; }
+  @media (max-width: 860px) { .folha { left: 0; right: 0; bottom: 0; width: auto; } .folha figure { height: 130px; } .chave { right: 10px; top: 10px; } }
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+<div class="chave">Altura e cor: preço do m², 2025<div id="degraus"></div><span><b>R$ 2 mil</b><b>R$ 9 mil</b></span></div>
+<article class="folha">
+  <p class="sobre" id="sobre">Aponte um distrito</p>
+  <h1 id="nome">A cidade em <em>relevo de preço</em></h1>
+  <figure id="quadro" hidden><img id="foto" alt="" src="data:," /><figcaption id="credito"></figcaption></figure>
+  <dl><div><dt>m² em 2025</dt><dd id="m2">—</dd></div><div><dt>imóveis vendidos</dt><dd id="vendas">—</dd></div></dl>
+</article>
+<script type="module" src="./c.ts"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direção A: Diagrama</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+<style>
+  :root { --tinta: #0d0d0d; --papel: #f6f7f5; --cinza: #8b8f89; --sinal: #ff4f00; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Archivo, sans-serif; color: var(--tinta); background: var(--papel); height: 100vh; display: grid; grid-template-columns: 420px 1fr; overflow: hidden; }
+  aside { position: relative; z-index: 2; padding: 32px 32px 24px; border-right: 3px solid var(--tinta); display: flex; flex-direction: column; gap: 22px; overflow-y: auto; background: var(--papel); }
+  .marca { display: flex; align-items: center; gap: 10px; font-weight: 900; font-stretch: 125%; font-size: 15px; letter-spacing: .02em; }
+  .marca i { width: 20px; height: 20px; border-radius: 50%; border: 5px solid var(--tinta); }
+  h1 { font-weight: 900; font-stretch: 62%; font-size: 84px; line-height: .86; letter-spacing: -.02em; }
+  h1 span { color: var(--sinal); }
+  .lead { font-size: 17px; line-height: 1.45; max-width: 34ch; }
+  .rotulo { font-stretch: 125%; font-weight: 800; font-size: 12px; letter-spacing: .08em; border-top: 3px solid var(--tinta); padding-top: 8px; }
+  ol { list-style: none; padding: 0; display: grid; gap: 2px; }
+  li { display: grid; grid-template-columns: 1.6em 1fr auto; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid #d8dbd6; cursor: pointer; }
+  li:hover, li.ativo { color: var(--sinal); }
+  li b { font-stretch: 62%; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  li small { grid-column: 2 / -1; height: 4px; background: var(--tinta); transform-origin: left; transition: transform .5s cubic-bezier(.2,.9,.2,1); }
+  li:hover small { background: var(--sinal); }
+  .n { font-stretch: 62%; font-weight: 900; font-size: 18px; color: var(--cinza); }
+  #mapa { height: 100vh; }
+  .dica { position: absolute; z-index: 3; pointer-events: none; padding: 10px 14px; background: var(--tinta); color: var(--papel); font-size: 13px; transform: translate(14px, -50%); }
+  .dica b { display: block; font-stretch: 62%; font-size: 26px; line-height: 1; }
+  .rodape { margin-top: auto; font-size: 12.5px; color: #4f534d; }
+  @media (max-width: 860px) { body { grid-template-columns: 1fr; grid-template-rows: 46vh 1fr; } aside { border-right: 0; border-top: 3px solid var(--tinta); order: 2; padding: 20px; } h1 { font-size: 54px; } }
+</style>
+</head>
+<body>
+<aside>
+  <p class="marca"><i></i>URBÓPTICA</p>
+  <h1>Onde o metro quadrado <span>custa</span> mais</h1>
+  <p class="lead">Preço mediano declarado nas vendas de 2025, por distrito. Passe o mouse para ver no mapa.</p>
+  <p class="rotulo">10 DISTRITOS MAIS CAROS · R$ POR M²</p>
+  <ol id="lista"></ol>
+  <p class="rodape">ITBI SP (CC BY 4.0) · Urbis · GTFS SPTrans · OpenStreetMap</p>
+</aside>
+<div id="mapa"></div>
+<div class="dica" id="dica" hidden></div>
+<script type="module" src="./a.ts"></script>
+</body>
+</html>

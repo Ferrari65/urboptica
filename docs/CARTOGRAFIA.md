@@ -57,3 +57,13 @@ Todos: eixo em zero, valor ao apontar, tocar ou usar as setas, e tabela. Contage
 ## Direção visual (01/12/2026)
 
 A pessoa responsável recusou a versão clara: pediu aparência mais tecnológica, outro layout de mapa e os dados em tela própria. Agora: tema escuro por padrão, Space Grotesk e IBM Plex Sans, navegação em trilho lateral, busca flutuante e tela **Dados** com indicadores, gráficos e tabelas ordenáveis. Escala do mapa no escuro: índigo, roxo, rosa, laranja e amarelo (separação normal aprovada; índigo e roxo ficam no limite para protanopia, compensados pelo valor escrito).
+
+## Três direções visuais (01/12/2026)
+
+Protótipos funcionando com dados reais em `experiments/P2-atlas-vivo/direcoes/` (abrir com o servidor local em `/direcoes/a.html`, `b.html`, `c.html`):
+
+- **A, Diagrama:** linguagem de sinalização de transporte. Papel e tinta, Archivo condensada, um único sinal laranja, estações como anéis (baldeação maior), lista editorial ligada ao mapa.
+- **B, Observatório:** satélite escurecido em tela cheia, sem caixas, Sora fina, série que se desenha embaixo.
+- **C, Maquete:** distritos em relevo pelo preço, luz de dia, Fraunces, folha com foto real creditada.
+
+Escolha: **A** como identidade do produto (mais legível, mais reconhecível, funciona no celular); **C** como vista especial de Imóveis; **B** descartada como padrão (texto e rótulos do mapa brigam sobre a imagem), mantida como ideia para o modo satélite.

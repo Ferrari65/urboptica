@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direção B: Observatório</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap" />
+<style>
+  :root { --tinta: #e8eef0; --apagado: #7d8b91; --sinal: #c6ff4d; --fundo: #05080a; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Sora, sans-serif; color: var(--tinta); background: var(--fundo); height: 100vh; overflow: hidden; }
+  #mapa { position: fixed; inset: 0; }
+  /* véu só onde há texto, para ler sobre a imagem */
+  body::after { content: ""; position: fixed; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(105deg, rgba(5,8,10,.88) 0, rgba(5,8,10,0) 42%), linear-gradient(0deg, rgba(5,8,10,.9) 0, rgba(5,8,10,0) 30%); }
+  /* nada de caixas: texto direto sobre a imagem, com uma régua fina */
+  .titulo { position: fixed; z-index: 2; left: 40px; top: 36px; max-width: 420px; text-shadow: 0 1px 12px #000; }
+  .titulo p { font-size: 12px; letter-spacing: .14em; color: var(--sinal); }
+  .titulo h1 { margin-top: 10px; font-weight: 300; font-size: 44px; line-height: 1.05; }
+  .medidor { position: fixed; z-index: 2; left: 40px; right: 40px; bottom: 30px; display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: end; padding-top: 16px; border-top: 1px solid rgba(232,238,240,.3); text-shadow: 0 1px 10px #000; }
+  .medidor strong { display: block; font-weight: 300; font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .medidor span { font-size: 12px; color: var(--apagado); }
+  .medidor em { font-style: normal; color: var(--sinal); }
+  svg { width: 100%; height: 96px; overflow: visible; }
+  svg path { fill: none; stroke: var(--sinal); stroke-width: 1.6; }
+  svg .area { fill: url(#g); stroke: none; }
+  svg text { fill: var(--apagado); font-size: 10px; font-family: Sora; }
+  .alvo { width: 34px; height: 34px; border: 1.5px solid var(--sinal); border-radius: 50%; position: relative; }
+  .alvo::before, .alvo::after { content: ""; position: absolute; background: var(--sinal); }
+  .alvo::before { left: 50%; top: -10px; bottom: -10px; width: 1px; }
+  .alvo::after { top: 50%; left: -10px; right: -10px; height: 1px; }
+  .etiqueta { position: absolute; left: 44px; top: -6px; white-space: nowrap; font-size: 13px; text-shadow: 0 1px 8px #000; }
+  .etiqueta b { display: block; font-weight: 600; font-size: 18px; }
+  @media (max-width: 860px) { .titulo h1 { font-size: 30px; } .medidor { grid-template-columns: 1fr; left: 18px; right: 18px; } .titulo { left: 18px; } }
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+<header class="titulo"><p>URBÓPTICA · OBSERVATÓRIO</p><h1>Furtos registrados na cidade, mês a mês</h1></header>
+<section class="medidor">
+  <div><strong id="valor">—</strong><span id="legenda"></span></div>
+  <svg id="serie" viewBox="0 0 1000 96" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c6ff4d" stop-opacity=".35" /><stop offset="1" stop-color="#c6ff4d" stop-opacity="0" /></linearGradient></defs></svg>
+</section>
+<script type="module" src="./b.ts"></script>
+</body>
+</html>
