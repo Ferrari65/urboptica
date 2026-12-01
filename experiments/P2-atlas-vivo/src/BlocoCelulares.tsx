@@ -19,7 +19,7 @@ export function BlocoCelulares({ area, nome }: { area: string | null; nome: stri
       {anos ? (
         <table>
           <caption className="sr">{nome}: boletins por ano</caption>
-          <thead><tr><th scope="col">{nome}</th>{anos.map((a) => <th key={a.ano} scope="col">{a.ano}</th>)}</tr></thead>
+          <thead><tr><th scope="col">{nome}</th>{anos.map((a) => <th key={a.ano} scope="col">{a.ano === 2026 ? "2026 até out." : a.ano}</th>)}</tr></thead>
           <tbody>
             <tr><th scope="row">Roubo</th>{anos.map((a) => <td key={a.ano}>{n(a.roubo)}</td>)}</tr>
             <tr><th scope="row">Furto</th>{anos.map((a) => <td key={a.ano}>{n(a.furto)}</td>)}</tr>
@@ -28,7 +28,7 @@ export function BlocoCelulares({ area, nome }: { area: string | null; nome: stri
       ) : <p className="sub">Sem dado para esta área. Não significa que não haja ocorrências.</p>}
       <p className="fonte">
         SSP-SP, boletins com celular entre os itens. Esses boletins também estão nos totais de furto e roubo: não some.
-        2026 ainda não entrou, porque o arquivo veio com erro.
+        2026 vai só até outubro: não compare com anos inteiros.
       </p>
     </section>
   );

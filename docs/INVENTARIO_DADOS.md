@@ -24,3 +24,9 @@ Cobertura, qualidade e limitações de cada camada estão nos registros dos expe
 ## Celulares subtraídos (30/11/2026)
 
 SSP-SP, `celularesSub/CelularesSubtraidos_<ano>.xlsx`. 2024 e 2025: 325.162 boletins distintos de furto ou roubo na capital; as 86 áreas desenhadas têm dado. Contamos boletins, não aparelhos. 2026: erro de CRC na cópia baixada. Reuso: mesma condição pendente das demais bases da SSP.
+
+## Atualização da SSP (01/12/2026)
+
+Arquivos de 26/11/2026, baixados em `data/raw/ssp_2026_nov/`; ocorrências e celulares até 10/2026. Base anterior guardada em `data/derived/ssp_capital_2026-10.csv`. Nos 12 meses até outubro: furto 237.942, roubo 84.284. Celulares (boletins): 2024 70.351 roubos e 93.144 furtos; 2025 59.486 e 101.808; 2026 até outubro 43.334 e 80.874. O erro de CRC da cópia anterior de 2026 não se repetiu.
+
+Imóveis (ITBI): repositório sem mudança desde 25/10/2026. Aluguel: informe FipeZAP de outubro segue o mais recente; nenhuma fonte aberta por distrito foi encontrada.

@@ -750,7 +750,7 @@ export function App() {
             })}
             <li><i style={{ background: "#3a4256" }} />sem dado ou sem área</li>
           </ul>
-          <p className="sub">Mais registros não significa, sozinho, mais risco. SSP-SP, até 09/2026.</p>
+          <p className="sub">Mais registros não significa, sozinho, mais risco. SSP-SP, até {seg ? `${String(seg.meses.at(-1)![1]).padStart(2, "0")}/${seg.meses.at(-1)![0]}` : ""}.</p>
         </section>
       )}
 

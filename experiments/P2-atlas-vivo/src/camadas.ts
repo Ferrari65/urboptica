@@ -39,7 +39,7 @@ export const camadas = [
   {
     nome: "Segurança por área de delegacia",
     origem: "SSP-SP; áreas e moradores do dadoscrimesp (CC BY-SA 4.0)",
-    atualizacao: "dados até 09/2026",
+    atualizacao: "dados até 10/2026",
     cobertura: "86 circunscrições com área; 8,7% dos registros sem área desenhada",
     qualidade: "contagem de registros, não de vítimas",
     limites: "subnotificação; público de passagem infla taxas; sem separação de celulares",
@@ -75,7 +75,7 @@ export const camadas = [
   {
     nome: "Ocorrências",
     origem: "SSP-SP, SPDadosCriminais",
-    atualizacao: "arquivo de 28/10/2026, dados até 09/2026",
+    atualizacao: "arquivo de 26/11/2026, dados até 10/2026",
     cobertura: "município de São Paulo, últimos 12 meses",
     qualidade: "86,7% dos registros de 2026 têm coordenada no município (todos os tipos)",
     limites: "subnotificação; lesão dolosa com cerca de 55% de coordenadas; contagem abaixo de 5 omitida",

@@ -110,7 +110,7 @@ export function resumir(e: Entrada): Item[] {
   }
   const datas: Record<string, string> = {
     estacao: "transporte de nov/2026", mercado: "mapa de nov/2026", farmacia: "mapa de nov/2026",
-    agua: "mapeamento de 2019", ocorrencias: "dados até set/2026", preco: "vendas de 2025",
+    agua: "mapeamento de 2019", ocorrencias: "dados até out/2026", preco: "vendas de 2025",
   };
   return itens.map((i) => ({ ...i, data: i.id.startsWith("destino") ? "horários de nov/2026" : datas[i.id] }));
 }
