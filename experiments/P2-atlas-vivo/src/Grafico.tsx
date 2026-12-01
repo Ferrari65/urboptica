@@ -19,13 +19,15 @@ interface Props {
   parcial?: number;
   referencia?: { valor: number; nome: string };
   formato?: (v: number) => string;
+  /** desenho mais largo, para cartões que ocupam a linha toda */
+  largo?: boolean;
 }
 
-const L = 340;
-const A = 170;
 const M = { e: 46, d: 12, t: 12, b: 24 };
 
-export function Grafico({ titulo, tipo, rotulos, series, marcado, onEscolher, parcial, referencia, formato = (v) => v.toLocaleString("pt-BR") }: Props) {
+export function Grafico({ titulo, tipo, rotulos, series, marcado, onEscolher, parcial, referencia, formato = (v) => v.toLocaleString("pt-BR"), largo = false }: Props) {
+  const L = largo ? 900 : 340;
+  const A = largo ? 220 : 170;
   const [sobre, setSobre] = useState<number | null>(null);
   const n = rotulos.length;
   const eixo = marcas(Math.max(referencia?.valor ?? 0, ...series.flatMap((s) => s.valores.map((v) => v ?? 0))));
@@ -35,7 +37,7 @@ export function Grafico({ titulo, tipo, rotulos, series, marcado, onEscolher, pa
   const x = (i: number) => M.e + passo * (i + 0.5);
   const y = (v: number) => M.t + (A - M.t - M.b) * (1 - v / topo);
   const foco = sobre ?? marcado ?? n - 1;
-  const cada = Math.ceil(n / 7);
+  const cada = Math.ceil(n / (largo ? 14 : 7));
 
   const apontar = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();

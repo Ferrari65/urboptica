@@ -80,7 +80,7 @@ export function Mobilidade({ data, base, onEstacao }: { data: Dados; base: Base;
       </section>
 
       <section className="cartao-dados largo">
-        <Grafico titulo="Partidas de ônibus programadas por hora, cidade inteira" tipo="colunas" rotulos={HORAS}
+        <Grafico largo titulo="Partidas de ônibus programadas por hora, cidade inteira" tipo="colunas" rotulos={HORAS}
           series={[{ nome: "Partidas", valores: grade.onibus.partidas_por_hora }]} marcado={7} />
         <p className="sub">Soma das partidas previstas de todas as linhas. Mostra quando a rede encolhe, não quanto o ônibus atrasa.</p>
       </section>

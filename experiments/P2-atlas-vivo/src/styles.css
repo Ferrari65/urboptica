@@ -856,3 +856,10 @@ main[data-tema="claro"] [data-c="fora"] { background: repeating-linear-gradient(
 main[data-tema="claro"] .matriz td, main[data-tema="claro"] .grade-horas td { border-color: var(--papel); }
 main[data-tema="claro"] .m-regiao { white-space: nowrap; }
 
+main[data-tema="claro"] .grafico2 figcaption { font-family: "Archivo", sans-serif; font-stretch: 62%; font-weight: 800; font-size: 22px; line-height: 1.05; }
+main[data-tema="claro"] .gaveta .grafico2 figcaption { font-size: 18px; }
+main[data-tema="claro"] .chaves-grafico i.apoio { background: repeating-linear-gradient(90deg, #9a9e97 0 5px, transparent 5px 8px); }
+main[data-tema="claro"] .dados .grafico2 text { font-size: 11px; }
+main[data-tema="claro"] .explica { border: 3px solid var(--tinta); border-radius: 0; }
+main[data-tema="claro"] .foco { border-radius: 0; box-shadow: 0 0 0 3px var(--sinal), 0 0 0 100vmax rgba(13, 13, 13, .55); }
+main[data-tema="claro"] .explica .proximo { background: var(--sinal); border-color: var(--sinal); color: #fff; }

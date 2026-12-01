@@ -201,7 +201,7 @@ export function PainelDados({ seg, areas, alag, onClose, onMes, data, base, onEs
               <Kpi rotulo="Setores de risco" valor={n(alag.setores)} nota="mapeados em campo" />
             </ul>
             <section className="cartao-dados largo">
-              <Grafico titulo="Pontos de alagamento por ano" tipo="colunas" rotulos={lista} series={[{ nome: "Registros", valores: lista.map((a) => alag.anos[a]) }]}
+              <Grafico largo titulo="Pontos de alagamento por ano" tipo="colunas" rotulos={lista} series={[{ nome: "Registros", valores: lista.map((a) => alag.anos[a]) }]}
                 parcial={lista.length - 1} referencia={{ valor: media, nome: `média ${n(media)}` }} marcado={lista.indexOf(atual)} />
             </section>
             {clima && ["2025", "2026"].map((a) => (
@@ -230,7 +230,7 @@ export function PainelDados({ seg, areas, alag, onClose, onMes, data, base, onEs
               <Kpi rotulo="Referência anual da OMS" valor="5 µg/m³" nota="diretriz de 2021" />
             </ul>
             <section className="cartao-dados largo">
-              <Grafico titulo="Partículas finas (PM2,5) por mês, µg/m³" tipo="linhas" rotulos={MESES}
+              <Grafico largo titulo="Partículas finas (PM2,5) por mês, µg/m³" tipo="linhas" rotulos={MESES}
                 series={anos.map((a, k) => ({ nome: a, apoio: k > 0, valores: MESES.map((_, i) => clima.pm25[`${a}-${String(i + 1).padStart(2, "0")}`] ?? null) }))}
                 marcado={Number(clima.ate.slice(5, 7)) - 1} referencia={{ valor: 5, nome: "OMS 5" }} />
             </section>
