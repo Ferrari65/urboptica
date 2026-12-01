@@ -559,6 +559,61 @@ h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .meios b, .trajeto b,
 .dados .grafico2 .serie path { stroke-width: 1.8; }
 .dados .grafico2 .serie circle { r: 3px; }
 .kpi em[data-sobe], .ranking td[data-sobe="true"] { background: transparent; color: var(--tinta); padding-inline: 0; }
+/* hospedagem: roteiro à esquerda, regiões com foto ao centro */
+.stay-corpo { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; max-width: 1280px; margin: 20px auto 0; align-items: start; }
+.stay-roteiro { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; padding-right: 6px; }
+.stay-roteiro h3 { margin: 4px 0 8px; font-size: 15px; }
+.stay-roteiro .escolhas button { padding: 7px 12px; font-size: 13px; }
+.peso i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 2px; }
+.peso > span { justify-content: flex-start; }
+.peso b { margin-left: auto; }
+.stay-lista ol { display: grid; gap: 28px; }
+.stay-lista li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; padding-bottom: 28px; border-bottom: 1px solid var(--fio); animation: sobe .5s var(--curva) both; }
+.stay-lista h3 { font-family: var(--titulo); font-size: 26px; letter-spacing: -.02em; margin: 2px 0 8px; }
+.stay-lista .posicao { color: var(--marca); font-weight: 600; }
+.stay-lista .acoes { display: flex; gap: 8px; margin: 12px 0 0; }
+.capa { position: relative; margin: 0; min-height: 210px; border-radius: var(--raio); overflow: hidden; background: var(--fundo); }
+.capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .6s var(--curva); }
+.stay-lista li:hover .capa img { scale: 1.04; }
+.capa figcaption { position: absolute; inset: auto 0 0; padding: 18px 10px 7px; font-size: 11px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .82)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.capa.vazia { display: grid; place-items: center; color: var(--sub); border: 1px dashed var(--fio); }
+.parcelas { display: flex; height: 12px; margin: 12px 0 6px; background: var(--fundo); border-radius: 6px; overflow: hidden; }
+.parcelas i { transition: width .5s var(--curva); border-right: 2px solid var(--papel); }
+.stay-largo { grid-column: 2; }
+.matriz th, .matriz td { padding: 9px 10px; white-space: nowrap; }
+.matriz td { text-align: center; font-weight: 600; border: 2px solid var(--fundo); transition: background-color .45s; }
+.matriz thead th { white-space: normal; text-align: center; vertical-align: bottom; max-width: 110px; }
+.matriz tbody tr { cursor: pointer; }
+.matriz tr[data-aberta="true"] th { color: var(--marca); }
+[data-c="a"] { background: #d4f7ff; color: #05222b; }
+[data-c="b"] { background: #56c4e8; color: #05222b; }
+[data-c="c"] { background: #24689f; color: #fff; }
+[data-c="d"] { background: #1c2f5c; color: #fff; }
+[data-c="fora"] { background: repeating-linear-gradient(135deg, #3a4663 0 3px, #151d30 3px 7px); color: #fff; }
+.escala-matriz { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; font-size: 12px; }
+.escala-matriz li { padding: 3px 10px; border-radius: 4px; }
+.dispersao { display: block; width: 100%; height: auto; margin-top: 10px; }
+.dispersao line { stroke: var(--fio); }
+.dispersao text { fill: var(--sub); font-size: 11px; }
+.dispersao g { transition: transform .6s var(--curva); cursor: pointer; }
+.dispersao circle { fill: #45557a; transition: r .25s; }
+.dispersao .bom circle { fill: var(--marca); }
+.dispersao .bom text, .dispersao .foco text { fill: var(--tinta); font-weight: 600; }
+.dispersao .foco circle { fill: #ffd166; }
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.galeria img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--raio-p); }
+.galeria small { display: block; margin-top: 4px; font-size: 11px; }
+.stay-largo h4 { margin: 18px 0 8px; }
+.hoteis { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 18px; }
+.hoteis li { padding: 8px 0; border-bottom: 1px solid var(--fio); }
+.hoteis small { display: block; }
+@media (max-width: 980px) {
+  .stay-corpo { grid-template-columns: minmax(0, 1fr); }
+  .stay-roteiro { position: static; max-height: none; }
+  .stay-largo { grid-column: 1; }
+  .stay-lista li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
 @keyframes passo { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @keyframes balanca { to { transform: translateY(1.5px); } }
 @keyframes corre { to { stroke-dashoffset: -8; } }

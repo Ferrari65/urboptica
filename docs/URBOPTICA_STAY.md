@@ -1,0 +1,44 @@
+# Urbóptica Stay: estado, opiniões e plano (01/12/2026)
+
+Pedido da pessoa responsável: o objetivo principal passa a ser ajudar quem visita São Paulo a escolher onde se hospedar, preservando a busca de moradia e a exploração.
+
+## Entregue nesta primeira fatia
+
+- Modo **Hospedar**: roteiro com nove lugares, pesos, filtro de inundação, oito regiões ordenadas com foto, parcelas da nota, estabilidade, matriz de tempos, comparação entre tempo e oferta de hospedagem, galeria e lista de hospedagens.
+- Fontes novas: hospedagem, restaurantes e pontos do roteiro do OpenStreetMap (ODbL), 489 hospedagens com nome; fotos do Wikimedia Commons, consultadas ao vivo, com data, autor e licença.
+
+## Método
+
+Uma região candidata por estação de metrô ou trem. Soma ponderada com limites fixos (`src/stay.ts`), critério sem dado fora da média, estabilidade por variação de até 50% nos pesos, fronteira de Pareto entre tempo médio e número de hospedagens. Diferente da moradia: não usa escola, saúde nem farmácia, e o tempo vale para vários destinos.
+
+Limitações: tempo só de transporte público, uma saída às 8h, entre áreas de 0,7 km²; sem preço, datas, disponibilidade ou avaliação; furtos e roubos refletem circulação e vêm desligados; "restaurantes" é contagem, não qualidade.
+
+## O que não foi feito
+
+Preço e disponibilidade; datas de viagem; pedido em linguagem natural (Ollama); Google Street View, Mapillary e KartaView; marcadores novos no mapa para hospedagem e atrações; painéis móveis e redimensionáveis; filtro cruzado entre gráfico e mapa; calendários e matrizes de calor de ocorrências; tempo de carro e a pé por itinerário; vegetação, calor, ar e chuva; PMTiles e medição de desempenho; pesquisa e instalação de novas skills.
+
+## Minhas opiniões
+
+- **Não perseguir tudo.** O diferencial é responder "fico onde, dado o que quero ver". Painéis móveis, shaders e dezenas de tipos de gráfico não ajudam um turista a decidir.
+- **Preço é o buraco.** Sem diária, a recomendação fica incompleta. Caminhos legítimos: programa de afiliados de uma plataforma de reservas, com os termos lidos antes. Pede cadastro e decisão sua. Não coletar anúncios.
+- **Fotos automáticas são fracas.** A mais nova pode ser um protesto ou um retrato. Hoje há filtro por título; o certo é escolher à mão uma capa por região (cerca de 90).
+- **Gráficos:** manter SVG próprio enquanto forem linha, coluna, matriz e dispersão. Adotar Apache ECharts ou Visx só quando precisar de brushing e grandes volumes. Evitar violino, Sankey e coordenadas paralelas: o público não lê.
+- **Rua com imagem:** Mapillary é o primeiro a testar (gratuito com chave, CC BY-SA). Street View cobra por uso: precisa da sua autorização.
+- **Linguagem natural:** o modelo local deve só traduzir a frase em roteiro e pesos, e nunca escrever números.
+- **Para voltar:** salvar o roteiro e compartilhar com quem viaja junto.
+
+## Três direções visuais a comparar
+
+1. **Instrumento** (atual): escuro, denso, números em destaque.
+2. **Revista de viagem:** foto grande, texto editorial, mapa como apoio. Melhor para turista; depende de fotos curadas.
+3. **Mapa em tela cheia** com painéis flutuantes recolhíveis. Melhor para explorar; pior no celular.
+
+Recomendo 2 para Hospedar e 1 para a tela de Dados.
+
+## Fases propostas
+
+1. Marcadores e regiões no mapa sincronizados com a lista; roteiro próprio por busca; salvar e compartilhar.
+2. Capas curadas; Mapillary; tempo a pé; horários de pico e noite.
+3. Preço por afiliado (depende de decisão); datas.
+4. Pedido em linguagem natural; painéis de segurança e ambiente com filtro cruzado.
+5. Desempenho: medir em rede lenta, depois PMTiles e carregamento sob demanda.

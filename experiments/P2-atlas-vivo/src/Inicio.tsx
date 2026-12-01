@@ -2,6 +2,7 @@ import type { Salvo } from "./guardar";
 
 interface Props {
   salvos: Salvo[];
+  onHospedar: () => void;
   onMorar: () => void;
   onEndereco: () => void;
   onExplorar: () => void;
@@ -9,11 +10,12 @@ interface Props {
   onAbrir: (s: Salvo) => void;
 }
 
-export function Inicio({ salvos, onMorar, onEndereco, onExplorar, onAbrir, onTutorial }: Props) {
+export function Inicio({ salvos, onHospedar, onMorar, onEndereco, onExplorar, onAbrir, onTutorial }: Props) {
   return (
     <section className="inicio" aria-labelledby="inicio-titulo">
       <h2 id="inicio-titulo">O que você quer saber sobre São Paulo?</h2>
       <p>Cruzamos os dados da cidade e respondemos em palavras simples.</p>
+      <button type="button" onClick={onHospedar}><b>Onde me hospedar</b><span>Diga o que quer visitar e compare regiões.</span></button>
       <button type="button" onClick={onMorar}><b>Procurar onde morar</b><span>Diga o que importa e receba oito sugestões.</span></button>
       <button type="button" onClick={onEndereco}><b>Conhecer um endereço</b><span>Transporte, comércio, água, ocorrências e preço.</span></button>
       <button type="button" onClick={onExplorar}><b>Explorar o mapa</b><span>Navegue livremente pelas camadas.</span></button>

@@ -32,6 +32,7 @@ import { doLink, gravarSalvos, lerSalvos, type Salvo } from "./guardar";
 import { atende, exigencias, gravarPrefs, lerPrefs, type Exigencia, type Prefs } from "./prefs.ts";
 import { Comparar } from "./Comparar";
 import { Inicio } from "./Inicio";
+import { Hospedar } from "./Hospedar";
 import { PainelDados } from "./PainelDados";
 import { Legenda } from "./Legenda";
 import { Perguntas } from "./Perguntas";
@@ -96,6 +97,7 @@ const icones = {
   casa: i("M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"),
   alfinete: i("M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"),
   mapa: i("M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"),
+  cama: i("M3 18v-9M3 13h18v5M21 13v-2a3 3 0 0 0-3-3h-8v5M7 11.5a1.5 1.5 0 1 0 0-.01"),
   grafico: i("M4 20V10M10 20V4M16 20v-7M22 20H2"),
 };
 
@@ -147,6 +149,7 @@ export function App() {
   const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
   const [tutorial, setTutorial] = useState(false);
   const [dadosAbertos, setDadosAbertos] = useState(false);
+  const [hospedando, setHospedando] = useState(false);
   const [exigindo, setExigindo] = useState(false);
   const [perguntando, setPerguntando] = useState(false);
   const [vista, setVista] = useState<"lista" | "mapa">("lista");
@@ -371,12 +374,12 @@ export function App() {
   }, [modo, distritos, anoVenda, metrica, escolhidos, animando]);
   // limites para dizer em que área e distrito o endereço está
   useEffect(() => {
-    if ((!places.length && modo !== "morar") || poligonos) return;
+    if ((!places.length && modo !== "morar" && !hospedando) || poligonos) return;
     const json = (u: string) => fetch(u).then((r) => r.json() as Promise<{ features: Feicao[] }>);
     Promise.all([json(fonte("delegacias.geojson")), json(fonte("distritos.geojson"))])
       .then(([d, i]) => setPoligonos({ delegacias: d.features, distritos: i.features }))
       .catch(() => setErro("Faltam os limites. Rode build_safety.py e build_realestate.py."));
-  }, [places.length, poligonos, modo]);
+  }, [places.length, poligonos, modo, hospedando]);
   const trocarModo = (m: Modo) => {
     // temas são da cidade inteira: sai do zoom de rua
     if (m === "imoveis" || m === "seguranca" || m === "ambiente" || m === "mobilidade") setRestaurar((v) => v + 1);
@@ -480,6 +483,7 @@ export function App() {
         <h1 className="logo"><button type="button" onClick={() => { setInicio(true); setGaveta(null); }}><span aria-hidden />urbóptica</button></h1>
         <Busca data={data} onEscolher={pick} />
       <nav className="modos" aria-label="O que fazer">
+        <button type="button" aria-pressed={hospedando} aria-haspopup="dialog" onClick={() => { setInicio(false); setDadosAbertos(false); setHospedando(true); }}><span aria-hidden>{icones.cama}</span>Hospedar</button>
         <button type="button" aria-pressed={modo === "morar" && gaveta !== "lugar"} onClick={() => { setInicio(false); trocarModo("morar"); }}><span aria-hidden>{icones.casa}</span>Onde morar</button>
         <button type="button" aria-pressed={gaveta === "lugar"} onClick={() => {
           setInicio(false);
@@ -560,6 +564,7 @@ export function App() {
 
       {inicio && (
         <Inicio salvos={salvos}
+          onHospedar={() => { setInicio(false); setHospedando(true); }}
           onMorar={() => { setInicio(false); trocarModo("morar"); setPerguntando(true); }}
           onEndereco={() => { setInicio(false); document.getElementById("busca")?.focus(); }}
           onTutorial={() => setTutorial(true)}
@@ -826,6 +831,15 @@ export function App() {
         </button>
       )}
       {dadosAbertos && seg && <PainelDados seg={seg} areas={areas} alag={alag} onClose={() => setDadosAbertos(false)} />}
+      {hospedando && data && base && (
+        <Hospedar data={data} base={base} alagaveis={alagaveis} onClose={() => setHospedando(false)}
+          bairro={(lng, lat) => (poligonos ? contendo(poligonos.distritos, lng, lat)?.nome : undefined)}
+          onVerNoMapa={(lng, lat, nome) => {
+            setHospedando(false);
+            setModo("explorar");
+            pick(lng, lat, { rua: nome, bairro: "", cep: "", numero: null, lng, lat, precisao: "exato" });
+          }} />
+      )}
       {tutorial && (
         <Tutorial onClose={() => setTutorial(false)} onCena={(cena) => {
           setSoMapa(false);

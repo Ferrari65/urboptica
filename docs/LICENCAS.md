@@ -44,3 +44,10 @@ O critério exigia nenhuma fonte do MVP pendente. SSP-SP, SPTrans e IBGE estão 
 
 **Ao IBGE (canal de atendimento):**
 > Solicito informar a licença aplicável ao CNEFE do Censo 2022, às malhas territoriais e aos agregados por setor, incluindo redistribuição e uso comercial de produtos derivados.
+
+## Hospedagem e fotos (01/12/2026)
+
+| Fonte | Uso | Condição |
+|---|---|---|
+| OpenStreetMap | Hospedagem, restaurantes, pontos do roteiro | ODbL, atribuição |
+| Wikimedia Commons (API) | Fotos consultadas ao vivo | Licença por foto, mostrada com autor e data. A consulta envia coordenadas arredondadas da região ao serviço |

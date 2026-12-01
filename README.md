@@ -8,6 +8,7 @@ Em validação técnica. Ainda não há aplicação para executar.
 | [Roteiro](docs/ROTEIRO.md) | Etapas, prioridade e avaliação atual |
 | [Cartografia](docs/CARTOGRAFIA.md) | Revisão do mapa e animações |
 | [Jornada](docs/JORNADA.md) | Avaliação da jornada e próximos passos |
+| [Urbóptica Stay](docs/URBOPTICA_STAY.md) | Hospedagem: estado, opiniões e plano |
 | [Fontes novas](docs/FONTES_NOVAS.md) | O que foi obtido, o que bloqueou |
 | [Metodologia da nota](docs/METODOLOGIA_NOTA.md) | Cálculo, limites e alternativas |
 | [Arquitetura](docs/ARQUITETURA.md) | Estado atual e quando migrar |
