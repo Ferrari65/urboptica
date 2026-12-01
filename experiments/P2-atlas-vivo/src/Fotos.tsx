@@ -1,6 +1,7 @@
 /** Fotos reais do Wikimedia Commons tiradas perto de um ponto, com data, autor e licença. */
 import { useEffect, useState } from "react";
 import { pontuar } from "./fotos.regras.ts";
+import escolhidas from "./capas.json";
 
 export interface Foto { url: string; pagina: string; titulo: string; autor: string; licenca: string; data: string | null; nota: number }
 
@@ -57,8 +58,10 @@ export function useFotos(ponto: [number, number] | null): Foto[] | null | undefi
 }
 
 export function Capa({ ponto, nome }: { ponto: [number, number]; nome: string }) {
-  const fotos = useFotos(ponto);
-  const f = fotos?.find((x) => x.nota >= 2);
+  // capa escolhida à mão quando existe; nas demais estações, a regra automática
+  const manual = (escolhidas as Record<string, Foto>)[nome];
+  const fotos = useFotos(manual ? null : ponto);
+  const f = manual ?? fotos?.find((x) => x.nota >= 2);
   if (!f) return <div className="capa vazia">{fotos === undefined ? "Buscando fotos" : fotos === null ? "Sem conexão para fotos" : "Sem foto livre que mostre bem a região"}</div>;
   return (
     <figure className="capa">

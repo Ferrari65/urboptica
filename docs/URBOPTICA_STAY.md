@@ -42,3 +42,7 @@ Recomendo 2 para Hospedar e 1 para a tela de Dados.
 3. Preço por afiliado (depende de decisão); datas.
 4. Pedido em linguagem natural; painéis de segurança e ambiente com filtro cruzado.
 5. Desempenho: medir em rede lenta, depois PMTiles e carregamento sob demanda.
+
+## Capas e tempo a pé (01/12/2026)
+
+Pesquisa no Wikimedia Commons em 16 estações com mais hospedagens (até 200 arquivos por estação): só Trianon-Masp (14), São Joaquim (11) e São Bento (1) tinham foto de 2026, e quase todas de eventos ou pessoas. Escolhidas à mão 12 capas em `src/capas.json`, com autor, data e licença: uma de 2026 (São Bento), as demais de 2024 e 2025. Brigadeiro e outras estações sem foto adequada usam a regra automática ou ficam sem capa. Tempo a pé pelas ruas na matriz, até 2 km. Não feito: imagens de rua (Mapillary pede chave) e tempos em outros horários.
