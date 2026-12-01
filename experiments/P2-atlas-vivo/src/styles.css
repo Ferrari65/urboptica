@@ -847,3 +847,12 @@ main[data-tema="claro"] .stay-lista h3 { font-size: 34px; }
 main[data-tema="claro"] .ao-lado .stay-lista h3 { font-size: 24px; }
 main[data-tema="claro"] .stay-roteiro h3 { font-size: 22px; }
 main[data-tema="claro"] .stay-lista .posicao { color: var(--sinal); }
+/* tempos em escala de tinta: quanto mais escuro, mais longe */
+main[data-tema="claro"] [data-c="a"] { background: #f6f7f5; color: #0d0d0d; box-shadow: inset 0 0 0 1px #cfd2cb; }
+main[data-tema="claro"] [data-c="b"] { background: #c9ccc5; color: #0d0d0d; }
+main[data-tema="claro"] [data-c="c"] { background: #7c8079; color: #fff; }
+main[data-tema="claro"] [data-c="d"] { background: #2b2d2a; color: #fff; }
+main[data-tema="claro"] [data-c="fora"] { background: repeating-linear-gradient(135deg, #9a9e97 0 1px, #f6f7f5 1px 6px); color: #0d0d0d; }
+main[data-tema="claro"] .matriz td, main[data-tema="claro"] .grade-horas td { border-color: var(--papel); }
+main[data-tema="claro"] .m-regiao { white-space: nowrap; }
+

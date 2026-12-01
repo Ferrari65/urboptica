@@ -519,14 +519,16 @@ export function MapView(props: MapProps) {
     const map = mapRef.current;
     if (!ready || !map) return;
     dica3d.current ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 34, className: "dica" });
-    aplicar3d(map, pontos, tematico, criadas3d.current, (nome, tipo, onde) => {
+    // no modo Hospedar só ficam delegacias e estações: o resto disputa com as regiões
+    const ligados = stay ? new Set([...pontos].filter((t) => t === "delegacia" || t === "metro")) : pontos;
+    aplicar3d(map, ligados, tematico || !!stay, criadas3d.current, (nome, tipo, onde) => {
       if (!onde) return void dica3d.current!.remove();
       const el = document.createElement("div");
       el.append(Object.assign(document.createElement("b"), { textContent: nome }), Object.assign(document.createElement("span"), { textContent: pontos3d[tipo].nome }));
       dica3d.current!.setLngLat(onde).setDOMContent(el).addTo(map);
     });
     // os símbolos antigos de estação dariam em dobro
-  }, [ready, pontos, tematico]);
+  }, [ready, pontos, tematico, !!stay]);
 
   // hospedagem: regiões numeradas, lugares do roteiro e hospedagens da região escolhida
   const regioesStay = useRef(new Map<string, HTMLElement>());
@@ -547,11 +549,12 @@ export function MapView(props: MapProps) {
       }
       return { element, m: new maplibregl.Marker({ element }).setLngLat(ponto).addTo(map) };
     };
+    map.setLayoutProperty("hab-pin-name", "visibility", "none");
     const todos = [
       ...stay.hoteis.map((x) => marca("m-hotel", "", `${x.tipo}: ${x.nome}`, x.ponto)),
       ...stay.paradas.map((p) => marca("m-parada", p.nome, `Roteiro: ${p.nome}`, p.ponto)),
       ...stay.regioes.map((r) => {
-        const feito = marca("m-regiao", `${r.ordem}${r.media === null ? "" : ` · ${Math.round(r.media)} min`}`,
+        const feito = marca("m-regiao", `${r.ordem}  ${r.id}${r.media === null ? "" : ` · ${Math.round(r.media)} min`}`,
           `${r.ordem}ª opção: estação ${r.id}`, r.ponto, () => latest.current.stay?.onRegiao(r.id));
         regioesStay.current.set(r.id, feito.element);
         return feito;
@@ -559,6 +562,7 @@ export function MapView(props: MapProps) {
     ];
     return () => {
       regioesStay.current.clear();
+      if (map.getLayer("hab-pin-name")) map.setLayoutProperty("hab-pin-name", "visibility", "visible");
       todos.forEach((x) => x.m.remove());
     };
   }, [ready, stay]);

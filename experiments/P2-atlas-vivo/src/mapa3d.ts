@@ -6,10 +6,10 @@ import * as maplibregl from "maplibre-gl";
 import { fonte } from "./fonte";
 
 export const pontos3d = {
-  delegacia: { nome: "Delegacias e polícia", cor: "#3b82f6", zoom: 10 },
-  metro: { nome: "Estações de metrô e trem", cor: "#e11d48", zoom: 13 },
-  onibus: { nome: "Pontos de ônibus", cor: "#f59e0b", zoom: 13 },
-  restaurante: { nome: "Restaurantes", cor: "#10b981", zoom: 13 },
+  delegacia: { nome: "Delegacias e polícia", cor: "#2f63a8", zoom: 10 },
+  metro: { nome: "Estações de metrô e trem", cor: "#0d0d0d", zoom: 13 },
+  onibus: { nome: "Pontos de ônibus", cor: "#c98a00", zoom: 13 },
+  restaurante: { nome: "Restaurantes", cor: "#3f8a50", zoom: 13 },
 } as const;
 export type Tipo3d = keyof typeof pontos3d;
 export const tipos3d = Object.keys(pontos3d) as Tipo3d[];
@@ -60,12 +60,17 @@ function sprite(tipo: Tipo3d): ImageData {
     pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
     g.closePath();
     g.fill();
+    g.strokeStyle = "#0d0d0d";
+    g.lineWidth = 1.6;
+    g.lineJoin = "miter";
+    g.stroke();
   };
-  g.fillStyle = "rgba(0,0,0,.35)";
-  g.beginPath(); g.ellipse(20, 44, 15, 4, 0, 0, 7); g.fill();
+  // sombra dura, deslocada, como impressão
+  g.fillStyle = "rgba(13,13,13,.28)";
+  g.fillRect(8, 40, 30, 4);
   face([[3, 12], [29, 12], [29, 42], [3, 42]], cor); // frente
-  face([[3, 12], [11, 4], [37, 4], [29, 12]], escurecer(cor, 1.25)); // topo
-  face([[29, 12], [37, 4], [37, 34], [29, 42]], escurecer(cor, 0.6)); // lado
+  face([[3, 12], [11, 4], [37, 4], [29, 12]], "#f6f7f5"); // topo
+  face([[29, 12], [37, 4], [37, 34], [29, 42]], escurecer(cor === "#0d0d0d" ? "#555555" : cor, 0.55)); // lado
   g.save();
   g.translate(3, 14);
   g.fillStyle = "#fff";
