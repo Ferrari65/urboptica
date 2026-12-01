@@ -32,6 +32,7 @@ import { doLink, gravarSalvos, lerSalvos, type Salvo } from "./guardar";
 import { atende, exigencias, gravarPrefs, lerPrefs, type Exigencia, type Prefs } from "./prefs.ts";
 import { Comparar } from "./Comparar";
 import { Inicio } from "./Inicio";
+import { Legenda } from "./Legenda";
 import { Perguntas } from "./Perguntas";
 import { Tutorial } from "./Tutorial";
 import { desenhos, type Meio } from "./Transporte";
@@ -704,22 +705,19 @@ export function App() {
       )}
 
       {modo === "imoveis" && mapaImoveis && (
-        <section className="legenda" aria-label="Como ler o mapa">
-          <b>{metricas[metrica].nome}, {anoVenda}</b>
-          <ul>
-            {coresTotal.map((cor, i) => {
-              const c = mapaImoveis.cortes.map((v) => texto(v, metrica));
-              return <li key={cor}><i style={{ background: cor }} />{i === 0 ? `menos de ${c[0]}` : i === 4 ? `${c[3]} ou mais` : `de ${c[i - 1]} até menos de ${c[i]}`}</li>;
-            })}
-            <li><i className="hachurado" />menos de 10 vendas</li>
-          </ul>
-          <p className="sub">{fundoClaro(theme) ? "Mais escuro, mais alto. " : "Mais claro, mais alto. "}{animando ? "Durante a animação a escala é a mesma em todos os anos." : "Cinco grupos de distritos no ano escolhido."}</p>
-        </section>
+        <Legenda titulo={`${metricas[metrica].nome}, ${anoVenda}`} cores={coresTotal}
+          limites={mapaImoveis.cortes.map((v) => (metrica === "vendas" ? v.toLocaleString("pt-BR") : `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`))}
+          semDado="menos de 10 vendas"
+          nota={animando ? "Durante a animação a escala é a mesma em todos os anos." : "Cinco grupos de distritos no ano escolhido."} />
       )}
       {modo === "mobilidade" && (
         <p className="nota-fluxo">Os trens e traços em movimento são ilustração. Não mostram posição nem horário reais.</p>
       )}
-      {modo === "ambiente" && mapaAmbiente && (
+      {modo === "ambiente" && mapaAmbiente && camadasRisco.historico && (
+        <Legenda titulo={`Alagamentos registrados em ${anoAlag}`} cores={coresTotal} limites={mapaAmbiente.cortes.map(String)}
+          nota="Pontos anotados pelo CGE em cada subprefeitura. Depende de quanto choveu e de onde se observa." />
+      )}
+      {modo === "ambiente" && mapaAmbiente && !camadasRisco.historico && (
         <section className="legenda" aria-label="Como ler o mapa">
           <b>Risco de água e solo</b>
           <ul>
@@ -729,29 +727,18 @@ export function App() {
             {camadasRisco.enxurrada && <li><i style={{ background: "#00a38f" }} />suscetível a enxurrada</li>}
             {camadasRisco.corrida && <li><i style={{ background: "#c2620e" }} />suscetível a corrida de massa</li>}
             {camadasRisco.setores && <li><i className="hachurado alerta" />setor de risco mapeado</li>}
-            {camadasRisco.historico && coresTotal.map((cor, i) => (
-              <li key={cor}><i style={{ background: cor }} />{i === 0 ? `menos de ${mapaAmbiente.cortes[0]}` : i === 4 ? `${mapaAmbiente.cortes[3]} ou mais` : `${mapaAmbiente.cortes[i - 1]} a ${mapaAmbiente.cortes[i]}`} registros em {anoAlag}</li>
-            ))}
           </ul>
           <p className="sub">Sem cor não quer dizer sem risco. SGB e CGE.</p>
         </section>
       )}
 
       {modo === "seguranca" && mapaSeguranca && (
-        <section className="legenda" aria-label="Como ler o mapa">
-          <b>{medida === "total" ? "Registros no período" : medida === "taxa" ? "Registros por 100 mil moradores" : "Mudança sobre o ano anterior"}</b>
-          <ul>
-            {mapaSeguranca.cores.map((cor, i) => {
-              const c = mapaSeguranca.cortes.map((v) => v.toLocaleString("pt-BR"));
-              const texto = medida === "variacao"
-                ? ["caiu mais de 15%", "caiu de 5 a 15%", "estável (±5%)", "subiu de 5 a 15%", "subiu mais de 15%"][i]
-                : i === 0 ? `menos de ${c[0]}` : i === 4 ? `${c[3]} ou mais` : `${c[i - 1]} a ${c[i]}`;
-              return <li key={cor}><i style={{ background: cor }} />{texto}</li>;
-            })}
-            <li><i style={{ background: "#3a4256" }} />sem dado ou sem área</li>
-          </ul>
-          <p className="sub">Mais registros não significa, sozinho, mais risco. SSP-SP, até {seg ? `${String(seg.meses.at(-1)![1]).padStart(2, "0")}/${seg.meses.at(-1)![0]}` : ""}.</p>
-        </section>
+        <Legenda titulo={medida === "total" ? "Registros no período" : medida === "taxa" ? "Registros por 100 mil moradores" : "Mudança sobre o ano anterior"}
+          cores={mapaSeguranca.cores}
+          limites={mapaSeguranca.cortes.map((v) => (medida === "variacao" ? `${v > 0 ? "+" : ""}${v}%` : v >= 1000 ? `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : v.toLocaleString("pt-BR")))}
+          extremos={medida === "variacao" ? ["caiu", "subiu"] : undefined}
+          semDado="sem dado ou sem área"
+          nota={`Mais registros não significa, sozinho, mais risco. SSP-SP${seg ? `, até ${String(seg.meses.at(-1)![1]).padStart(2, "0")}/${seg.meses.at(-1)![0]}` : ""}.`} />
       )}
 
       {(notas || familia) && modo !== "seguranca" && !vendoLugar && (

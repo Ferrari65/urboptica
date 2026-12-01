@@ -1,3 +1,4 @@
+import { Numero } from "./Numero";
 import { useEffect } from "react";
 import { metricas, mudanca, texto, valor, type Distrito, type Metrica, type Serie } from "./imoveis";
 
@@ -52,7 +53,7 @@ export function PainelImoveis(p: Props) {
       <div className="destaque">
         <p>Vendas de imóveis (ITBI)</p>
         <h2>{foco?.nome ?? "Cidade inteira"}</h2>
-        <strong>{atual === null ? "sem dado" : texto(atual, p.metrica)}</strong>
+        <strong>{atual === null ? "sem dado" : <Numero valor={atual} prefixo={metricas[p.metrica].prefixo} />}</strong>
         <small>{metricas[p.metrica].nome.toLowerCase()} em {p.ano}{parcial ? `, até ${p.ultimo}` : ""}</small>
       </div>
       <p className="leitura">{frase}</p>

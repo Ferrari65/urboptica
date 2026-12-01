@@ -1,4 +1,5 @@
 import { BlocoCelulares } from "./BlocoCelulares";
+import { Numero } from "./Numero";
 import { useState } from "react";
 import { mes } from "./data";
 import { serieSomada, taxa, totalizar, variacao, type Periodo, type Seguranca } from "./seguranca";
@@ -68,7 +69,7 @@ export function PainelSeguranca(p: Props) {
       <div className="destaque">
         <p>Segurança pública</p>
         <h2>{nomeDa(alvos[0])}</h2>
-        <strong>{n(principal.atual)}</strong>
+        <strong><Numero valor={principal.atual} /></strong>
         <small>
           registros de {mes(dados.meses[periodo.fim - periodo.tamanho + 1])} a {mes(dados.meses[periodo.fim])} ·{" "}
           {pct(variacao(principal.atual, principal.anterior))} sobre o ano anterior

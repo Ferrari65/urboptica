@@ -26,3 +26,18 @@ Avaliação minha, a partir de capturas em desktop. Não houve teste com usuári
 
 ## Animações atuais
 Entrada de câmera; voo ao lugar; colunas da nota subindo; raio que se abre; trajetos que se desenham; isócrona por minuto; cor que surge ao entrar no tema; contorno que pulsa no distrito escolhido; linha do tempo dos preços; traço em movimento nas linhas (só destaque, não são trens). Todas respeitam a redução de movimento, exceto a linha do tempo, que é iniciada pela pessoa.
+
+## Rodada de 01/12/2026
+
+| Problema | Correção |
+|---|---|
+| Azuis vizinhos quase iguais (o verificador de paleta reprovou: ΔE 9,5) | Escala de amarelo a violeta, aprovada em separação normal e para daltonismo; contraste baixo do amarelo compensado com contorno e valor escrito |
+| Áreas sem valor | Valor escrito em segurança, imóveis e registros de alagamento |
+| Hachuras finas | Mais largas, com halo branco; setores de risco com tracejado escuro |
+| "Sem dado" sem marca na segurança | Hachura cinza |
+| Legendas em lista, com faixas ambíguas | Escala em degraus com o limite escrito entre as cores |
+| Três tons de água parecidos | Ciano, azul e violeta escuro |
+
+Movimento: números que contam até o valor, barras e degraus que crescem, cartões que levantam, contorno ao apontar. Tudo respeita a redução de movimento.
+
+Em fundo escuro a escala se inverte (amarelo passa a ser o maior). Não testado com pessoas, nem em simulador de daltonismo sobre as capturas.

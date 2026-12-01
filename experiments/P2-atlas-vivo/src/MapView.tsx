@@ -121,22 +121,24 @@ export function MapView(props: MapProps) {
         map.addSource(id, { type: "geojson", data: vazio });
       }
       map.addSource("hab-cells", { type: "geojson", data: data.cells });
-      const hachura = (cor: string) => {
+      const hachura = (cor: string, halo: string) => {
         const c = document.createElement("canvas");
-        c.width = c.height = 16;
+        c.width = c.height = 24;
         const g = c.getContext("2d")!;
-        g.strokeStyle = cor;
-        g.lineWidth = 2;
-        g.beginPath();
-        for (const d of [-16, 0, 16]) {
-          g.moveTo(d, 16);
-          g.lineTo(d + 16, 0);
+        for (const [traco, largura] of [[halo, 6], [cor, 3]] as const) {
+          g.strokeStyle = traco;
+          g.lineWidth = largura;
+          g.beginPath();
+          for (const d of [-24, 0, 24]) {
+            g.moveTo(d, 24);
+            g.lineTo(d + 24, 0);
+          }
+          g.stroke();
         }
-        g.stroke();
-        return g.getImageData(0, 0, 16, 16);
+        return g.getImageData(0, 0, 24, 24);
       };
-      map.addImage("hachura-cinza", hachura("rgba(190,200,215,.5)"), { pixelRatio: 2 });
-      map.addImage("hachura-alerta", hachura("#ff9d5c"), { pixelRatio: 2 });
+      map.addImage("hachura-cinza", hachura("#66736f", "rgba(255,255,255,.85)"), { pixelRatio: 2 });
+      map.addImage("hachura-alerta", hachura("#b8480a", "rgba(255,255,255,.9)"), { pixelRatio: 2 });
       map.addSource("hab-dist", { type: "geojson", data: vazio, promoteId: "id" });
       map.addSource("hab-rotulos", { type: "geojson", data: vazio });
       // imagem e relevo entram por baixo de tudo que é do HABITAT; só são pedidos quando usados
@@ -168,13 +170,13 @@ export function MapView(props: MapProps) {
         paint: { "fill-opacity": 0.7, "fill-color": "#334", "fill-color-transition": { duration: 600 } } }, first);
       map.addLayer({ id: "hab-dp-borda", type: "line", source: "hab-dp", layout: { visibility: "none" },
         paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.6 } });
-      map.addLayer({ id: "hab-sub", type: "fill", source: "hab-sub", paint: { "fill-opacity": 0.55 } }, first);
+      map.addLayer({ id: "hab-sub", type: "fill", source: "hab-sub", paint: { "fill-opacity": 0.8 } }, first);
       map.addLayer({ id: "hab-sub-borda", type: "line", source: "hab-sub", paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.6 } });
       map.addLayer({ id: "hab-susc", type: "fill", source: "hab-susc", paint: { "fill-opacity": 0.6,
         "fill-color": ["match", ["get", "tipo"], "enxurrada", "#00e0c6", "corrida", "#ff9d5c",
-          ["match", ["get", "classe"], "Alta", "#0d366b", "Média", "#256abf", "#6da7ec"]] } }, first);
+          ["match", ["get", "classe"], "Alta", "#2a1a5e", "Média", "#2f7fc1", "#7fd0e0"]] } }, first);
       map.addLayer({ id: "hab-setores-area", type: "fill", source: "hab-setores", paint: { "fill-pattern": "hachura-alerta" } });
-      map.addLayer({ id: "hab-setores", type: "line", source: "hab-setores", paint: { "line-color": "#ff9d5c", "line-width": 2, "line-dasharray": [2, 1] } });
+      map.addLayer({ id: "hab-setores", type: "line", source: "hab-setores", paint: { "line-color": "#8a3500", "line-width": 2.5, "line-dasharray": [2, 1] } });
       map.addLayer({ id: "hab-dist", type: "fill", source: "hab-dist", layout: { visibility: "none" },
         paint: { "fill-opacity": 0.85, "fill-color-transition": { duration: 700 } } }, first);
       map.addLayer({ id: "hab-dist-sem", type: "fill", source: "hab-dist", layout: { visibility: "none" }, paint: { "fill-pattern": "hachura-cinza" } }, first);
@@ -224,6 +226,17 @@ export function MapView(props: MapProps) {
         layout: { "text-field": ["step", ["zoom"], ["get", "valor"], 11.6, ["concat", ["get", "nome"], "\n", ["get", "valor"]]],
           "text-font": ["Noto Sans Bold"], "text-size": 11, "text-padding": 4 },
         paint: { "text-color": "#ffffff", "text-halo-color": "#060b16", "text-halo-width": 1.6 } });
+      map.addLayer({ id: "hab-dp-sem", type: "fill", source: "hab-dp", layout: { visibility: "none" }, paint: { "fill-pattern": "hachura-cinza" } }, first);
+      const rotulo = { "text-font": ["Noto Sans Bold"], "text-size": 12, "text-padding": 6, "text-field": "" } as const;
+      const tinta = { "text-color": "#101c1a", "text-halo-color": "#ffffff", "text-halo-width": 2 } as const;
+      map.addLayer({ id: "hab-dp-valor", type: "symbol", source: "hab-dp", layout: { ...rotulo, visibility: "none" } as never, paint: tinta });
+      map.addLayer({ id: "hab-sub-valor", type: "symbol", source: "hab-sub", layout: { ...rotulo, visibility: "none" } as never, paint: tinta });
+      for (const [fonteArea, camada] of [["hab-dist", "hab-dist"], ["hab-dp", "hab-dp"], ["hab-sub", "hab-sub"]]) {
+        map.addLayer({ id: `${camada}-sobre`, type: "line", source: fonteArea, filter: ["==", ["get", "id"], ""],
+          paint: { "line-color": "#101c1a", "line-width": 3.5 } });
+        map.on("mousemove", camada, (e) => map.setFilter(`${camada}-sobre`, ["==", ["get", "id"], e.features![0].properties.id]));
+        map.on("mouseleave", camada, () => map.setFilter(`${camada}-sobre`, ["==", ["get", "id"], ""]));
+      }
       const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14, className: "dica" });
       const mostrar = (layer: string, texto: (p: Record<string, unknown>) => [string, string]) => {
         map.on("mousemove", layer, (e) => popup.setLngLat(e.lngLat).setDOMContent(dica(...texto(e.features![0].properties))).addTo(map));
@@ -286,6 +299,8 @@ export function MapView(props: MapProps) {
     const visivel = seguranca ? "visible" : "none";
     map.setLayoutProperty("hab-dp", "visibility", visivel);
     map.setLayoutProperty("hab-dp-borda", "visibility", visivel);
+    map.setLayoutProperty("hab-dp-sem", "visibility", visivel);
+    map.setLayoutProperty("hab-dp-valor", "visibility", visivel);
     if (!seguranca) return;
     const pares = [...seguranca.valores].flatMap(([id, v]) => {
       let i = 0;
@@ -295,6 +310,12 @@ export function MapView(props: MapProps) {
     map.setPaintProperty("hab-dp", "fill-color", (pares.length ? ["match", ["get", "id"], ...pares, "#3a4256"] : "#3a4256") as unknown as Expr);
     const sel = ["in", ["get", "id"], ["literal", seguranca.selecionadas]];
     map.setPaintProperty("hab-dp-borda", "line-width", ["case", sel, 4, 0.8] as unknown as Expr);
+    const comValor = [...seguranca.valores.entries()];
+    const curto = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : Math.round(v).toLocaleString("pt-BR"));
+    if (comValor.length) {
+      map.setLayoutProperty("hab-dp-valor", "text-field", ["match", ["get", "id"], ...comValor.flatMap(([id, v]) => [id, curto(v)]), ""] as unknown as Expr);
+    }
+    map.setFilter("hab-dp-sem", ["!", ["in", ["get", "id"], ["literal", comValor.map(([id]) => id)]]]);
     map.setPaintProperty("hab-dp-borda", "line-opacity", ["case", sel, 1, 0.5] as unknown as Expr);
   }, [ready, seguranca]);
 
@@ -345,7 +366,7 @@ export function MapView(props: MapProps) {
     const map = mapRef.current;
     if (!ready || !map) return;
     map.setPaintProperty("hab-score", "fill-extrusion-opacity", 0.7 * opacidade);
-    map.setPaintProperty("hab-dp", "fill-opacity", 0.62 * opacidade);
+    map.setPaintProperty("hab-dp", "fill-opacity", 0.78 * opacidade);
     map.setPaintProperty("hab-dist", "fill-opacity", 0.85 * opacidade);
     map.setPaintProperty("hab-fill", "fill-opacity", 0.6 * opacidade);
     map.setPaintProperty("hab-alcance", "fill-opacity", 0.6 * opacidade);
@@ -371,6 +392,8 @@ export function MapView(props: MapProps) {
     const ver = (id: string, v: boolean | undefined) => map.setLayoutProperty(id, "visibility", v ? "visible" : "none");
     ver("hab-sub", ambiente?.camadas.historico);
     ver("hab-sub-borda", ambiente?.camadas.historico);
+    ver("hab-sub-valor", ambiente?.camadas.historico);
+    if (ambiente) map.setLayoutProperty("hab-sub-valor", "text-field", ["to-string", ["coalesce", ["get", ambiente.ano, ["get", "anos"]], 0]] as unknown as Expr);
     ver("hab-setores", ambiente?.camadas.setores);
     ver("hab-setores-area", ambiente?.camadas.setores);
     const tipos = ambiente ? (["inundacao", "enxurrada", "corrida"] as const).filter((k) => ambiente.camadas[k]) : [];
@@ -424,7 +447,7 @@ export function MapView(props: MapProps) {
     map.setPaintProperty(temaAberto, "fill-opacity", 0);
     const t = setTimeout(() => {
       map.setPaintProperty(temaAberto, "fill-opacity-transition", { duration: 1100 });
-      map.setPaintProperty(temaAberto, "fill-opacity", temaAberto === "hab-dp" ? 0.62 : 0.85);
+      map.setPaintProperty(temaAberto, "fill-opacity", temaAberto === "hab-dp" ? 0.78 : 0.82);
     }, 120);
     return () => clearTimeout(t);
   }, [ready, temaAberto]);
