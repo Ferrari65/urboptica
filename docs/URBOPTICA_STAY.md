@@ -57,3 +57,10 @@ Pesquisa no Wikimedia Commons em 16 estações com mais hospedagens (até 200 ar
 - Medição: página carrega 16 arquivos e 10,1 MB de dados (tempos.bin 4,2; locais.json 2,1; pois 1,4). Arquivo HTML abre em 2,7 s com rede de 1,5 Mbit/s simulada.
 
 Não feito: painéis arrastáveis e encaixáveis, imagem de rua, preço de diária, trânsito, obras, eventos, vegetação e calor de superfície, PMTiles, novas skills.
+
+## Mobilidade (01/12/2026)
+
+- Removidos os trens e traços animados: pareciam posição real.
+- Aba Mobilidade na tela Dados: intervalo programado por linha e hora (GTFS, dia útil), partidas de ônibus por hora, alcance de cada estação em 20, 30 ou 45 min. Tudo é grade programada.
+- Legenda e caixa "No mapa" arrastáveis no computador (duplo clique na alça volta ao lugar).
+- Tempo real de ônibus depende da chave Olho Vivo da SPTrans; metrô e CPTM não têm posição de trem aberta.

@@ -686,6 +686,17 @@ h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .meios b, .trajeto b,
 .guia { right: 282px; }
 @media (min-width: 861px) { .guia { top: 70px; } }
 @media (max-width: 860px) { .guia { right: 8px; } }
+.alca-mover { display: block; width: 36px; height: 5px; margin: 6px auto 0; border-radius: 3px; background: var(--fio); cursor: grab; touch-action: none; }
+.alca-mover:hover { background: var(--marca); }
+.legenda .alca-mover { margin: -6px auto 6px; }
+@media (max-width: 860px) { .alca-mover { display: none; } }
+.selo-mini { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 6px; padding: 0 4px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.grade-horas td { min-width: 30px; padding: 6px 2px; }
+.grade-horas tbody th { white-space: nowrap; }
+.alcance li button { display: grid; grid-template-columns: 11em 1fr 3em; align-items: center; gap: 10px; width: 100%; padding: 6px 0; text-align: left; border-bottom: 1px solid var(--fio); border-radius: 0; }
+.alcance li button:hover { color: var(--marca); }
+.alcance i { height: 10px; border-radius: 0 5px 5px 0; background: linear-gradient(90deg, #2a6cff, var(--marca)); transform-origin: left; animation: estica .6s var(--curva) both; transition: width .5s var(--curva); }
+.alcance b { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes passo { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @keyframes balanca { to { transform: translateY(1.5px); } }
 @keyframes corre { to { stroke-dashoffset: -8; } }

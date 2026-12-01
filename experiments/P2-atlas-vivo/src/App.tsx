@@ -474,7 +474,7 @@ export function App() {
         entorno={foco && camada === "pe" ? (entornoFoco ?? null) : null}
         seguranca={mapaSeguranca} raio={raio} foco={localFoco} aPe={entornoFoco?.aPe ?? null} opacidade={opacidade} restaurar={restaurar}
         imoveis={mapaImoveis} tematico={modo === "seguranca" || modo === "ambiente" || modo === "imoveis" || modo === "morar"}
-        fluxo={modo === "mobilidade"}
+        fluxo={false}
         onDistrito={(id) => { setEscolhidos((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old.slice(-2), id])); setGaveta("imoveis"); }}
         pontos={icones3d} stay={mapaStay} sugestoes={mapaStay ? null : marcadas} destaque={destaque} onDestaque={setDestaque}
         onMover={(tipo, i, lng, lat) => {
@@ -737,9 +737,6 @@ export function App() {
           semDado="menos de 10 vendas"
           nota={animando ? "Durante a animação a escala é a mesma em todos os anos." : "Cinco grupos de distritos no ano escolhido."} />
       )}
-      {modo === "mobilidade" && (
-        <p className="nota-fluxo">Os trens e traços em movimento são ilustração. Não mostram posição nem horário reais.</p>
-      )}
       {modo === "ambiente" && mapaAmbiente && camadasRisco.historico && (
         <Legenda titulo={`Alagamentos registrados em ${anoAlag}`} cores={coresTotal} limites={mapaAmbiente.cortes.map(String)}
           nota="Pontos anotados pelo CGE em cada subprefeitura. Depende de quanto choveu e de onde se observa." />
@@ -848,7 +845,7 @@ export function App() {
           {vista === "lista" ? "Ver o mapa" : "Ver a lista"}
         </button>
       )}
-      {dadosAbertos && seg && <PainelDados onMes={(i) => {
+      {dadosAbertos && seg && data && base && <PainelDados data={data} base={base} onEstacao={(lng, lat, nome) => { setDadosAbertos(false); trocarModo("explorar"); pick(lng, lat, { rua: nome, bairro: "", cep: "", numero: null, lng, lat, precisao: "exato" }); }} onMes={(i) => {
         setDadosAbertos(false);
         trocarModo("seguranca");
         setPeriodo({ fim: i, tamanho: 1 });

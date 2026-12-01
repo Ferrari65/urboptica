@@ -1,4 +1,6 @@
 /** Escala em degraus: as cores lado a lado e o limite escrito entre elas. */
+import { useArrastar } from "./arrastar";
+
 export function Legenda({ titulo, cores, limites, semDado, nota, extremos = ["menos", "mais"] }: {
   titulo: string;
   cores: string[];
@@ -8,8 +10,10 @@ export function Legenda({ titulo, cores, limites, semDado, nota, extremos = ["me
   nota: string;
   extremos?: [string, string];
 }) {
+  const { caixa, alca } = useArrastar("legenda");
   return (
-    <section className="legenda escala" aria-label="Como ler o mapa">
+    <section ref={caixa} className="legenda escala" aria-label="Como ler o mapa">
+      <span className="alca-mover" aria-hidden {...alca} />
       <b>{titulo}</b>
       <div className="degraus" aria-hidden>
         {cores.map((c, i) => <i key={i} style={{ background: c, animationDelay: `${i * 70}ms` }} />)}

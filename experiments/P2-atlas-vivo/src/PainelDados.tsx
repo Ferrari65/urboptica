@@ -1,5 +1,8 @@
 /** Tela de dados: a cidade em números, sem o mapa disputando espaço. */
 import { Calor } from "./Calor";
+import type { Dados } from "./data";
+import { Mobilidade } from "./Mobilidade";
+import type { Base } from "./recomendar";
 import { useEffect, useState } from "react";
 import type { Alagamentos } from "./PainelAmbiente";
 import { porAno, type Celulares } from "./celulares";
@@ -9,8 +12,8 @@ import type { Distrito, Serie } from "./imoveis";
 import type { Area } from "./PainelSeguranca";
 import { serieSomada, taxa, totalizar, variacao, type Seguranca } from "./seguranca";
 
-type Aba = "seguranca" | "imoveis" | "alagamento" | "ar";
-interface Props { seg: Seguranca; areas: Map<string, Area>; alag: Alagamentos | null; onClose: () => void; onMes: (i: number) => void }
+type Aba = "mobilidade" | "seguranca" | "imoveis" | "alagamento" | "ar";
+interface Props { seg: Seguranca; areas: Map<string, Area>; alag: Alagamentos | null; onClose: () => void; onMes: (i: number) => void; data: Dados; base: Base; onEstacao: (lng: number, lat: number, nome: string) => void }
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -75,8 +78,8 @@ function Ranking({ titulo, coluna, extra, linhas, formato = n }: { titulo: strin
   );
 }
 
-export function PainelDados({ seg, areas, alag, onClose, onMes }: Props) {
-  const [aba, setAba] = useState<Aba>("seguranca");
+export function PainelDados({ seg, areas, alag, onClose, onMes, data, base, onEstacao }: Props) {
+  const [aba, setAba] = useState<Aba>("mobilidade");
   const [precos, setPrecos] = useState<{ cidade: Serie; ultimo: string } | null>(null);
   const [distritos, setDistritos] = useState<Distrito[]>([]);
   const [cel, setCel] = useState<Celulares | null>(null);
@@ -115,12 +118,14 @@ export function PainelDados({ seg, areas, alag, onClose, onMes }: Props) {
       <header className="dados-topo">
         <h2>Dados da cidade</h2>
         <nav aria-label="Assunto">
-          {([["seguranca", "Segurança"], ["imoveis", "Imóveis"], ["alagamento", "Chuva e alagamento"], ["ar", "Ar"]] as const).map(([id, nome]) => (
+          {([["mobilidade", "Mobilidade"], ["seguranca", "Segurança"], ["imoveis", "Imóveis"], ["alagamento", "Chuva e alagamento"], ["ar", "Ar"]] as const).map(([id, nome]) => (
             <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)}>{nome}</button>
           ))}
         </nav>
         <button type="button" className="voltar-mapa" onClick={onClose} autoFocus>Voltar ao mapa</button>
       </header>
+
+      {aba === "mobilidade" && <Mobilidade data={data} base={base} onEstacao={onEstacao} />}
 
       {aba === "seguranca" && (
         <div className="grade" key={aba}>

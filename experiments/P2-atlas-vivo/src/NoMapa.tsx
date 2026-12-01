@@ -1,8 +1,10 @@
 /** Caixa recolhível para pôr e tirar pontos do mapa. */
 import { useState } from "react";
+import { useArrastar } from "./arrastar";
 import { pontos3d, tipos3d, type Tipo3d } from "./mapa3d";
 
 export function NoMapa({ ligadas, onMudar }: { ligadas: Set<Tipo3d>; onMudar: (s: Set<Tipo3d>) => void }) {
+  const { caixa, alca } = useArrastar("nomapa");
   const [aberta, setAberta] = useState(() => innerWidth > 860);
   const alternar = (t: Tipo3d) => {
     const novo = new Set(ligadas);
@@ -10,7 +12,8 @@ export function NoMapa({ ligadas, onMudar }: { ligadas: Set<Tipo3d>; onMudar: (s
     onMudar(novo);
   };
   return (
-    <section className="nomapa" aria-label="Pontos no mapa">
+    <section ref={caixa} className="nomapa" aria-label="Pontos no mapa">
+      <span className="alca-mover" aria-hidden {...alca} />
       <button type="button" className="nomapa-titulo" aria-expanded={aberta} onClick={() => setAberta(!aberta)}>
         No mapa <b>{ligadas.size}</b><span aria-hidden>{aberta ? "–" : "+"}</span>
       </button>
