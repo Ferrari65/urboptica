@@ -79,3 +79,5 @@ Alfinetes numerados redondos com ponta, laranja quando apontados, cartão com tr
 ## Sobras do visual antigo corrigidas (01/12/2026)
 
 Marcadores de Serviços (placas quadradas com traço), caminhada a pé (preto até 5 min, laranja até 10, laranja claro até 15; sem brilho), alcance por transporte em tinta e cinza, círculo do raio tracejado em tinta, barras e relógio dos detalhes em tinta, faixa de áreas em duas linhas com o painel aberto, alto contraste e laranja de texto (#b83c00) com contraste AA, ícone da aba. As bolinhas por tipo de lugar no raio continuam coloridas: são categorias e precisam de cores distintas.
+
+A identidade da interface passou a valer para todos os estilos de mapa (Diagrama, Satélite, Satélite 3D, Noite, Maquete); só o mapa muda. A Maquete ganhou as cores de papel do Diagrama.

@@ -36,8 +36,8 @@ export const themes: Record<ThemeId, Theme> = {
     nota: ["#f6f1c9", "#d5e59a", "#86bf6a", "#2f8f4e", "#14532d"], pitch: 0,
   },
   maquete: {
-    nome: "Maquete", land: "#dededa", water: "#c6d6df", green: "#d7e0cf", road: "#fbfbf9", roadCase: "#d2d2ce",
-    building: "#ffffff", label: "#45464a", halo: "#ffffff", limit: "#111111", ramp: clara,
+    nome: "Maquete", land: "#e4e6e1", water: "#cdd7da", green: "#dde3d8", road: "#f6f7f5", roadCase: "#cfd2cb",
+    building: "#f6f7f5", label: "#4f534d", halo: "#f6f7f5", limit: "#0d0d0d", ramp: clara,
     nota: ["#f6f1c9", "#d5e59a", "#86bf6a", "#2f8f4e", "#14532d"], pitch: 55,
   },
 };
