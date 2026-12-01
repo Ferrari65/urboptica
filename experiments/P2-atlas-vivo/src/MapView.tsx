@@ -1,3 +1,4 @@
+import type { MapaStay } from "./Hospedar";
 import { fonte, parado as reduced } from "./fonte";
 import { fundoClaro, inundacao, rampa } from "./cores";
 import * as maplibregl from "maplibre-gl";
@@ -53,6 +54,8 @@ interface MapProps {
   destaque: string | null;
   onDestaque: (h3: string | null) => void;
   onMover: (tipo: "lugar" | "destino", indice: number, lng: number, lat: number) => void;
+  /** regiões, roteiro e hospedagens do modo Hospedar */
+  stay: MapaStay | null;
   /** muda para voltar à visão inicial */
   restaurar: number;
   onPick: (lng: number, lat: number) => void;
@@ -91,7 +94,7 @@ function dica(titulo: string, detalhe: string): HTMLElement {
 }
 
 export function MapView(props: MapProps) {
-  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente, imoveis, tematico, fluxo, sugestoes, destaque } = props;
+  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente, imoveis, tematico, fluxo, sugestoes, destaque, stay } = props;
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const latest = useRef(props);
@@ -504,6 +507,57 @@ export function MapView(props: MapProps) {
     map.setLayerZoomRange("hab-pin", tematico ? 13 : 11, 24);
     map.setLayerZoomRange("hab-rail-name", tematico ? 13 : 10, 24);
   }, [ready, tematico, theme]);
+
+  // hospedagem: regiões numeradas, lugares do roteiro e hospedagens da região escolhida
+  const regioesStay = useRef(new Map<string, HTMLElement>());
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !stay) return;
+    const marca = (classe: string, texto: string, descricao: string, ponto: [number, number], aoEscolher?: () => void) => {
+      const element = document.createElement(aoEscolher ? "button" : "div");
+      element.className = classe;
+      element.textContent = texto;
+      element.title = descricao;
+      element.setAttribute("aria-label", descricao);
+      if (aoEscolher) {
+        element.addEventListener("click", (e) => {
+          e.stopPropagation();
+          aoEscolher();
+        });
+      }
+      return { element, m: new maplibregl.Marker({ element }).setLngLat(ponto).addTo(map) };
+    };
+    const todos = [
+      ...stay.hoteis.map((x) => marca("m-hotel", "", `${x.tipo}: ${x.nome}`, x.ponto)),
+      ...stay.paradas.map((p) => marca("m-parada", p.nome, `Roteiro: ${p.nome}`, p.ponto)),
+      ...stay.regioes.map((r) => {
+        const feito = marca("m-regiao", `${r.ordem}${r.media === null ? "" : ` · ${Math.round(r.media)} min`}`,
+          `${r.ordem}ª opção: estação ${r.id}`, r.ponto, () => latest.current.stay?.onRegiao(r.id));
+        regioesStay.current.set(r.id, feito.element);
+        return feito;
+      }),
+    ];
+    return () => {
+      regioesStay.current.clear();
+      todos.forEach((x) => x.m.remove());
+    };
+  }, [ready, stay]);
+  useEffect(() => {
+    for (const [id, el] of regioesStay.current) el.classList.toggle("ativo", id === stay?.foco);
+  }, [stay]);
+  // enquadra quando muda o conjunto, não a cada apontada
+  const quadroStay = stay ? [...stay.regioes.map((r) => r.id), ...stay.paradas.map((p) => p.nome)].sort().join() : "";
+  useEffect(() => {
+    const map = mapRef.current;
+    const atual = latest.current.stay;
+    if (!ready || !map || !atual) return;
+    const limites = new maplibregl.LngLatBounds();
+    [...atual.regioes.map((r) => r.ponto), ...atual.paradas.map((p) => p.ponto)].forEach((p) => limites.extend(p));
+    if (limites.isEmpty()) return;
+    const largo = window.innerWidth > 860;
+    map.fitBounds(limites, { padding: largo ? { left: 640, right: 90, top: 70, bottom: 70 } : { left: 40, right: 40, top: 130, bottom: Math.round(window.innerHeight * 0.55) },
+      pitch: 0, bearing: 0, maxZoom: 14, duration: reduced() ? 0 : 1100 });
+  }, [ready, quadroStay]);
 
   // poucas áreas, numeradas, com o motivo à vista ao apontar
   const alfinetes = useRef(new Map<string, HTMLElement>());

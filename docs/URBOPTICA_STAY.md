@@ -37,7 +37,7 @@ Recomendo 2 para Hospedar e 1 para a tela de Dados.
 
 ## Fases propostas
 
-1. Marcadores e regiões no mapa sincronizados com a lista; roteiro próprio por busca; salvar e compartilhar.
+1. ~~Marcadores sincronizados com a lista, roteiro próprio por busca, salvar e compartilhar~~ feito em 01/12/2026. Ainda não há contorno de região no mapa.
 2. Capas curadas; Mapillary; tempo a pé; horários de pico e noite.
 3. Preço por afiliado (depende de decisão); datas.
 4. Pedido em linguagem natural; painéis de segurança e ambiente com filtro cruzado.

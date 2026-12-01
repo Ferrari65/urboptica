@@ -1,13 +1,21 @@
 /** Onde se hospedar: roteiro, regiões ordenadas com foto, matriz de tempos e o porquê de cada uma. */
 import { useEffect, useMemo, useState } from "react";
+import { Busca, rotulo } from "./CampoBusca";
 import type { Dados } from "./data";
 import { fonte } from "./fonte";
 import { Capa, Galeria } from "./Fotos";
 import { metros } from "./geo.ts";
 import { celulaDe, minutosEntre, type Base } from "./recomendar";
+import { codificar, decodificar, gravarRoteiro, incluir, lerRoteiro, type Parada } from "./roteiro.ts";
 import { classificar, criteriosStay, estabilidadeStay, fronteira, pesosStay, type Candidata, type CriterioStay, type PesosStay } from "./stay.ts";
 
-interface Parada { nome: string; ponto: [number, number] }
+export interface MapaStay {
+  regioes: { id: string; ponto: [number, number]; ordem: number; media: number | null }[];
+  paradas: Parada[];
+  hoteis: { nome: string; tipo: string; ponto: [number, number] }[];
+  foco: string | null;
+  onRegiao: (id: string) => void;
+}
 interface Arquivo { hoteis: [string, string, number, number, string][]; comida: [number, number][]; roteiro: Parada[] }
 interface Props {
   data: Dados;
@@ -16,16 +24,24 @@ interface Props {
   bairro: (lng: number, lat: number) => string | undefined;
   onVerNoMapa: (lng: number, lat: number, nome: string) => void;
   onClose: () => void;
+  /** null quando o mapa não está à vista */
+  onMapa: (m: MapaStay | null) => void;
 }
 
 const CORES: Record<CriterioStay, string> = { acesso: "#3fe0ff", pior: "#2f7fe0", hoteis: "#b36bff", comida: "#ff8a5c", registros: "#7ee08a" };
 /** classes fixas de tempo, iguais em toda a matriz */
 const classe = (m: number | null) => (m === null ? "fora" : m <= 15 ? "a" : m <= 30 ? "b" : m <= 45 ? "c" : "d");
 
-export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose }: Props) {
+export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose, onMapa }: Props) {
   const [arq, setArq] = useState<Arquivo | null>(null);
   const [falhou, setFalhou] = useState(false);
-  const [roteiro, setRoteiro] = useState<string[]>(["MASP", "Parque Ibirapuera", "Liberdade"]);
+  // link compartilhado vale mais que o salvo; sem nenhum, começa com três exemplos
+  const [paradas, setParadas] = useState<Parada[] | null>(() => {
+    const doLink = decodificar(location.hash);
+    return doLink.length ? doLink : lerRoteiro();
+  });
+  const [noMapa, setNoMapa] = useState(false);
+  const [aviso, setAviso] = useState("");
   const [pesos, setPesos] = useState<PesosStay>(pesosStay);
   const [foraDeInundacao, setFora] = useState(false);
   const [maximo, setMaximo] = useState(45);
@@ -60,16 +76,40 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose }
     });
   }, [arq, data, base, alagaveis]);
 
-  const paradas = useMemo(() => (arq?.roteiro ?? []).filter((p) => roteiro.includes(p.nome)), [arq, roteiro]);
+  useEffect(() => {
+    if (arq && paradas === null) setParadas(arq.roteiro.filter((p) => ["MASP", "Parque Ibirapuera", "Liberdade"].includes(p.nome)));
+  }, [arq, paradas]);
+  useEffect(() => {
+    if (paradas) gravarRoteiro(paradas);
+  }, [paradas]);
+  const lista = useMemo(() => paradas ?? [], [paradas]);
+  const alternar = (p: Parada) => setParadas(lista.some((x) => x.nome === p.nome) ? lista.filter((x) => x.nome !== p.nome) : incluir(lista, p));
   const candidatas: Candidata[] = useMemo(() => {
-    const destinos = paradas.map((p) => celulaDe(base, ...p.ponto));
+    const destinos = lista.map((p) => celulaDe(base, ...p.ponto));
     return regioes.map((r) => ({ ...r, tempos: destinos.map((d) => minutosEntre(base, r.h3, d)) }));
-  }, [regioes, paradas, base]);
+  }, [regioes, lista, base]);
   const filtros = { foraDeInundacao, soComHospedagem: true, maximo };
   const todas = useMemo(() => classificar(candidatas, pesos, filtros), [candidatas, pesos, foraDeInundacao, maximo]);
   const melhores = todas.slice(0, 8);
   const firmeza = useMemo(() => estabilidadeStay(candidatas, pesos, filtros), [candidatas, pesos, foraDeInundacao, maximo]);
   const foco = melhores.find((r) => r.id === aberta) ?? melhores[0];
+
+  useEffect(() => {
+    if (!noMapa || !arq) return onMapa(null);
+    onMapa({
+      regioes: melhores.map((r, i) => ({ id: r.id, ponto: r.ponto, ordem: i + 1, media: r.media })),
+      paradas: lista,
+      hoteis: foco ? arq.hoteis.filter((x) => metros(foco.ponto, [x[2], x[3]]) <= 800).slice(0, 30).map((x) => ({ nome: x[0], tipo: x[1], ponto: [x[2], x[3]] })) : [],
+      foco: foco?.id ?? null,
+      onRegiao: setAberta,
+    });
+  }, [noMapa, arq, melhores.map((r) => r.id).join(), foco?.id, lista]);
+  useEffect(() => () => onMapa(null), []);
+
+  const compartilhar = () => {
+    const link = `${location.href.split("#")[0]}#${codificar(lista)}`;
+    navigator.clipboard.writeText(link).then(() => setAviso("Link copiado. Funciona onde este site estiver rodando.")).catch(() => setAviso(link));
+  };
 
   const dispersao = todas.filter((r) => r.media !== null).map((r) => ({ id: r.id, x: r.media!, y: r.hoteis }));
   const eficientes = fronteira(dispersao);
@@ -88,10 +128,11 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose }
     }).map((p) => p.id));
 
   return (
-    <div className="dados stay" role="dialog" aria-modal="true" aria-label="Onde se hospedar">
+    <div className={`dados stay${noMapa ? " ao-lado" : ""}`} role="dialog" aria-label="Onde se hospedar">
       <header className="dados-topo">
         <h2>Onde se hospedar</h2>
-        <button type="button" className="voltar-mapa" onClick={onClose} autoFocus>Voltar ao mapa</button>
+        <button type="button" className="voltar-mapa" aria-pressed={noMapa} onClick={() => setNoMapa((v) => !v)}>{noMapa ? "Ver em tela cheia" : "Ver lista e mapa"}</button>
+        <button type="button" className="sair" onClick={onClose}>Fechar</button>
       </header>
       {falhou && <p role="alert">Faltam os dados de hospedagem. Rode build_stay.py.</p>}
       {!arq && !falhou && <p role="status">Carregando</p>}
@@ -100,11 +141,14 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose }
           <aside className="stay-roteiro">
             <h3>O que você quer visitar?</h3>
             <div className="escolhas">
-              {arq.roteiro.map((p) => (
-                <button key={p.nome} type="button" aria-pressed={roteiro.includes(p.nome)}
-                  onClick={() => setRoteiro((v) => (v.includes(p.nome) ? v.filter((x) => x !== p.nome) : [...v, p.nome]))}>{p.nome}</button>
+              {[...arq.roteiro, ...lista.filter((p) => !arq.roteiro.some((x) => x.nome === p.nome))].map((p) => (
+                <button key={p.nome} type="button" aria-pressed={lista.some((x) => x.nome === p.nome)} onClick={() => alternar(p)}>{p.nome}</button>
               ))}
             </div>
+            <Busca data={data} id="busca-roteiro" onEscolher={(lng, lat, r) => setParadas(incluir(lista, { nome: r ? rotulo(r) : data.stations.features.find((f) => f.geometry.coordinates[0] === lng && f.geometry.coordinates[1] === lat)?.properties.nome ?? "Meu lugar", ponto: [lng, lat] }))} />
+            <p className="sub">{lista.length} de 8 lugares. Busque para incluir outro.</p>
+            <div className="botoes"><button type="button" disabled={!lista.length} onClick={compartilhar}>Copiar link do roteiro</button></div>
+            {aviso && <p className="sub" role="status">{aviso}</p>}
             <label className="faixa"><span>Viagem mais longa aceitável <b>{maximo} min</b></span>
               <input type="range" min={20} max={60} step={5} value={maximo} onChange={(e) => setMaximo(Number(e.target.value))} />
             </label>
@@ -122,7 +166,7 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose }
             {!melhores.length && <p className="aviso">Nenhuma região cumpre os filtros.</p>}
             <ol>
               {melhores.map((r, i) => (
-                <li key={r.id} data-aberta={foco?.id === r.id} style={{ animationDelay: `${i * 60}ms` }}>
+                <li key={r.id} data-aberta={foco?.id === r.id} style={{ animationDelay: `${i * 60}ms` }} onMouseEnter={() => noMapa && setAberta(r.id)} onFocus={() => noMapa && setAberta(r.id)}>
                   <Capa ponto={r.ponto} nome={r.nome} />
                   <div>
                     <p className="posicao">{i + 1}ª opção{bairro(...r.ponto) ? `, em ${bairro(...r.ponto)}` : ""}</p>
@@ -151,13 +195,13 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose }
             </ol>
           </main>
 
-          {paradas.length > 0 && melhores.length > 0 && (
+          {lista.length > 0 && melhores.length > 0 && (
             <section className="cartao-dados stay-largo">
               <h3>Quanto tempo de cada região até cada lugar</h3>
               <p className="sub">Minutos de transporte público, saída às 8h, horários programados. Cor mais clara é mais perto.</p>
               <div className="rolagem">
                 <table className="matriz">
-                  <thead><tr><th scope="col">Região</th>{paradas.map((p) => <th key={p.nome} scope="col">{p.nome}</th>)}<th scope="col">Média</th></tr></thead>
+                  <thead><tr><th scope="col">Região</th>{lista.map((p) => <th key={p.nome} scope="col">{p.nome}</th>)}<th scope="col">Média</th></tr></thead>
                   <tbody>
                     {melhores.map((r) => (
                       <tr key={r.id} data-aberta={foco?.id === r.id} onClick={() => setAberta(r.id)}>

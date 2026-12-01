@@ -32,7 +32,8 @@ import { doLink, gravarSalvos, lerSalvos, type Salvo } from "./guardar";
 import { atende, exigencias, gravarPrefs, lerPrefs, type Exigencia, type Prefs } from "./prefs.ts";
 import { Comparar } from "./Comparar";
 import { Inicio } from "./Inicio";
-import { Hospedar } from "./Hospedar";
+import { Hospedar, type MapaStay } from "./Hospedar";
+import { decodificar } from "./roteiro.ts";
 import { PainelDados } from "./PainelDados";
 import { Legenda } from "./Legenda";
 import { Perguntas } from "./Perguntas";
@@ -149,7 +150,8 @@ export function App() {
   const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
   const [tutorial, setTutorial] = useState(false);
   const [dadosAbertos, setDadosAbertos] = useState(false);
-  const [hospedando, setHospedando] = useState(false);
+  const [hospedando, setHospedando] = useState(() => decodificar(location.hash).length > 0);
+  const [mapaStay, setMapaStay] = useState<MapaStay | null>(null);
   const [exigindo, setExigindo] = useState(false);
   const [perguntando, setPerguntando] = useState(false);
   const [vista, setVista] = useState<"lista" | "mapa">("lista");
@@ -166,7 +168,7 @@ export function App() {
     }
   }, [acesso]);
   const [altura, setAltura] = useState<"meia" | "alta" | "baixa">("meia");
-  const [inicio, setInicio] = useState(() => !doLink(location.hash));
+  const [inicio, setInicio] = useState(() => !doLink(location.hash) && !decodificar(location.hash).length);
   const [detalhes, setDetalhes] = useState(false);
   const [salvos, setSalvos] = useState<Salvo[]>(lerSalvos);
   const [poligonos, setPoligonos] = useState<{ delegacias: Feicao[]; distritos: Feicao[] } | null>(null);
@@ -458,7 +460,7 @@ export function App() {
         imoveis={mapaImoveis} tematico={modo === "seguranca" || modo === "ambiente" || modo === "imoveis" || modo === "morar"}
         fluxo={modo === "mobilidade"}
         onDistrito={(id) => { setEscolhidos((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old.slice(-2), id])); setGaveta("imoveis"); }}
-        sugestoes={marcadas} destaque={destaque} onDestaque={setDestaque}
+        stay={mapaStay} sugestoes={mapaStay ? null : marcadas} destaque={destaque} onDestaque={setDestaque}
         onMover={(tipo, i, lng, lat) => {
           if (tipo === "destino") {
             setDestinos((old) => old.map((d, k) => (k === i ? { nome: `Destino ${i + 1}`, ponto: [lng, lat] } : d)));
@@ -484,13 +486,13 @@ export function App() {
         <Busca data={data} onEscolher={pick} />
       <nav className="modos" aria-label="O que fazer">
         <button type="button" aria-pressed={hospedando} aria-haspopup="dialog" onClick={() => { setInicio(false); setDadosAbertos(false); setHospedando(true); }}><span aria-hidden>{icones.cama}</span>Hospedar</button>
-        <button type="button" aria-pressed={modo === "morar" && gaveta !== "lugar"} onClick={() => { setInicio(false); trocarModo("morar"); }}><span aria-hidden>{icones.casa}</span>Onde morar</button>
+        <button type="button" aria-pressed={modo === "morar" && gaveta !== "lugar"} onClick={() => { setInicio(false); setHospedando(false); trocarModo("morar"); }}><span aria-hidden>{icones.casa}</span>Onde morar</button>
         <button type="button" aria-pressed={gaveta === "lugar"} onClick={() => {
           setInicio(false);
           if (places.length) setGaveta("lugar");
           else document.getElementById("busca")?.focus();
         }}><span aria-hidden>{icones.alfinete}</span>Endereço</button>
-        <button type="button" aria-pressed={modo !== "morar" && gaveta !== "lugar" && !inicio} onClick={() => { setInicio(false); trocarModo("explorar"); }}><span aria-hidden>{icones.mapa}</span>Explorar</button>
+        <button type="button" aria-pressed={modo !== "morar" && gaveta !== "lugar" && !inicio && !hospedando} onClick={() => { setInicio(false); setHospedando(false); trocarModo("explorar"); }}><span aria-hidden>{icones.mapa}</span>Explorar</button>
         <button type="button" aria-pressed={dadosAbertos} aria-haspopup="dialog" onClick={() => setDadosAbertos(true)}><span aria-hidden>{icones.grafico}</span>Dados</button>
       </nav>
         <nav aria-label="Páginas">
@@ -502,7 +504,7 @@ export function App() {
         </nav>
       </header>
 
-      {modo !== "morar" && gaveta !== "lugar" && !inicio && (
+      {modo !== "morar" && gaveta !== "lugar" && !inicio && !hospedando && (
         <nav className="temas" aria-label="Assunto no mapa">
           {modos.filter(([id]) => id !== "morar").map(([id, nome, dica]) => (
             <button key={id} type="button" aria-pressed={modo === id} title={dica} onClick={() => trocarModo(id)}>{id === "mobilidade" && <span aria-hidden>{desenhos.metro}</span>}{id === "explorar" ? "Mapa" : nome}</button>
@@ -804,7 +806,7 @@ export function App() {
         </section>
       )}
 
-      {guia && !inicio && !gaveta && modo === "explorar" && (
+      {guia && !inicio && !gaveta && !hospedando && modo === "explorar" && (
         <section className="guia" role="note">
           <h2>Como usar</h2>
           <ol>
@@ -832,13 +834,20 @@ export function App() {
       )}
       {dadosAbertos && seg && <PainelDados seg={seg} areas={areas} alag={alag} onClose={() => setDadosAbertos(false)} />}
       {hospedando && data && base && (
-        <Hospedar data={data} base={base} alagaveis={alagaveis} onClose={() => setHospedando(false)}
+        <Hospedar onMapa={setMapaStay} data={data} base={base} alagaveis={alagaveis} onClose={() => setHospedando(false)}
           bairro={(lng, lat) => (poligonos ? contendo(poligonos.distritos, lng, lat)?.nome : undefined)}
           onVerNoMapa={(lng, lat, nome) => {
             setHospedando(false);
             setModo("explorar");
             pick(lng, lat, { rua: nome, bairro: "", cep: "", numero: null, lng, lat, precisao: "exato" });
           }} />
+      )}
+      {mapaStay && (
+        <ul className="legenda-stay" aria-label="Legenda do mapa">
+          <li><span className="m-regiao">1</span> região recomendada e tempo médio</li>
+          <li><span className="m-parada">lugar</span> o que você quer visitar</li>
+          <li><i className="m-hotel" /> hospedagem da região escolhida</li>
+        </ul>
       )}
       {tutorial && (
         <Tutorial onClose={() => setTutorial(false)} onCena={(cena) => {
