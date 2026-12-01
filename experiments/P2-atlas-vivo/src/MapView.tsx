@@ -539,7 +539,7 @@ export function MapView(props: MapProps) {
     lista.forEach((s) => limites.extend([s.lng, s.lat]));
     const largo = window.innerWidth > 860;
     map.fitBounds(limites, {
-      padding: largo ? { left: 120, right: 120, top: 330, bottom: 270 } : { left: 40, right: 60, top: 200, bottom: 220 },
+      padding: largo ? { left: 220, right: 120, top: 250, bottom: 270 } : { left: 40, right: 60, top: 200, bottom: 220 },
       pitch: 0, bearing: 0, maxZoom: 13.5, duration: reduced() ? 0 : 1200,
     });
     return () => {

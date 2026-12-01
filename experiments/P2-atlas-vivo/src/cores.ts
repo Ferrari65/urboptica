@@ -2,7 +2,7 @@
  * Escala ordenada de amarelo a violeta: muda de tom e de claridade, para classes vizinhas não se
  * confundirem (inclusive em daltonismo). "Mais alto" é o extremo que mais contrasta com o fundo.
  */
-export const rampaEscura = ["#4b3a94", "#2f63a8", "#26a3a8", "#8fd08f", "#fbe38e"];
+export const rampaEscura = ["#3d2c8d", "#8a2da5", "#d23f77", "#f58634", "#ffe45c"];
 export const rampaClara = ["#fbe38e", "#8fd08f", "#26a3a8", "#2f63a8", "#2a1a5e"];
 export const fundoClaro = (tema: string) => tema === "claro" || tema === "maquete";
 export const rampa = (tema: string) => (fundoClaro(tema) ? rampaClara : rampaEscura);

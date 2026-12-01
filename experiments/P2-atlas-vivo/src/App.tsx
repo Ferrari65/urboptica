@@ -32,6 +32,7 @@ import { doLink, gravarSalvos, lerSalvos, type Salvo } from "./guardar";
 import { atende, exigencias, gravarPrefs, lerPrefs, type Exigencia, type Prefs } from "./prefs.ts";
 import { Comparar } from "./Comparar";
 import { Inicio } from "./Inicio";
+import { PainelDados } from "./PainelDados";
 import { Legenda } from "./Legenda";
 import { Perguntas } from "./Perguntas";
 import { Tutorial } from "./Tutorial";
@@ -95,6 +96,7 @@ const icones = {
   casa: i("M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"),
   alfinete: i("M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"),
   mapa: i("M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"),
+  grafico: i("M4 20V10M10 20V4M16 20v-7M22 20H2"),
 };
 
 function lerAcesso(): { texto: boolean; contraste: boolean; parado: boolean } {
@@ -111,7 +113,7 @@ export function App() {
   const [base, setBase] = useState<Base | null>(null);
   const [pois, setPois] = useState<Pois | null>(null);
   const [erro, setErro] = useState("");
-  const [theme, setTheme] = useState<ThemeId>("claro");
+  const [theme, setTheme] = useState<ThemeId>("pulso");
   const coresTotal = rampa(theme);
   const [familia, setFamilia] = useState<Familia | null>(null);
   const [trilhos, setTrilhos] = useState(true);
@@ -144,6 +146,7 @@ export function App() {
   const [restaurar, setRestaurar] = useState(0);
   const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
   const [tutorial, setTutorial] = useState(false);
+  const [dadosAbertos, setDadosAbertos] = useState(false);
   const [exigindo, setExigindo] = useState(false);
   const [perguntando, setPerguntando] = useState(false);
   const [vista, setVista] = useState<"lista" | "mapa">("lista");
@@ -429,7 +432,7 @@ export function App() {
 
   const wide = innerWidth > 860;
   const padding = wide
-    ? { left: gaveta ? 420 : 40, right: 90, top: 90, bottom: 60 }
+    ? { left: gaveta ? 504 : 124, right: 90, top: 90, bottom: 60 }
     : { left: 0, right: 0, top: 150, bottom: gaveta ? Math.round(innerHeight * 0.5) : 140 };
   const alternar = (g: Gaveta) => setGaveta((old) => (old === g ? null : g));
   const quebras = familia ? data.meta.quebras[familia] : [];
@@ -484,6 +487,7 @@ export function App() {
           else document.getElementById("busca")?.focus();
         }}><span aria-hidden>{icones.alfinete}</span>Endereço</button>
         <button type="button" aria-pressed={modo !== "morar" && gaveta !== "lugar" && !inicio} onClick={() => { setInicio(false); trocarModo("explorar"); }}><span aria-hidden>{icones.mapa}</span>Explorar</button>
+        <button type="button" aria-pressed={dadosAbertos} aria-haspopup="dialog" onClick={() => setDadosAbertos(true)}><span aria-hidden>{icones.grafico}</span>Dados</button>
       </nav>
         <nav aria-label="Páginas">
           <button type="button" className="ajuda" aria-haspopup="dialog" onClick={() => setTutorial(true)}>Como funciona</button>
@@ -821,6 +825,7 @@ export function App() {
           {vista === "lista" ? "Ver o mapa" : "Ver a lista"}
         </button>
       )}
+      {dadosAbertos && seg && <PainelDados seg={seg} areas={areas} alag={alag} onClose={() => setDadosAbertos(false)} />}
       {tutorial && (
         <Tutorial onClose={() => setTutorial(false)} onCena={(cena) => {
           setSoMapa(false);

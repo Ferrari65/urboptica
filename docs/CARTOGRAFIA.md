@@ -53,3 +53,7 @@ Em fundo escuro a escala se inverte (amarelo passa a ser o maior). Não testado 
 | Dia da semana | Colunas | Barras com percentual |
 
 Todos: eixo em zero, valor ao apontar, tocar ou usar as setas, e tabela. Contagem de distrito e de cidade não dividem o mesmo eixo.
+
+## Direção visual (01/12/2026)
+
+A pessoa responsável recusou a versão clara: pediu aparência mais tecnológica, outro layout de mapa e os dados em tela própria. Agora: tema escuro por padrão, Space Grotesk e IBM Plex Sans, navegação em trilho lateral, busca flutuante e tela **Dados** com indicadores, gráficos e tabelas ordenáveis. Escala do mapa no escuro: índigo, roxo, rosa, laranja e amarelo (separação normal aprovada; índigo e roxo ficam no limite para protanopia, compensados pelo valor escrito).
