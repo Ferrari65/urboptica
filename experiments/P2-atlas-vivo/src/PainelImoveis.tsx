@@ -1,3 +1,4 @@
+import { Grafico } from "./Grafico";
 import { Numero } from "./Numero";
 import { useEffect } from "react";
 import { metricas, mudanca, texto, valor, type Distrito, type Metrica, type Serie } from "./imoveis";
@@ -25,7 +26,6 @@ export function PainelImoveis(p: Props) {
   const foco = escolhidos[0];
   const serie = foco?.anos ?? p.cidade;
   const atual = valor(serie, p.ano, p.metrica);
-  const max = Math.max(...anos.map((a) => valor(serie, a, p.metrica) ?? 0), 1);
   const parcial = p.ano === anos.at(-1);
 
   // linha do tempo: o mapa muda de ano a cada passo
@@ -75,18 +75,14 @@ export function PainelImoveis(p: Props) {
           onChange={(e) => { setTocando(false); p.onAno(anos[Number(e.target.value)]); }} />
       </div>
 
-      <figure className="grafico">
-        <figcaption>{foco?.nome ?? "Cidade"}, {anos[0]} a {anos.at(-1)}</figcaption>
-        <div className="barras">
-          {anos.map((a) => (
-            <button key={a} type="button" aria-pressed={a === p.ano} title={`${a}: ${valor(serie, a, p.metrica) ?? "sem dado"}`}
-              aria-label={`${a}: ${valor(serie, a, p.metrica) ?? "sem dado"}`} onClick={() => p.onAno(a)}>
-              <i style={{ height: `${((valor(serie, a, p.metrica) ?? 0) / max) * 100}%` }} />
-              {(Number(a) % 5 === 0 || a === p.ano) && <small>{a.slice(2)}</small>}
-            </button>
-          ))}
-        </div>
-      </figure>
+      <Grafico titulo={`${metricas[p.metrica].nome}, ano a ano`} tipo={p.metrica === "vendas" ? "colunas" : "linhas"}
+        rotulos={anos} marcado={anos.indexOf(p.ano)} parcial={anos.length - 1} onEscolher={(i) => p.onAno(anos[i])}
+        formato={(v) => texto(v, p.metrica)}
+        series={[
+          { nome: foco?.nome ?? "Cidade", valores: anos.map((a) => valor(serie, a, p.metrica)) },
+          // contagem de um distrito e da cidade não cabem na mesma escala
+          ...(foco && p.metrica !== "vendas" ? [{ nome: "Cidade", valores: anos.map((a) => valor(p.cidade, a, p.metrica)), apoio: true }] : []),
+        ]} />
 
       <h3>Comparação</h3>
       <p className="sub">Clique em até três distritos no mapa. {escolhidos.length > 0 && <button type="button" className="ajustar" onClick={p.onLimpar}>Limpar</button>}</p>

@@ -22,7 +22,10 @@ export function Legenda({ titulo, cores, limites, semDado, nota, extremos = ["me
         ))}
       </ol>
       {semDado && <p className="semdado"><i className="hachurado" />{semDado}</p>}
-      <p className="sub">{nota}</p>
+      <details className="nota" open={innerWidth > 860 || undefined}>
+        <summary>Como ler</summary>
+        <p className="sub">{nota}</p>
+      </details>
     </section>
   );
 }

@@ -41,3 +41,15 @@ Entrada de câmera; voo ao lugar; colunas da nota subindo; raio que se abre; tra
 Movimento: números que contam até o valor, barras e degraus que crescem, cartões que levantam, contorno ao apontar. Tudo respeita a redução de movimento.
 
 Em fundo escuro a escala se inverte (amarelo passa a ser o maior). Não testado com pessoas, nem em simulador de daltonismo sobre as capturas.
+
+## Gráficos (01/12/2026)
+
+| Pergunta | Forma | Antes |
+|---|---|---|
+| Como o preço mudou? | Linha, distrito contra a cidade | 21 colunas sem eixo |
+| Este ano está pior que o anterior? | Duas linhas por mês | Série corrida de colunas |
+| Quanto alagou por ano? | Colunas com a média dos anos completos; ano incompleto vazado | Colunas sem referência |
+| Que categoria pesa? | Barras da maior para a menor | Ordem fixa |
+| Dia da semana | Colunas | Barras com percentual |
+
+Todos: eixo em zero, valor ao apontar, tocar ou usar as setas, e tabela. Contagem de distrito e de cidade não dividem o mesmo eixo.

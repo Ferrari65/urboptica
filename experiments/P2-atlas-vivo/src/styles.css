@@ -439,6 +439,48 @@ main .map .sugestao.ativo > button, main .map .sugestao > button:hover { backgro
 @keyframes cresce { from { transform: scaleY(0); } }
 @keyframes estica { from { transform: scaleX(0); } }
 
+/* gráficos */
+.grafico2 { margin-top: 22px; }
+.grafico2 figcaption { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.chaves-grafico { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font-size: 12.5px; }
+.chaves-grafico li { display: flex; align-items: center; gap: 6px; }
+.chaves-grafico i { width: 16px; height: 3px; border-radius: 2px; background: var(--marca); }
+.chaves-grafico i.apoio { background: repeating-linear-gradient(90deg, var(--sub) 0 5px, transparent 5px 8px); }
+.lendo { margin: 8px 0 2px; padding: 6px 10px; font-size: 13.5px; font-weight: 600; background: var(--fundo); border-radius: var(--raio-p); font-variant-numeric: tabular-nums; }
+.grafico2 svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; }
+.grafico2 .grade { stroke: var(--fio); stroke-width: 1; }
+.grafico2 text { fill: var(--sub); font-size: 11px; font-variant-numeric: tabular-nums; }
+.grafico2 .marca-y { text-anchor: end; }
+.grafico2 .marca-x { text-anchor: middle; }
+.grafico2 .faixa-foco { fill: var(--marca); opacity: .09; }
+.grafico2 .coluna { fill: color-mix(in srgb, var(--marca) 62%, var(--papel)); transform-box: fill-box; transform-origin: bottom; animation: cresce .5s var(--curva) both; }
+.grafico2 .coluna.ativa { fill: var(--marca); }
+.grafico2 .coluna.parcial { fill: var(--papel); stroke: var(--marca); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.grafico2 .serie path { fill: none; stroke: var(--marca); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: risca .9s var(--curva) both; }
+.grafico2 .serie circle { fill: var(--marca); stroke: var(--papel); stroke-width: 2; }
+.grafico2 .serie circle.parcial { fill: var(--papel); stroke: var(--marca); }
+.grafico2 .serie.apoio path { stroke: var(--sub); stroke-width: 2; stroke-dasharray: .018 .012; animation: sobe .6s both; }
+.grafico2 .serie.apoio circle { fill: var(--sub); }
+.grafico2 .referencia line { stroke: var(--alerta); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.grafico2 .referencia text { fill: var(--alerta); text-anchor: end; font-weight: 600; paint-order: stroke; stroke: var(--papel); stroke-width: 3px; }
+.tabela-grafico summary, .nota summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--marca); }
+.tabela-grafico summary { margin-top: 6px; }
+.categorias button { padding: 7px 0; border-bottom: 1px solid var(--fio); border-radius: 0; }
+.categorias i, .horizontais i { height: 10px; }
+.horizontais li { grid-template-columns: 5.5em 1fr 3.4em; padding: 5px 0; }
+.nota summary { margin-top: 8px; }
+.nota[open] summary { display: none; }
+@keyframes risca { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (max-width: 860px) {
+  main .legenda.escala:first-of-type { left: 8px; right: 8px; bottom: 10px; width: auto; max-width: none; padding: 10px 12px; font-size: 13px; }
+  .legenda.escala b { margin-bottom: 4px; }
+  .legenda.escala .degraus i { height: 14px; }
+  .marcas span { font-size: 12.5px; }
+  .legenda.escala .extremos { display: none; }
+  .legenda.escala .semdado { margin-top: 4px; }
+  .nota[open] summary { display: block; }
+}
+
 @keyframes passo { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @keyframes balanca { to { transform: translateY(1.5px); } }
 @keyframes corre { to { stroke-dashoffset: -8; } }

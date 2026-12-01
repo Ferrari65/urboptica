@@ -1,3 +1,4 @@
+import { Grafico } from "./Grafico";
 import { BlocoCelulares } from "./BlocoCelulares";
 import { Numero } from "./Numero";
 import { useState } from "react";
@@ -23,6 +24,7 @@ interface Props {
 const n = (v: number) => v.toLocaleString("pt-BR");
 const pct = (v: number | null) =>
   v === null ? "sem comparação" : `${v > 0 ? "▲ +" : v < 0 ? "▼ " : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const FAIXAS = ["0h–6h", "6h–12h", "12h–18h", "18h–24h", "sem hora"];
 
@@ -52,7 +54,7 @@ export function PainelSeguranca(p: Props) {
   const totais = alvos.map((a) => totalizar(dados, a, categorias, periodo));
   const principal = totais[0];
   const serie = serieSomada(dados, alvos[0], categorias);
-  const maior = Math.max(...serie.map((v) => v ?? 0), 1);
+  const anosDaSerie = [...new Set(dados.meses.map(([a]) => a))];
   const soma = (campo: "dias" | "faixas", tamanho: number) =>
     categorias.reduce((acc, c) => {
       const v = dados.cidade[c]?.[campo];
@@ -147,7 +149,7 @@ export function PainelSeguranca(p: Props) {
         <figure className="grafico">
           <figcaption>Categorias (clique para ligar e desligar)</figcaption>
           <ul className="categorias">
-            {Object.entries(dados.categorias).map(([id, c]) => {
+            {Object.entries(dados.categorias).sort(([a], [b]) => totalizar(dados, alvos[0], [b], periodo).atual - totalizar(dados, alvos[0], [a], periodo).atual).map(([id, c]) => {
               const t = totalizar(dados, alvos[0], [id], periodo);
               const ligada = categorias.includes(id);
               return (
@@ -166,22 +168,16 @@ export function PainelSeguranca(p: Props) {
           </ul>
         </figure>
 
-        <figure className="grafico">
-          <figcaption>Mês a mês (clique para terminar o período nele)</figcaption>
-          <div className="barras">
-            {serie.map((v, i) => (
-              <button key={i} type="button" disabled={i < periodo.tamanho - 1}
-                aria-pressed={i > periodo.fim - periodo.tamanho && i <= periodo.fim}
-                aria-label={`${mes(dados.meses[i])}: ${v ?? "sem dado"}`} title={`${mes(dados.meses[i])}: ${v ?? "omitido"}`}
-                onClick={() => p.onPeriodo({ ...periodo, fim: i })}>
-                <i style={{ height: `${((v ?? 0) / maior) * 100}%` }} />
-                {dados.meses[i][1] === 1 && <small>{dados.meses[i][0]}</small>}
-              </button>
-            ))}
-          </div>
-        </figure>
+        <Grafico titulo="Mês a mês, comparado ao ano anterior" tipo="linhas" rotulos={MESES_CURTOS} marcado={dados.meses.at(-1)![1] - 1}
+          series={anosDaSerie.slice(-2).reverse().map((ano, k) => ({
+            nome: String(ano), apoio: k > 0,
+            valores: MESES_CURTOS.map((_, m) => {
+              const i = dados.meses.findIndex(([a, b]) => a === ano && b === m + 1);
+              return i < 0 ? null : serie[i];
+            }),
+          }))} />
 
-        <Barras titulo="Dia da semana (cidade, 12 meses)" rotulos={DIAS} valores={dias} />
+        <Grafico titulo="Por dia da semana (cidade, 12 meses)" tipo="colunas" rotulos={DIAS} series={[{ nome: "Registros", valores: dias }]} marcado={dias.indexOf(Math.max(...dias))} />
         <Barras titulo="Horário (cidade, 12 meses)" rotulos={FAIXAS} valores={faixas} />
       </div>
 

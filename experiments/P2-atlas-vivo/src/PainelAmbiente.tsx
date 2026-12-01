@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Grafico } from "./Grafico";
 
 export interface Alagamentos {
   anos: Record<string, number>;
@@ -26,7 +26,6 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 export function PainelAmbiente({ dados, ano, camadas, area, onAno, onCamadas }: Props) {
-  const [tabela, setTabela] = useState(false);
   const anos = Object.keys(dados.anos);
   const serie = area ? anos.map((a) => area.anos[a] ?? 0) : anos.map((a) => dados.anos[a]);
   const atual = serie[anos.indexOf(ano)];
@@ -34,9 +33,10 @@ export function PainelAmbiente({ dados, ano, camadas, area, onAno, onCamadas }: 
   const antes = serie.slice(Math.max(0, anos.indexOf(ano) - 5), anos.indexOf(ano));
   const media = antes.length ? antes.reduce((a, b) => a + b, 0) / antes.length : null;
   const parcial = ano === dados.ultimo.slice(0, 4);
-  const max = Math.max(...serie, 1);
+  // média dos anos completos
+  const completos = serie.filter((_, i) => anos[i] !== dados.ultimo.slice(0, 4));
+  const historico = completos.reduce((a, b) => a + b, 0) / (completos.length || 1);
   const mensal = MESES.map((_, i) => dados.mensal[`${ano}-${String(i + 1).padStart(2, "0")}`] ?? 0);
-  const maxMes = Math.max(...mensal, 1);
 
   return (
     <article>
@@ -68,37 +68,10 @@ export function PainelAmbiente({ dados, ano, camadas, area, onAno, onCamadas }: 
         </label>
       ))}
 
-      <figure className="grafico">
-        <figcaption>Registros por ano (clique para escolher)</figcaption>
-        <div className="barras">
-          {anos.map((a, i) => (
-            <button key={a} type="button" aria-pressed={a === ano} aria-label={`${a}: ${serie[i]}`} title={`${a}: ${n(serie[i])}`} onClick={() => onAno(a)}>
-              <i style={{ height: `${(serie[i] / max) * 100}%` }} />
-              {(i % 5 === 0 || a === ano) && <small>{a.slice(2)}</small>}
-            </button>
-          ))}
-        </div>
-      </figure>
-      <figure className="grafico">
-        <figcaption>Meses de {ano} (cidade)</figcaption>
-        <div className="barras">
-          {mensal.map((v, i) => (
-            <button key={i} type="button" disabled={!v} title={`${MESES[i]}: ${v}`} aria-label={`${MESES[i]}: ${v}`}>
-              <i style={{ height: `${(v / maxMes) * 100}%` }} /><small>{MESES[i][0]}</small>
-            </button>
-          ))}
-        </div>
-      </figure>
-      <button type="button" className="ajustar" aria-expanded={tabela} onClick={() => setTabela(!tabela)}>
-        {tabela ? "Esconder a tabela" : "Ver em tabela"}
-      </button>
-      {tabela && (
-        <table>
-          <thead><tr><th scope="col">Ano</th><th scope="col">Registros</th></tr></thead>
-          <tbody>{anos.map((a, i) => <tr key={a}><th scope="row">{a}</th><td>{n(serie[i])}</td></tr>)}</tbody>
-        </table>
-      )}
-
+      <Grafico titulo="Registros por ano (clique para escolher)" tipo="colunas" rotulos={anos} series={[{ nome: "Registros", valores: serie }]}
+        marcado={anos.indexOf(ano)} onEscolher={(i) => onAno(anos[i])} parcial={anos.indexOf(dados.ultimo.slice(0, 4))}
+        referencia={{ valor: Math.round(historico), nome: `média ${n(Math.round(historico))}` }} />
+      <Grafico titulo={`Mês a mês em ${ano} (cidade)`} tipo="colunas" rotulos={MESES} series={[{ nome: "Registros", valores: mensal }]} marcado={mensal.indexOf(Math.max(...mensal))} />
       <details className="metodo">
         <summary>O que isto mostra e o que não mostra</summary>
         <p><b>Suscetibilidade</b> é a tendência do terreno a inundar, calculada por modelo e conferida em campo pelo Serviço Geológico do Brasil. Não é previsão.</p>
