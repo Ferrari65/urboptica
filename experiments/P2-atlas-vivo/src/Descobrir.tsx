@@ -55,8 +55,8 @@ export function Descobrir(p: Props) {
               <span>
                 <strong>Perto de {d.estacao}</strong>
                 <small>
-                  Fica entre as 20 primeiras em {Math.round((p.firmeza.get(d.h3) ?? 0) * 100)}% das variações de peso
-                  {d.confianca < 1 && ` · só ${Math.round(d.confianca * 100)}% do que você pediu tem dado`}
+                  {(p.firmeza.get(d.h3) ?? 0) >= 0.8 ? "Muda pouco se você mexer nos pesos" : "Depende bastante dos pesos escolhidos"}
+                  {d.confianca < 1 && `. Só ${Math.round(d.confianca * 100)}% do que você pediu tem dado`}
                 </small>
                 {usados.filter((k) => d.valores[k] !== undefined).map((k) => (
                   <span key={k} className="item">

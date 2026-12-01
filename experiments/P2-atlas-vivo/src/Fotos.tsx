@@ -66,7 +66,7 @@ export function Capa({ ponto, nome }: { ponto: [number, number]; nome: string })
   return (
     <figure className="capa">
       <img src={f.url} alt={`Foto tirada perto de ${nome}: ${f.titulo}`} loading="lazy" />
-      <figcaption>{quando(f)} · {f.autor}, {f.licenca}</figcaption>
+      <figcaption>{quando(f)}, {f.autor}, {f.licenca}</figcaption>
     </figure>
   );
 }
@@ -80,7 +80,7 @@ export function Galeria({ ponto, nome }: { ponto: [number, number]; nome: string
         {fotos.slice(0, 6).map((f) => (
           <li key={f.url}>
             <a href={f.pagina} target="_blank" rel="noreferrer"><img src={f.url} alt={`Perto de ${nome}: ${f.titulo}`} loading="lazy" /></a>
-            <small>{quando(f)} · {f.autor}, {f.licenca}</small>
+            <small>{quando(f)}, {f.autor}, {f.licenca}</small>
           </li>
         ))}
       </ul>

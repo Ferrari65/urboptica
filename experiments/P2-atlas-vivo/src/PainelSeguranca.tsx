@@ -74,7 +74,7 @@ export function PainelSeguranca(p: Props) {
         <h2>{nomeDa(alvos[0])}</h2>
         <strong><Numero valor={principal.atual} /></strong>
         <small>
-          registros de {periodo.tamanho > 1 && `${mes(dados.meses[periodo.fim - periodo.tamanho + 1])} a `}{mes(dados.meses[periodo.fim])} ·{" "}
+          registros de {periodo.tamanho > 1 && `${mes(dados.meses[periodo.fim - periodo.tamanho + 1])} a `}{mes(dados.meses[periodo.fim])},{" "}
           {pct(variacao(principal.atual, principal.anterior))} sobre o ano anterior
         </small>
       </div>

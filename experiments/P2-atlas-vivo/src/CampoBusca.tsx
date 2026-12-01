@@ -60,7 +60,7 @@ export function Busca({ data, onEscolher, id: campo = "busca" }: { data: Dados; 
           if (!atual) return;
           setItens([...lista.map((r) => ({
             titulo: rotulo(r),
-            detalhe: [titulado(r.bairro), r.cep && `CEP ${r.cep.slice(0, 5)}-${r.cep.slice(5)}`, aviso(r)].filter(Boolean).join(" · "),
+            detalhe: [titulado(r.bairro), r.cep && `CEP ${r.cep.slice(0, 5)}-${r.cep.slice(5)}`, aviso(r)].filter(Boolean).join(", "),
             lng: r.lng, lat: r.lat, endereco: r,
           })), ...estacoes]);
           setAtivo(0);

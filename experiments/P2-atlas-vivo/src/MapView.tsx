@@ -255,7 +255,7 @@ export function MapView(props: MapProps) {
       mostrar("hab-rail", (p) => [String(p.rotulo), "trajeto de metrô ou trem"]);
       mostrar("hab-pin", (p) => [String(p.nome), "estação. Clique para ver o entorno."]);
       mostrar("hab-susc", (p) => [`Suscetibilidade: ${p.tipo === "inundacao" ? `inundação ${String(p.classe).toLowerCase()}` : p.tipo}`, `Serviço Geológico do Brasil, ${p.ano}. Não é previsão.`]);
-      mostrar("hab-setores", (p) => ["Setor de risco mapeado", [p.tipologia, p.grau, p.local].filter(Boolean).join(" · ")]);
+      mostrar("hab-setores", (p) => ["Setor de risco mapeado", [p.tipologia, p.grau, p.local].filter(Boolean).join(", ")]);
       mostrar("hab-sub", (p) => [String(p.nome), "subprefeitura. Clique para ver o histórico."]);
       mostrar("hab-dp", (p) => [String(p.nome), "área de uma delegacia. Clique para ver os números."]);
       setReady(true);
@@ -296,7 +296,7 @@ export function MapView(props: MapProps) {
       `${Math.round(n.metros)} m em linha reta`,
       pe === null ? "caminho a pé não calculado (além de 2 km ou sem rua mapeada)" : `${Math.round(pe)} m pela rua, cerca de ${Math.max(1, Math.round(pe / 72))} min a pé`,
       horario ? `horário no OpenStreetMap: ${horario}` : "",
-    ].filter(Boolean).join(" · ");
+    ].filter(Boolean).join(", ");
     new maplibregl.Popup({ className: "dica", offset: 10 }).setLngLat([lng, lat]).setDOMContent(dica(nome || "Sem nome no mapa", detalhe)).addTo(map);
   }
 
@@ -554,7 +554,7 @@ export function MapView(props: MapProps) {
       ...stay.hoteis.map((x) => marca("m-hotel", "", `${x.tipo}: ${x.nome}`, x.ponto)),
       ...stay.paradas.map((p) => marca("m-parada", p.nome, `Roteiro: ${p.nome}`, p.ponto)),
       ...stay.regioes.map((r) => {
-        const feito = marca("m-regiao", `${r.ordem}  ${r.id}${r.media === null ? "" : ` · ${Math.round(r.media)} min`}`,
+        const feito = marca("m-regiao", `${r.ordem}  ${r.id}${r.media === null ? "" : `, ${Math.round(r.media)} min`}`,
           `${r.ordem}ª opção: estação ${r.id}`, r.ponto, () => latest.current.stay?.onRegiao(r.id));
         regioesStay.current.set(r.id, feito.element);
         return feito;

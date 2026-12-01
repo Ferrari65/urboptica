@@ -41,7 +41,7 @@ export function Projeto({ onClose }: { onClose: () => void }) {
       </button>
       <div className="destaque">
         <p>urbóptica</p>
-        <h2 id="projeto-titulo">Descubra o melhor lugar para viver</h2>
+        <h2 id="projeto-titulo">Para escolher onde morar ou se hospedar em São Paulo</h2>
         <small>
           Reunir dados de moradia, mobilidade, segurança, ambiente e cidade em respostas claras sobre um endereço.
           Começa por São Paulo.

@@ -86,7 +86,7 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
               <Glifo tipo={p.tipo} />
               <span>
                 <b>{p.nome || categorias[p.tipo].um}</b>
-                <small>{categorias[p.tipo].um} · {p.perto} a até 1,2 km</small>
+                <small>{categorias[p.tipo].um}, {p.perto} a até 1,2 km</small>
               </span>
               <em>{p.minutos} min<small>{distancia(p.metros)}</small></em>
             </li>

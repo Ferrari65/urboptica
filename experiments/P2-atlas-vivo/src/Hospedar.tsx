@@ -227,7 +227,7 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose, 
                       ))}
                     </div>
                     <p className="sub">
-                      Combina {Math.round(r.nota)} de 100. Continua entre as 8 em {Math.round((firmeza.get(r.id) ?? 0) * 100)}% das variações de peso.
+                      Nota {Math.round(r.nota)} de 100. {(firmeza.get(r.id) ?? 0) >= 0.8 ? "A posição muda pouco se você mexer nos pesos." : "A posição depende bastante dos pesos escolhidos."}
                       {r.inundacao && " Está em área com tendência a inundar."}{r.confianca < 1 && " Falta dado em parte dos critérios."}
                     </p>
                     <div className="acoes">

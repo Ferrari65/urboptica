@@ -760,11 +760,10 @@ h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .meios b, .trajeto b,
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* ================================================================
- * DIAGRAMA — identidade padrão (direção A).
+/* Diagrama, identidade padrão (direção A).
  * Papel e tinta, Archivo condensada nos títulos, traço preto em vez
  * de sombra, um único sinal laranja para o que está ativo.
- * ================================================================ */
+ */
 main[data-tema] {
   --papel: #f6f7f5; --fundo: #eceee9; --tinta: #0d0d0d; --sub: #4f534d; --fio: #cfd2cb;
   --marca: #0d0d0d; --sobre-marca: #f6f7f5; --marca-suave: #e4e6e1; --sinal: #ff4f00;
