@@ -41,7 +41,8 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
         <small>Estação {first.station.properties.nome} a {distancia(first.metros)} em linha reta</small>
       </div>
 
-      <h3>Até onde se chega</h3>
+      <details className="bloco" open>
+        <summary>Até onde se chega</summary>
       <div className="alternar" role="group" aria-label="Modo de deslocamento">
         <button type="button" aria-pressed={camada === "pe"} onClick={() => onCamada("pe")}>A pé</button>
         <button type="button" aria-pressed={camada === "transporte"} disabled={!base.tempos} onClick={() => onCamada("transporte")}>
@@ -60,6 +61,8 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
         ).map(([cor, texto]) => <li key={texto}><i style={{ background: cor }} />{texto}</li>)}
       </ul>
 
+      </details>
+
       {destinos.length > 0 && (
         <>
           <h3>Até seus destinos</h3>
@@ -72,7 +75,8 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
         </>
       )}
 
-      <h3>A pé daqui</h3>
+      <details className="bloco">
+        <summary>A pé daqui</summary>
       {entorno === undefined && <p className="sub" role="status">Calculando caminhos pelas ruas</p>}
       {entorno === null && <p className="aviso">Não há rua mapeada junto deste ponto. Isso não quer dizer que não há serviços.</p>}
       {entorno && (
@@ -94,7 +98,10 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
       )}
       <p className="fonte">Caminho pela rede de ruas do OpenStreetMap a 4,3 km/h. Não considera ladeira, calçada ou travessia.</p>
 
-      <h3>Metrô e trem</h3>
+      </details>
+
+      <details className="bloco">
+        <summary>Metrô e trem</summary>
       <ul className="linhas">
         {place.linhas.map((l) => (
           <li key={l.id}>
@@ -110,7 +117,10 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
         ))}
       </ul>
 
-      <h3>Ocorrências registradas</h3>
+      </details>
+
+      <details className="bloco">
+        <summary>Ocorrências registradas</summary>
       <dl className="bento">
         {lista.map((f) => (
           <div key={f} data-ativo={f === familia}><dt>{familias[f]}</dt><dd>{count(place, f)}</dd></div>
@@ -121,6 +131,7 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
         SSP-SP, {mes(meta.inicio)} a {mes(meta.fim)}, área de cerca de 0,7 km². Registros sem coordenada ficam de fora.
         Ocorrência não é vítima, há subnotificação, e o número não diz se um lugar é seguro.
       </p>
+      </details>
     </article>
   );
 }

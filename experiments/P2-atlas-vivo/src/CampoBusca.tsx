@@ -29,7 +29,7 @@ const aviso = (r: Resultado) =>
 interface Item { titulo: string; detalhe: string; lng: number; lat: number; endereco: Resultado | null }
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-export function Busca({ data, onEscolher }: { data: Dados; onEscolher: (lng: number, lat: number, endereco: Resultado | null) => void }) {
+export function Busca({ data, onEscolher, id: campo = "busca" }: { data: Dados; id?: string; onEscolher: (lng: number, lat: number, endereco: Resultado | null) => void }) {
   const [texto, setTexto] = useState("");
   const [itens, setItens] = useState<Item[]>([]);
   const [estado, setEstado] = useState<"parado" | "buscando" | "falhou">("parado");
@@ -82,9 +82,9 @@ export function Busca({ data, onEscolher }: { data: Dados; onEscolher: (lng: num
 
   return (
     <form className="busca" role="search" onSubmit={(e) => { e.preventDefault(); if (itens[ativo]) escolher(itens[ativo]); }}>
-      <label className="sr" htmlFor="busca">{arquivoUnico() ? "Buscar estação" : "Buscar endereço, CEP ou estação"}</label>
+      <label className="sr" htmlFor={campo}>{arquivoUnico() ? "Buscar estação" : "Buscar endereço, CEP ou estação"}</label>
       <input
-        id="busca" type="search" value={texto} autoComplete="off" placeholder={arquivoUnico() ? "Estação de metrô ou trem" : "Rua e número, CEP ou estação"}
+        id={campo} type="search" value={texto} autoComplete="off" placeholder={arquivoUnico() ? "Estação de metrô ou trem" : "Rua e número, CEP ou estação"}
         role="combobox" aria-expanded={aberta} aria-controls={id} aria-activedescendant={itens[ativo] ? `${id}-${ativo}` : undefined}
         onChange={(e) => setTexto(e.target.value)}
         onKeyDown={(e) => {

@@ -40,3 +40,7 @@ test("sem a rede de ruas, não afirma que o serviço falta", () => {
   assert.equal(mercado.tom, "semdado");
   assert.doesNotMatch(mercado.frase, /Nenhum/);
 });
+test("tempo muito curto não vira zero minuto", () => {
+  const [d] = de("destino0", { ...base, destinos: [{ nome: "Trabalho", minutos: 0 }] });
+  assert.equal(d.curto, "menos de 5 min");
+});

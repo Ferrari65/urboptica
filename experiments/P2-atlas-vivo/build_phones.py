@@ -16,8 +16,9 @@ import zipfile
 sys.path.insert(0, "experiments/V02-ssp-coordenadas")
 from ingest import shared_strings, sheet_rows  # noqa: E402
 
-# 2026 fica fora: o arquivo baixado tem erro de CRC e o servidor da SSP derrubou o novo download
-ANOS = (2024, 2025)
+ANOS = (2024, 2025, 2026)
+# a primeira cópia de 2026 falhava no CRC; vale a baixada em 12/2026
+PASTAS = {2026: "data/raw/ssp_2026_nov"}
 CACHE = pathlib.Path("data/derived/celulares.csv")
 CAMPOS = ["ID_DELEGACIA", "ANO_BO", "NUM_BO", "DATA_OCORRENCIA_BO", "NOME_DELEGACIA_CIRC", "NOME_MUNICIPIO_CIRC",
           "RUBRICA", "DESCR_TIPO_OBJETO", "DESCR_SUBTIPO_OBJETO"]
@@ -28,7 +29,7 @@ def extrair():
         saida = csv.writer(destino)
         saida.writerow(["BASE", *CAMPOS])
         for ano in ANOS:
-            livro = zipfile.ZipFile(f"data/raw/ssp_celular/CelularesSubtraidos_{ano}.xlsx")
+            livro = zipfile.ZipFile(f"{PASTAS.get(ano, 'data/raw/ssp_celular')}/CelularesSubtraidos_{ano}.xlsx")
             textos = shared_strings(livro)
             for aba in sorted(n for n in livro.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml", n)):
                 linhas = sheet_rows(livro, aba, textos)

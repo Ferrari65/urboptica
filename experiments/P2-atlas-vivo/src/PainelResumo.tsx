@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { paraLink, type Salvo } from "./guardar";
+import { conclusao } from "./conclusao";
 import { grupos, type Item } from "./resumo";
 import { Transporte, type Meio } from "./Transporte";
 
@@ -13,9 +14,10 @@ interface Props {
   salvo: boolean;
   onSalvar: () => void;
   onDetalhes: () => void;
+  onTrabalho: () => void;
 }
 
-export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes }: Props) {
+export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes, onTrabalho }: Props) {
   const [aviso, setAviso] = useState("");
   const compartilhar = () => {
     const link = paraLink(location.href.split("#")[0], lugar);
@@ -26,11 +28,19 @@ export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes }: Pro
   return (
     <section className="resumo" aria-label="Resumo do endereço">
       <h2>{lugar.nome}</h2>
+      <p className="conclusao">{conclusao(itens)}</p>
       <p className="placar">
         <span data-tom="bom">{contagem("bom")} a favor</span>
         <span data-tom="atencao">{contagem("atencao")} {contagem("atencao") === 1 ? "pede" : "pedem"} atenção</span>
         <span data-tom="semdado">{contagem("semdado")} sem dado</span>
       </p>
+      {itens.some((i) => i.id.startsWith("destino")) ? (
+        <ul className="viagem">
+          {itens.filter((i) => i.id.startsWith("destino")).map((i) => (
+            <li key={i.id} data-tom={i.tom}><strong>{i.curto}</strong><span>{i.rotulo.replace("Até ", "até ")}, de transporte público</span></li>
+          ))}
+        </ul>
+      ) : <button type="button" className="trabalho" onClick={onTrabalho}>Informe onde trabalha para ver o tempo de viagem</button>}
       <Transporte meios={meios} />
       {grupos.map((g) => (
         <section key={g} className="grupo">
@@ -42,6 +52,7 @@ export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes }: Pro
                 <div>
                   <p><span className="sr">{rotulo[i.tom]}: </span>{i.frase}</p>
                   {i.detalhe && <small>{i.detalhe}</small>}
+                  {i.data && <small className="quando">{i.data}</small>}
                 </div>
               </li>
             ))}

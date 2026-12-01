@@ -32,6 +32,7 @@ import { doLink, gravarSalvos, lerSalvos, type Salvo } from "./guardar";
 import { atende, exigencias, gravarPrefs, lerPrefs, type Exigencia, type Prefs } from "./prefs.ts";
 import { Comparar } from "./Comparar";
 import { Inicio } from "./Inicio";
+import { Perguntas } from "./Perguntas";
 import { Tutorial } from "./Tutorial";
 import { desenhos, type Meio } from "./Transporte";
 import { metros } from "./geo.ts";
@@ -143,6 +144,8 @@ export function App() {
   const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
   const [tutorial, setTutorial] = useState(false);
   const [exigindo, setExigindo] = useState(false);
+  const [perguntando, setPerguntando] = useState(false);
+  const [vista, setVista] = useState<"lista" | "mapa">("lista");
   const [acesso, setAcesso] = useState(lerAcesso);
   useEffect(() => {
     const d = document.documentElement.dataset;
@@ -439,7 +442,7 @@ export function App() {
     : [];
 
   return (
-    <main className={soMapa ? "so-mapa" : ""} data-tema={theme} data-tematico={modo === "seguranca" || modo === "ambiente" || modo === "imoveis" || undefined}>
+    <main className={soMapa ? "so-mapa" : ""} data-vista={modo === "morar" && !vendoLugar ? vista : undefined} data-tema={theme} data-tematico={modo === "seguranca" || modo === "ambiente" || modo === "imoveis" || undefined}>
       <MapView
         data={data} theme={theme} familia={modo === "seguranca" ? null : familia} trilhos={trilhos} pois={pois} visiveis={visiveis}
         places={abertos} destinos={pontos} notas={notas} alcance={alcance}
@@ -552,7 +555,7 @@ export function App() {
 
       {inicio && (
         <Inicio salvos={salvos}
-          onMorar={() => { setInicio(false); trocarModo("morar"); }}
+          onMorar={() => { setInicio(false); trocarModo("morar"); setPerguntando(true); }}
           onEndereco={() => { setInicio(false); document.getElementById("busca")?.focus(); }}
           onTutorial={() => setTutorial(true)}
           onExplorar={() => { setInicio(false); trocarModo("explorar"); }}
@@ -580,7 +583,7 @@ export function App() {
                 <p className="aviso">Clique no mapa ou busque outro endereço. {places.length} de 4 lugares.</p>
               )}
               {!comparing && !detalhes && lugarSalvo && (
-                <Resumo lugar={lugarSalvo} meios={meios(places[0])} itens={itens} salvo={estaSalvo} onDetalhes={() => setDetalhes(true)}
+                <Resumo lugar={lugarSalvo} onTrabalho={() => setPerguntando(true)} meios={meios(places[0])} itens={itens} salvo={estaSalvo} onDetalhes={() => setDetalhes(true)}
                   onSalvar={() => {
                     const lista = estaSalvo ? salvos.filter((s) => !(s.lat === lugarSalvo.lat && s.lng === lugarSalvo.lng)) : [lugarSalvo, ...salvos];
                     setSalvos(lista);
@@ -818,6 +821,19 @@ export function App() {
       )}
 
       {familia && modo !== "seguranca" && !vendoLugar && <Dock meta={data.meta} familia={familia} />}
+      {perguntando && data && (
+        <Perguntas data={data} prefs={prefs} onPrefs={setPrefs} maximo={maximo} onMaximo={setMaximo}
+          destino={destinos[0]?.nome ?? null}
+          onDestino={(lng, lat, nome) => setDestinos((old) => [{ nome, ponto: [lng, lat] }, ...old.slice(1)])}
+          onSemDestino={() => setDestinos((old) => old.slice(1))}
+          menosOcorrencias={pesos.registros > 0} onMenosOcorrencias={(v) => setPesos({ ...pesos, registros: v ? 2 : 0 })}
+          onClose={() => setPerguntando(false)} />
+      )}
+      {modo === "morar" && !vendoLugar && (
+        <button type="button" className="vista" onClick={() => setVista((v) => (v === "lista" ? "mapa" : "lista"))}>
+          {vista === "lista" ? "Ver o mapa" : "Ver a lista"}
+        </button>
+      )}
       {tutorial && (
         <Tutorial onClose={() => setTutorial(false)} onCena={(cena) => {
           setSoMapa(false);
@@ -825,7 +841,7 @@ export function App() {
           setGuia(false);
           setInicio(false);
           if (cena === "inicio") { setInicio(true); setGaveta(null); }
-          if (cena === "morar") { trocarModo("morar"); setExigindo(true); }
+          if (cena === "morar") { trocarModo("morar"); setExigindo(true); setVista("lista"); }
           if (cena === "explorar") trocarModo("explorar");
           if (cena === "endereco") {
             // exemplo fixo, junto à estação Ana Rosa, se nada estiver aberto

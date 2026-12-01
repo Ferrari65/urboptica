@@ -3,7 +3,7 @@
  * linhas finas para separar, nada de vidro ou brilho. Escalas: 4/8/12/16/24.
  */
 :root {
-  --papel: #fbfcfb; --fundo: #f0f3f2; --tinta: #14211f; --sub: #566663; --fio: #dde4e2;
+  --papel: #fdfefd; --fundo: #eef2f1; --tinta: #0f1b19; --sub: #3f4f4c; --fio: #dde4e2;
   --marca: #0b6e63; --sobre-marca: #fff; --marca-suave: #e0efec; --alerta: #9a4a05; --alerta-suave: #fbeede;
   --raio: 10px; --raio-p: 7px; --sombra: 0 1px 2px rgba(16, 36, 33, .08), 0 8px 24px -12px rgba(16, 36, 33, .28);
   --curva: cubic-bezier(.22, 1, .36, 1); --topo: 60px;
@@ -16,14 +16,14 @@ main:is([data-tema="pulso"], [data-tema="satelite"], [data-tema="relevo"]) {
 
 * { box-sizing: border-box; }
 html, body, #root, main { height: 100%; margin: 0; }
-body { font: 14px/1.45 "Instrument Sans", system-ui, sans-serif; overflow: hidden; }
+body { font: 15px/1.5 "Instrument Sans", system-ui, sans-serif; overflow: hidden; }
 main { position: relative; color: var(--tinta); }
 .map { position: absolute !important; inset: 0; }
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
 h2 { font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; }
 h3 { font-size: 14px; font-weight: 600; }
-small, .sub, .fonte { color: var(--sub); font-size: 12px; }
+small, .sub, .fonte { color: var(--sub); font-size: 13px; }
 a { color: var(--marca); }
 :focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -393,6 +393,31 @@ main .map .sugestao.ativo > button, main .map .sugestao > button:hover { backgro
   .frase > p, .frase > .palavras { flex: 0 0 100%; min-width: 0; flex-wrap: wrap; }
   .frase > .mais { align-self: flex-start; }
 }
+.conclusao { margin: 4px 0 10px; font-size: 16px; font-weight: 500; line-height: 1.45; }
+.quando { display: block; font-size: 12px; font-style: italic; }
+.viagem { display: grid; gap: 6px; margin-top: 12px; }
+.resumo .viagem li { display: flex; align-items: baseline; gap: 10px; padding: 12px 14px; border: 0; border-radius: var(--raio); background: var(--marca-suave); animation: none; }
+.resumo .viagem li[data-tom="atencao"] { background: var(--alerta-suave); }
+.viagem strong { font-size: 30px; line-height: 1; white-space: nowrap; }
+.trabalho { width: 100%; margin-top: 12px; padding: 12px; font-weight: 600; color: var(--marca); border: 1px dashed var(--marca); }
+.bloco { border-bottom: 1px solid var(--fio); padding: 10px 0; }
+.bloco > summary { cursor: pointer; font-weight: 600; }
+.perguntas-inicio { width: min(520px, calc(100% - 24px)); overflow: visible; }
+.perguntas-inicio h2 { margin: 2px 0 12px; font-size: 24px; }
+.perguntas-inicio .busca { display: block; width: 100%; margin: 12px 0; }
+.escolhas { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.escolhas button { padding: 10px 16px; border: 1px solid var(--fio); border-radius: 24px; font-weight: 600; }
+.escolhas button[aria-pressed="true"] { background: var(--marca); color: var(--sobre-marca); border-color: var(--marca); }
+.perguntas-inicio .proximo { background: var(--marca); color: var(--sobre-marca); border-color: var(--marca); }
+.vista { display: none; }
+@media (max-width: 860px) {
+  .vista { display: block; position: absolute; z-index: 8; left: 50%; bottom: 14px; translate: -50% 0; padding: 12px 22px; font-weight: 600; background: var(--tinta); color: var(--papel); border-radius: 30px; box-shadow: var(--sombra); }
+  main[data-vista="lista"] .trajeto { top: calc(var(--topo) + 8px); bottom: 70px; overflow-y: auto; z-index: 7; }
+  main[data-vista="lista"] .trajeto ol { display: grid; overflow: visible; }
+  main[data-vista="lista"] .frase, main[data-vista="lista"] .sugestao { display: none; }
+  main[data-vista="mapa"] .trajeto { display: none; }
+}
+
 @keyframes passo { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @keyframes balanca { to { transform: translateY(1.5px); } }
 @keyframes corre { to { stroke-dashoffset: -8; } }

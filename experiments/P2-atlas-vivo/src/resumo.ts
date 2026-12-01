@@ -13,6 +13,8 @@ export interface Item {
   curto: string;
   tom: Tom;
   detalhe: string;
+  /** de quando é o dado */
+  data?: string;
 }
 
 export interface Entrada {
@@ -37,6 +39,9 @@ export interface Entrada {
 const n = (v: number) => v.toLocaleString("pt-BR");
 const pct = (v: number) => `${Math.abs(Math.round(v))}%`;
 
+// o cálculo é entre áreas: dentro da mesma área daria zero
+const tempo = (m: number) => (m < 5 ? "menos de 5 min" : `${m} min`);
+
 function servico(id: string, um: string, minutos: number | null | undefined, limite: number): Item {
   const nome = `${um[0].toUpperCase()}${um.slice(1)}`;
   const base = { id, grupo: "Dia a dia" as const, rotulo: `${nome} a pé` };
@@ -54,7 +59,7 @@ export function resumir(e: Entrada): Item[] {
     const base = { id: `destino${k}`, grupo: "Deslocamento" as const, rotulo: `Até ${d.nome}` };
     itens.push(d.minutos === null
       ? { ...base, tom: "atencao", frase: `Mais de 1 hora até ${d.nome}`, curto: "mais de 1 h", detalhe: "Transporte público, horários programados." }
-      : { ...base, tom: d.minutos <= 45 ? "bom" : "atencao", frase: `${d.minutos} min até ${d.nome}`, curto: `${d.minutos} min`, detalhe: "Transporte público, saída às 8h, horários programados." });
+      : { ...base, tom: d.minutos <= 45 ? "bom" : "atencao", frase: `${tempo(d.minutos)} até ${d.nome}`, curto: tempo(d.minutos), detalhe: "Transporte público, saída às 8h, calculado entre áreas de 0,7 km²." });
   });
   const m = Math.round(e.estacao.metros / 10) * 10;
   const distancia = m < 1000 ? `${m} m` : `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`;
@@ -103,5 +108,9 @@ export function resumir(e: Entrada): Item[] {
       detalhe: `${Math.abs(dif) < 5 ? "Perto da" : `${pct(dif)} ${dif > 0 ? "acima" : "abaixo"} da`} mediana da cidade. Vendas de ${v.ano}; não é aluguel.`,
     });
   }
-  return itens;
+  const datas: Record<string, string> = {
+    estacao: "transporte de nov/2026", mercado: "mapa de nov/2026", farmacia: "mapa de nov/2026",
+    agua: "mapeamento de 2019", ocorrencias: "dados até set/2026", preco: "vendas de 2025",
+  };
+  return itens.map((i) => ({ ...i, data: i.id.startsWith("destino") ? "horários de nov/2026" : datas[i.id] }));
 }
