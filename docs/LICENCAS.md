@@ -51,3 +51,5 @@ O critério exigia nenhuma fonte do MVP pendente. SSP-SP, SPTrans e IBGE estão 
 |---|---|---|
 | OpenStreetMap | Hospedagem, restaurantes, pontos do roteiro | ODbL, atribuição |
 | Wikimedia Commons (API) | Fotos consultadas ao vivo | Licença por foto, mostrada com autor e data. A consulta envia coordenadas arredondadas da região ao serviço |
+| Open-Meteo (ERA5, CAMS) | Chuva e PM2,5 mensais | CC BY 4.0; API gratuita só para uso não comercial |
+| OSM amenity=police | Unidades policiais no mapa | ODbL |

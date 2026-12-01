@@ -1,3 +1,5 @@
+import { NoMapa } from "./NoMapa";
+import type { Tipo3d } from "./mapa3d";
 import { arquivoUnico, fonte, parado as reduzido } from "./fonte";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Busca, enderecos, rotulo } from "./CampoBusca";
@@ -150,6 +152,20 @@ export function App() {
   const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
   const [tutorial, setTutorial] = useState(false);
   const [dadosAbertos, setDadosAbertos] = useState(false);
+  const [icones3d, setIcones3d] = useState<Set<Tipo3d>>(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem("urbo.pontos") ?? '["delegacia","metro"]') as Tipo3d[]);
+    } catch {
+      return new Set<Tipo3d>(["delegacia", "metro"]);
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("urbo.pontos", JSON.stringify([...icones3d]));
+    } catch {
+      // navegação privada
+    }
+  }, [icones3d]);
   const [hospedando, setHospedando] = useState(() => decodificar(location.hash).length > 0);
   const [mapaStay, setMapaStay] = useState<MapaStay | null>(null);
   const [exigindo, setExigindo] = useState(false);
@@ -460,7 +476,7 @@ export function App() {
         imoveis={mapaImoveis} tematico={modo === "seguranca" || modo === "ambiente" || modo === "imoveis" || modo === "morar"}
         fluxo={modo === "mobilidade"}
         onDistrito={(id) => { setEscolhidos((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old.slice(-2), id])); setGaveta("imoveis"); }}
-        stay={mapaStay} sugestoes={mapaStay ? null : marcadas} destaque={destaque} onDestaque={setDestaque}
+        pontos={icones3d} stay={mapaStay} sugestoes={mapaStay ? null : marcadas} destaque={destaque} onDestaque={setDestaque}
         onMover={(tipo, i, lng, lat) => {
           if (tipo === "destino") {
             setDestinos((old) => old.map((d, k) => (k === i ? { nome: `Destino ${i + 1}`, ponto: [lng, lat] } : d)));
@@ -832,7 +848,11 @@ export function App() {
           {vista === "lista" ? "Ver o mapa" : "Ver a lista"}
         </button>
       )}
-      {dadosAbertos && seg && <PainelDados seg={seg} areas={areas} alag={alag} onClose={() => setDadosAbertos(false)} />}
+      {dadosAbertos && seg && <PainelDados onMes={(i) => {
+        setDadosAbertos(false);
+        trocarModo("seguranca");
+        setPeriodo({ fim: i, tamanho: 1 });
+      }} seg={seg} areas={areas} alag={alag} onClose={() => setDadosAbertos(false)} />}
       {hospedando && data && base && (
         <Hospedar onMapa={setMapaStay} data={data} base={base} alagaveis={alagaveis} onClose={() => setHospedando(false)}
           bairro={(lng, lat) => (poligonos ? contendo(poligonos.distritos, lng, lat)?.nome : undefined)}
@@ -849,6 +869,7 @@ export function App() {
           <li><i className="m-hotel" /> hospedagem da região escolhida</li>
         </ul>
       )}
+      {!inicio && !soMapa && !hospedando && !dadosAbertos && <NoMapa ligadas={icones3d} onMudar={setIcones3d} />}
       {tutorial && (
         <Tutorial onClose={() => setTutorial(false)} onCena={(cena) => {
           setSoMapa(false);

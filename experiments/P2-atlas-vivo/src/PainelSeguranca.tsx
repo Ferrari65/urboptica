@@ -1,3 +1,4 @@
+import { Calor } from "./Calor";
 import { Grafico } from "./Grafico";
 import { BlocoCelulares } from "./BlocoCelulares";
 import { Numero } from "./Numero";
@@ -73,7 +74,7 @@ export function PainelSeguranca(p: Props) {
         <h2>{nomeDa(alvos[0])}</h2>
         <strong><Numero valor={principal.atual} /></strong>
         <small>
-          registros de {mes(dados.meses[periodo.fim - periodo.tamanho + 1])} a {mes(dados.meses[periodo.fim])} ·{" "}
+          registros de {periodo.tamanho > 1 && `${mes(dados.meses[periodo.fim - periodo.tamanho + 1])} a `}{mes(dados.meses[periodo.fim])} ·{" "}
           {pct(variacao(principal.atual, principal.anterior))} sobre o ano anterior
         </small>
       </div>
@@ -100,7 +101,7 @@ export function PainelSeguranca(p: Props) {
       <div className="filtros">
         <label>Período
           <select value={periodo.tamanho} onChange={(e) => p.onPeriodo({ ...periodo, tamanho: Number(e.target.value) })}>
-            {[3, 6, 12].filter((t) => t <= periodo.fim + 1).map((t) => <option key={t} value={t}>{t} meses</option>)}
+            {[1, 3, 6, 12].filter((t) => t <= periodo.fim + 1).map((t) => <option key={t} value={t}>{t} {t === 1 ? "mês" : "meses"}</option>)}
           </select>
         </label>
         <label>Até
@@ -183,6 +184,11 @@ export function PainelSeguranca(p: Props) {
 
       </details>
 
+      <details className="recolhe" open={cheia || undefined}>
+        <summary>Mapa de calor: categoria por mês</summary>
+        <p className="sub">Cidade inteira. Clique num mês: o mapa mostra só aquele mês. A cor compara os meses de cada linha.</p>
+        <Calor seg={dados} marcado={periodo.tamanho === 1 ? periodo.fim : null} onMes={(i) => p.onPeriodo(periodo.tamanho === 1 && periodo.fim === i ? { fim: dados.meses.length - 1, tamanho: 12 } : { fim: i, tamanho: 1 })} />
+      </details>
       <BlocoCelulares area={alvos[0]} nome={nomeDa(alvos[0])} />
 
       {fora.length > 0 && <p className="aviso">Fora desta soma, por privacidade ou falta de série: {fora.join(", ")}.</p>}

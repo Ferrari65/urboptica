@@ -1,3 +1,4 @@
+import { aplicar3d, pontos3d, type Tipo3d } from "./mapa3d";
 import type { MapaStay } from "./Hospedar";
 import { fonte, parado as reduced } from "./fonte";
 import { fundoClaro, inundacao, rampa } from "./cores";
@@ -56,6 +57,8 @@ interface MapProps {
   onMover: (tipo: "lugar" | "destino", indice: number, lng: number, lat: number) => void;
   /** regiões, roteiro e hospedagens do modo Hospedar */
   stay: MapaStay | null;
+  /** pontos em perspectiva ligados pela pessoa */
+  pontos: Set<Tipo3d>;
   /** muda para voltar à visão inicial */
   restaurar: number;
   onPick: (lng: number, lat: number) => void;
@@ -94,7 +97,7 @@ function dica(titulo: string, detalhe: string): HTMLElement {
 }
 
 export function MapView(props: MapProps) {
-  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente, imoveis, tematico, fluxo, sugestoes, destaque, stay } = props;
+  const { data, theme, familia, trilhos, pois, visiveis, places, destinos, notas, alcance, entorno, minuto, seguranca, raio, foco, opacidade, restaurar, ambiente, imoveis, tematico, fluxo, sugestoes, destaque, stay, pontos } = props;
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const latest = useRef(props);
@@ -507,6 +510,22 @@ export function MapView(props: MapProps) {
     map.setLayerZoomRange("hab-pin", tematico ? 13 : 11, 24);
     map.setLayerZoomRange("hab-rail-name", tematico ? 13 : 10, 24);
   }, [ready, tematico, theme]);
+
+  const criadas3d = useRef(new Set<Tipo3d>());
+  const dica3d = useRef<maplibregl.Popup | null>(null);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    dica3d.current ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 34, className: "dica" });
+    aplicar3d(map, pontos, criadas3d.current, (nome, tipo, onde) => {
+      if (!onde) return void dica3d.current!.remove();
+      const el = document.createElement("div");
+      el.append(Object.assign(document.createElement("b"), { textContent: nome }), Object.assign(document.createElement("span"), { textContent: pontos3d[tipo].nome }));
+      dica3d.current!.setLngLat(onde).setDOMContent(el).addTo(map);
+    });
+    // os símbolos antigos de estação dariam em dobro
+    if (map.getLayer("hab-pin")) map.setLayoutProperty("hab-pin", "visibility", pontos.has("metro") ? "none" : "visible");
+  }, [ready, pontos]);
 
   // hospedagem: regiões numeradas, lugares do roteiro e hospedagens da região escolhida
   const regioesStay = useRef(new Map<string, HTMLElement>());

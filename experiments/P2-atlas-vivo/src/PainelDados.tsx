@@ -1,4 +1,5 @@
 /** Tela de dados: a cidade em números, sem o mapa disputando espaço. */
+import { Calor } from "./Calor";
 import { useEffect, useState } from "react";
 import type { Alagamentos } from "./PainelAmbiente";
 import { porAno, type Celulares } from "./celulares";
@@ -8,8 +9,8 @@ import type { Distrito, Serie } from "./imoveis";
 import type { Area } from "./PainelSeguranca";
 import { serieSomada, taxa, totalizar, variacao, type Seguranca } from "./seguranca";
 
-type Aba = "seguranca" | "imoveis" | "alagamento";
-interface Props { seg: Seguranca; areas: Map<string, Area>; alag: Alagamentos | null; onClose: () => void }
+type Aba = "seguranca" | "imoveis" | "alagamento" | "ar";
+interface Props { seg: Seguranca; areas: Map<string, Area>; alag: Alagamentos | null; onClose: () => void; onMes: (i: number) => void }
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -74,16 +75,18 @@ function Ranking({ titulo, coluna, extra, linhas, formato = n }: { titulo: strin
   );
 }
 
-export function PainelDados({ seg, areas, alag, onClose }: Props) {
+export function PainelDados({ seg, areas, alag, onClose, onMes }: Props) {
   const [aba, setAba] = useState<Aba>("seguranca");
   const [precos, setPrecos] = useState<{ cidade: Serie; ultimo: string } | null>(null);
   const [distritos, setDistritos] = useState<Distrito[]>([]);
   const [cel, setCel] = useState<Celulares | null>(null);
+  const [clima, setClima] = useState<{ ate: string; chuva_mm: Record<string, number>; pm25: Record<string, number> } | null>(null);
   useEffect(() => {
     const json = <T,>(f: string) => fetch(fonte(f)).then((r) => r.json() as Promise<T>);
     json<{ cidade: Serie; ultimo: string }>("imoveis.json").then(setPrecos).catch(() => undefined);
     json<{ features: { properties: Distrito }[] }>("distritos.geojson").then((g) => setDistritos(g.features.map((f) => f.properties))).catch(() => undefined);
     json<Celulares>("celulares.json").then(setCel).catch(() => undefined);
+    json<{ ate: string; chuva_mm: Record<string, number>; pm25: Record<string, number> }>("clima.json").then(setClima).catch(() => undefined);
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", esc);
     return () => removeEventListener("keydown", esc);
@@ -112,7 +115,7 @@ export function PainelDados({ seg, areas, alag, onClose }: Props) {
       <header className="dados-topo">
         <h2>Dados da cidade</h2>
         <nav aria-label="Assunto">
-          {([["seguranca", "Segurança"], ["imoveis", "Imóveis"], ["alagamento", "Alagamentos"]] as const).map(([id, nome]) => (
+          {([["seguranca", "Segurança"], ["imoveis", "Imóveis"], ["alagamento", "Chuva e alagamento"], ["ar", "Ar"]] as const).map(([id, nome]) => (
             <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)}>{nome}</button>
           ))}
         </nav>
@@ -135,6 +138,11 @@ export function PainelDados({ seg, areas, alag, onClose }: Props) {
               <section className="cartao-dados"><Grafico titulo="Celulares furtados (boletins; 2026 até outubro)" tipo="colunas" rotulos={celulares.map((a) => String(a.ano))} parcial={celulares.length - 1} series={[{ nome: "Furtos", valores: celulares.map((a) => a.furto) }]} /></section>
             </>
           )}
+          <section className="cartao-dados largo">
+            <h3>Quando cada tipo de ocorrência pesa mais</h3>
+            <p className="sub">Últimos 12 meses, cidade inteira. Clique num mês para ver o mapa daquele mês. A cor compara os meses de cada linha.</p>
+            <Calor seg={seg} marcado={null} onMes={onMes} />
+          </section>
           <Ranking titulo={`Furtos e roubos por área de delegacia, 12 meses até ${ate}`} coluna="Registros" extra="Por 100 mil moradores"
             linhas={[...areas].map(([id, a]) => {
               const t = totalizar(seg, id, ["furto", "roubo"], periodo);
@@ -191,7 +199,37 @@ export function PainelDados({ seg, areas, alag, onClose }: Props) {
               <Grafico titulo="Pontos de alagamento por ano" tipo="colunas" rotulos={lista} series={[{ nome: "Registros", valores: lista.map((a) => alag.anos[a]) }]}
                 parcial={lista.length - 1} referencia={{ valor: media, nome: `média ${n(media)}` }} marcado={lista.indexOf(atual)} />
             </section>
+            {clima && ["2025", "2026"].map((a) => (
+              <section key={a} className="cartao-dados">
+                <Grafico titulo={`Chuva estimada por mês, ${a} (mm)`} tipo="colunas" rotulos={MESES}
+                  series={[{ nome: "mm", valores: MESES.map((_, i) => clima.chuva_mm[`${a}-${String(i + 1).padStart(2, "0")}`] ?? null) }]}
+                  parcial={a === clima.ate.slice(0, 4) ? Number(clima.ate.slice(5, 7)) - 1 : undefined}
+                  marcado={a === clima.ate.slice(0, 4) ? Number(clima.ate.slice(5, 7)) - 1 : 0} />
+              </section>
+            ))}
+            {clima && <p className="ressalva">Chuva: reanálise ERA5 via Open-Meteo (CC BY 4.0), estimativa de modelo para o centro da cidade até {clima.ate.split("-").reverse().join("/")}. Não é leitura de pluviômetro.</p>}
             <p className="ressalva">CGE. Depende de quanto choveu e de onde se observa. Rua sem registro não está livre de alagamento.</p>
+          </div>
+        );
+      })()}
+
+      {aba === "ar" && clima && (() => {
+        const meses = Object.keys(clima.pm25);
+        const ultimos = meses.slice(-12);
+        const media = ultimos.reduce((x, m) => x + clima.pm25[m], 0) / ultimos.length;
+        const anos = [...new Set(meses.map((m) => m.slice(0, 4)))].slice(-2).reverse();
+        return (
+          <div className="grade" key={aba}>
+            <ul className="kpis">
+              <Kpi rotulo="PM2,5 médio, 12 meses" valor={`${media.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} µg/m³`} nota="estimativa de modelo" />
+              <Kpi rotulo="Referência anual da OMS" valor="5 µg/m³" nota="diretriz de 2021" />
+            </ul>
+            <section className="cartao-dados largo">
+              <Grafico titulo="Partículas finas (PM2,5) por mês, µg/m³" tipo="linhas" rotulos={MESES}
+                series={anos.map((a, k) => ({ nome: a, apoio: k > 0, valores: MESES.map((_, i) => clima.pm25[`${a}-${String(i + 1).padStart(2, "0")}`] ?? null) }))}
+                marcado={Number(clima.ate.slice(5, 7)) - 1} referencia={{ valor: 5, nome: "OMS 5" }} />
+            </section>
+            <p className="ressalva">Modelo atmosférico CAMS via Open-Meteo (CC BY 4.0), um ponto no centro: não mostra diferença entre bairros e não é medição da CETESB.</p>
           </div>
         );
       })()}

@@ -46,3 +46,14 @@ Recomendo 2 para Hospedar e 1 para a tela de Dados.
 ## Capas e tempo a pé (01/12/2026)
 
 Pesquisa no Wikimedia Commons em 16 estações com mais hospedagens (até 200 arquivos por estação): só Trianon-Masp (14), São Joaquim (11) e São Bento (1) tinham foto de 2026, e quase todas de eventos ou pessoas. Escolhidas à mão 12 capas em `src/capas.json`, com autor, data e licença: uma de 2026 (São Bento), as demais de 2024 e 2025. Brigadeiro e outras estações sem foto adequada usam a regra automática ou ficam sem capa. Tempo a pé pelas ruas na matriz, até 2 km. Não feito: imagens de rua (Mapillary pede chave) e tempos em outros horários.
+
+## Rodada de 01/12/2026 (tarde)
+
+- Ícones em perspectiva, que se ligam e desligam: 358 unidades policiais do OSM (só 30 com nome de delegacia; o resto inclui bases da PM e guardas), estações, pontos de ônibus e restaurantes. Agrupados com contagem quando muitos.
+- Filtro cruzado: clicar num mês da matriz de calor muda o mapa e o painel de segurança para aquele mês.
+- Chuva por mês (ERA5) e PM2,5 (CAMS), via Open-Meteo, até 25/11/2026: estimativas de modelo para um ponto no centro, não medição. O serviço gratuito é para uso não comercial.
+- Pedido em frase no modo Hospedar, pelo modelo local granite4.1:8b no Ollama: só escolhe itens de listas fechadas; testado com 12 s de resposta, ignorou corretamente "Torre Eiffel".
+- Painel lateral redimensionável no computador.
+- Medição: página carrega 16 arquivos e 10,1 MB de dados (tempos.bin 4,2; locais.json 2,1; pois 1,4). Arquivo HTML abre em 2,7 s com rede de 1,5 Mbit/s simulada.
+
+Não feito: painéis arrastáveis e encaixáveis, imagem de rua, preço de diária, trânsito, obras, eventos, vegetação e calor de superfície, PMTiles, novas skills.

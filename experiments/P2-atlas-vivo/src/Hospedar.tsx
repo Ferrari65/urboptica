@@ -1,4 +1,5 @@
 /** Onde se hospedar: roteiro, regiões ordenadas com foto, matriz de tempos e o porquê de cada uma. */
+import { entender } from "./viagem.ts";
 import { useEffect, useMemo, useState } from "react";
 import { Busca, rotulo } from "./CampoBusca";
 import type { Dados } from "./data";
@@ -44,6 +45,8 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose, 
   });
   const [noMapa, setNoMapa] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [frase, setFrase] = useState("");
+  const [entendido, setEntendido] = useState("");
   const [pesos, setPesos] = useState<PesosStay>(pesosStay);
   const [foraDeInundacao, setFora] = useState(false);
   const [maximo, setMaximo] = useState(45);
@@ -108,6 +111,19 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose, 
   }, [noMapa, arq, melhores.map((r) => r.id).join(), foco?.id, lista]);
   useEffect(() => () => onMapa(null), []);
 
+  const pedir = () => {
+    if (!arq || !frase.trim()) return;
+    setEntendido("Lendo o pedido no modelo deste computador. Pode levar um minuto.");
+    entender(frase, arq.roteiro.map((p) => p.nome))
+      .then((pedido) => {
+        if (!pedido) return setEntendido("Não consegui entender. Escolha os lugares abaixo.");
+        if (pedido.lugares.length) setParadas(arq.roteiro.filter((p) => pedido.lugares.includes(p.nome)));
+        setPesos(pedido.pesos);
+        setFora(pedido.foraDeInundacao);
+        setEntendido(`Entendi: ${pedido.lugares.join(", ") || "nenhum lugar da lista"}${pedido.pesos.registros ? "; preferir menos furtos" : ""}${pedido.foraDeInundacao ? "; fora de inundação" : ""}.${pedido.ignorados.length ? ` Não conheço: ${pedido.ignorados.join(", ")}.` : ""} Confira abaixo.`);
+      })
+      .catch(() => setEntendido("O modelo local (Ollama) não respondeu. Escolha os lugares abaixo."));
+  };
   const compartilhar = () => {
     const link = `${location.href.split("#")[0]}#${codificar(lista)}`;
     navigator.clipboard.writeText(link).then(() => setAviso("Link copiado. Funciona onde este site estiver rodando.")).catch(() => setAviso(link));
@@ -163,6 +179,11 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose, 
       {arq && (
         <div className="stay-corpo">
           <aside className="stay-roteiro">
+            <h3>Conte sua viagem</h3>
+            <textarea className="frase-viagem" rows={3} value={frase} onChange={(e) => setFrase(e.target.value)} aria-label="Descreva sua viagem"
+              placeholder="Quero ver o MASP e a Liberdade, gosto de restaurantes e prefiro menos furtos." />
+            <div className="botoes"><button type="button" disabled={!frase.trim()} onClick={pedir}>Preencher para mim</button></div>
+            {entendido && <p className="sub" role="status">{entendido}</p>}
             <h3>O que você quer visitar?</h3>
             <div className="escolhas">
               {[...arq.roteiro, ...lista.filter((p) => !arq.roteiro.some((x) => x.nome === p.nome))].map((p) => (
