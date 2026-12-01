@@ -873,3 +873,16 @@ main[data-tema="claro"] .explica .proximo { background: var(--sinal); border-col
 /* meia largura: o desenho de 340 é ampliado, então o texto do eixo encolhe na mesma proporção */
 main .dados .cartao-dados:not(.largo) .grafico2 text { font-size: 7px; }
 main .dados .cartao-dados:not(.largo) .grafico2 svg { max-height: 340px; }
+/* alfinete numerado: círculo de tinta com ponta, mais forte que a regra de cantos retos */
+main[data-tema="claro"] .map .sugestao > button { border-radius: 50% !important; width: 30px; height: 30px; font-size: 14px; }
+main[data-tema="claro"] .sugestao > button::after { border-top-color: var(--tinta); translate: -50% 1px; }
+/* telas médias: duas linhas de quatro, só nome e preço */
+@media (min-width: 861px) and (max-width: 1199px) {
+  .trajeto ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .trajeto ol ul { display: none; }
+  .trajeto ol > li > button { padding: 6px 8px; }
+}
+main[data-tema="claro"] .map .sugestao > button:hover, main[data-tema="claro"] .map .sugestao.ativo > button { background: var(--sinal) !important; color: #fff !important; border-color: var(--tinta) !important; opacity: 1; }
+main[data-tema="claro"] .sugestao .cartao { border: 2px solid var(--tinta); border-radius: 0; box-shadow: 4px 4px 0 rgba(13, 13, 13, .18); }
+main[data-tema="claro"] .sugestao .cartao b { font-family: "Archivo", sans-serif; font-stretch: 75%; font-size: 17px; }
+main[data-tema="claro"] .sugestao .cartao small { color: var(--sinal); }

@@ -71,3 +71,7 @@ Escolha: **A** como identidade do produto (mais legível, mais reconhecível, fu
 ## Diagrama aplicado (01/12/2026)
 
 Direção A virou o tema padrão ("Diagrama"): Archivo condensada nos títulos e números, papel #f6f7f5 e tinta #0d0d0d, traço de 2–3 px no lugar de sombra, cantos retos, laranja #ff4f00 só para o que está ativo, linhas de metrô com casco de papel e estações como anéis de tinta. O tema escuro continua disponível em Aparência. Ainda fora da identidade: cubos 3D de pontos (vermelho e azul), cores da matriz de tempos e da grade horária, e a legenda do celular.
+
+## Revisão final do Diagrama (01/12/2026)
+
+Alfinetes numerados redondos com ponta, laranja quando apontados, cartão com traço; oito áreas em uma linha acima de 1200 px e em duas linhas de quatro entre 861 e 1199 px; eixos proporcionais nos gráficos de meia largura; passeio guiado com destaque reto. Conferido em 1440, 1100 e 390 px, sem rolagem lateral. Não conferido: leitor de tela e alto contraste sobre o Diagrama.
