@@ -34,6 +34,8 @@ export function Mobilidade({ data, base, onEstacao }: { data: Dados; base: Base;
       // estação fora do município não tem área de origem própria na matriz
       const c = base.porH3.get(origem)!;
       if (metros([lng, lat], [c.lng, c.lat]) > 900) return [];
+      // área sem linha na matriz de tempos: sem dado, não alcance zero
+      if (!base.tempos!.indice.has(origem)) return [];
       let n = 0;
       for (const c of base.celulas) {
         const m = minutosEntre(base, origem, c.h3);
@@ -48,7 +50,6 @@ export function Mobilidade({ data, base, onEstacao }: { data: Dados; base: Base;
   const madrugada = grade.onibus.partidas_por_hora[3];
   const linhas = Object.entries(grade.trilho);
   const melhores = alcance.slice(0, 12);
-  const piores = alcance.slice(-5).reverse();
 
   return (
     <div className="grade">
@@ -102,7 +103,6 @@ export function Mobilidade({ data, base, onEstacao }: { data: Dados; base: Base;
               </li>
             ))}
           </ol>
-          <p className="sub">Menos alcance: {piores.map((e) => `${e.nome} (${Math.round(e.parte)}%)`).join(", ")}.</p>
         </section>
       )}
       <p className="ressalva">{grade.fonte}. Não há posição de veículo em tempo real: exige a chave da API Olho Vivo da SPTrans, ainda não cadastrada.</p>

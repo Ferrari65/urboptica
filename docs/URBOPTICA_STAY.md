@@ -64,3 +64,7 @@ Não feito: painéis arrastáveis e encaixáveis, imagem de rua, preço de diár
 - Aba Mobilidade na tela Dados: intervalo programado por linha e hora (GTFS, dia útil), partidas de ônibus por hora, alcance de cada estação em 20, 30 ou 45 min. Tudo é grade programada.
 - Legenda e caixa "No mapa" arrastáveis no computador (duplo clique na alça volta ao lugar).
 - Tempo real de ônibus depende da chave Olho Vivo da SPTrans; metrô e CPTM não têm posição de trem aberta.
+
+## Pendência aberta
+
+Na aba Mobilidade, estações como Jurubatuba, Granja Julieta e Villa Lobos-Jaguaré alcançam 0% da cidade em 30 min pela matriz R5, o que é improvável. A lista dos de menor alcance foi retirada até investigar a matriz ou a escolha da área de origem.
