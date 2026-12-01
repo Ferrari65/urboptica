@@ -175,7 +175,7 @@ export function MapView(props: MapProps) {
       map.addLayer({ id: "hab-dp", type: "fill", source: "hab-dp", layout: { visibility: "none" },
         paint: { "fill-opacity": 0.7, "fill-color": "#334", "fill-color-transition": { duration: 600 } } }, first);
       map.addLayer({ id: "hab-dp-borda", type: "line", source: "hab-dp", layout: { visibility: "none" },
-        paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.6 } });
+        paint: { "line-color": "#0b1220", "line-width": 1.2, "line-opacity": 0.9 } });
       map.addLayer({ id: "hab-sub", type: "fill", source: "hab-sub", paint: { "fill-opacity": 0.8 } }, first);
       map.addLayer({ id: "hab-sub-borda", type: "line", source: "hab-sub", paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.6 } });
       map.addLayer({ id: "hab-susc", type: "fill", source: "hab-susc", paint: { "fill-opacity": 0.6,
@@ -186,7 +186,7 @@ export function MapView(props: MapProps) {
       map.addLayer({ id: "hab-dist", type: "fill", source: "hab-dist", layout: { visibility: "none" },
         paint: { "fill-opacity": 0.85, "fill-color-transition": { duration: 700 } } }, first);
       map.addLayer({ id: "hab-dist-sem", type: "fill", source: "hab-dist", layout: { visibility: "none" }, paint: { "fill-pattern": "hachura-cinza" } }, first);
-      map.addLayer({ id: "hab-dist-borda", type: "line", source: "hab-dist", layout: { visibility: "none" }, paint: { "line-color": "#060b16", "line-width": 1.2 } });
+      map.addLayer({ id: "hab-dist-borda", type: "line", source: "hab-dist", layout: { visibility: "none" }, paint: { "line-color": "#0b1220", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.8, 13, 2] } });
       map.addLayer({ id: "hab-sel", type: "line", source: "hab-dist", filter: ["in", ["get", "id"], ["literal", []]],
         paint: { "line-color": "#ffd166", "line-width": 3 } });
       map.addLayer({ id: "hab-city", type: "line", source: "hab-city", paint: { "line-width": 1.4, "line-opacity": 0.6 } });
@@ -315,7 +315,7 @@ export function MapView(props: MapProps) {
     });
     map.setPaintProperty("hab-dp", "fill-color", (pares.length ? ["match", ["get", "id"], ...pares, "#3a4256"] : "#3a4256") as unknown as Expr);
     const sel = ["in", ["get", "id"], ["literal", seguranca.selecionadas]];
-    map.setPaintProperty("hab-dp-borda", "line-width", ["case", sel, 4, 0.8] as unknown as Expr);
+    map.setPaintProperty("hab-dp-borda", "line-width", ["case", sel, 4, 1.2] as unknown as Expr);
     const comValor = [...seguranca.valores.entries()];
     const curto = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : Math.round(v).toLocaleString("pt-BR"));
     if (comValor.length) {
@@ -372,8 +372,8 @@ export function MapView(props: MapProps) {
     const map = mapRef.current;
     if (!ready || !map) return;
     map.setPaintProperty("hab-score", "fill-extrusion-opacity", 0.7 * opacidade);
-    map.setPaintProperty("hab-dp", "fill-opacity", 0.78 * opacidade);
-    map.setPaintProperty("hab-dist", "fill-opacity", 0.85 * opacidade);
+    map.setPaintProperty("hab-dp", "fill-opacity", 0.66 * opacidade);
+    map.setPaintProperty("hab-dist", "fill-opacity", 0.72 * opacidade);
     map.setPaintProperty("hab-fill", "fill-opacity", 0.6 * opacidade);
     map.setPaintProperty("hab-alcance", "fill-opacity", 0.6 * opacidade);
   }, [ready, opacidade]);
@@ -453,7 +453,7 @@ export function MapView(props: MapProps) {
     map.setPaintProperty(temaAberto, "fill-opacity", 0);
     const t = setTimeout(() => {
       map.setPaintProperty(temaAberto, "fill-opacity-transition", { duration: 1100 });
-      map.setPaintProperty(temaAberto, "fill-opacity", temaAberto === "hab-dp" ? 0.78 : 0.82);
+      map.setPaintProperty(temaAberto, "fill-opacity", temaAberto === "hab-dp" ? 0.66 : 0.72);
     }, 120);
     return () => clearTimeout(t);
   }, [ready, temaAberto]);
@@ -517,15 +517,14 @@ export function MapView(props: MapProps) {
     const map = mapRef.current;
     if (!ready || !map) return;
     dica3d.current ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 34, className: "dica" });
-    aplicar3d(map, pontos, criadas3d.current, (nome, tipo, onde) => {
+    aplicar3d(map, pontos, tematico, criadas3d.current, (nome, tipo, onde) => {
       if (!onde) return void dica3d.current!.remove();
       const el = document.createElement("div");
       el.append(Object.assign(document.createElement("b"), { textContent: nome }), Object.assign(document.createElement("span"), { textContent: pontos3d[tipo].nome }));
       dica3d.current!.setLngLat(onde).setDOMContent(el).addTo(map);
     });
     // os símbolos antigos de estação dariam em dobro
-    if (map.getLayer("hab-pin")) map.setLayoutProperty("hab-pin", "visibility", pontos.has("metro") ? "none" : "visible");
-  }, [ready, pontos]);
+  }, [ready, pontos, tematico]);
 
   // hospedagem: regiões numeradas, lugares do roteiro e hospedagens da região escolhida
   const regioesStay = useRef(new Map<string, HTMLElement>());

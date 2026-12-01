@@ -7,7 +7,7 @@ import { fonte } from "./fonte";
 
 export const pontos3d = {
   delegacia: { nome: "Delegacias e polícia", cor: "#3b82f6", zoom: 10 },
-  metro: { nome: "Estações de metrô e trem", cor: "#e11d48", zoom: 10 },
+  metro: { nome: "Estações de metrô e trem", cor: "#e11d48", zoom: 13 },
   onibus: { nome: "Pontos de ônibus", cor: "#f59e0b", zoom: 13 },
   restaurante: { nome: "Restaurantes", cor: "#10b981", zoom: 13 },
 } as const;
@@ -94,7 +94,7 @@ async function carregar(tipo: Tipo3d): Promise<Feicoes> {
 }
 
 /** liga e desliga as camadas; os dados só são baixados na primeira vez que se ligam */
-export function aplicar3d(map: maplibregl.Map, ligadas: Set<Tipo3d>, criadas: Set<Tipo3d>, aoApontar: (nome: string, tipo: Tipo3d, onde: maplibregl.LngLat | null) => void) {
+export function aplicar3d(map: maplibregl.Map, ligadas: Set<Tipo3d>, tematico: boolean, criadas: Set<Tipo3d>, aoApontar: (nome: string, tipo: Tipo3d, onde: maplibregl.LngLat | null) => void) {
   for (const tipo of tipos3d) {
     const id = `p3d-${tipo}`;
     const ligada = ligadas.has(tipo);
@@ -109,7 +109,7 @@ export function aplicar3d(map: maplibregl.Map, ligadas: Set<Tipo3d>, criadas: Se
         id, type: "symbol", source: id, minzoom,
         layout: {
           "icon-image": id, "icon-anchor": "bottom", "icon-allow-overlap": !agrupa,
-          "icon-size": ["interpolate", ["linear"], ["zoom"], 10, tipo === "metro" ? 0.34 : 0.55, 13, 0.75, 16, 1.15],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.42, 13, 0.7, 16, 1.1],
           "text-field": agrupa ? ["coalesce", ["to-string", ["get", "point_count"]], ""] : "",
           "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 0.2], "text-anchor": "top", "text-optional": true,
         },
@@ -122,6 +122,10 @@ export function aplicar3d(map: maplibregl.Map, ligadas: Set<Tipo3d>, criadas: Se
       map.on("mouseleave", id, () => aoApontar("", tipo, null));
       void carregar(tipo).then((d) => (map.getSource(id) as maplibregl.GeoJSONSource | undefined)?.setData(d)).catch(() => criadas.delete(tipo));
     }
-    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", ligada ? "visible" : "none");
+    if (map.getLayer(id)) {
+      map.setLayoutProperty(id, "visibility", ligada ? "visible" : "none");
+      // com um tema de dados, os pontos viram contexto e não disputam com as cores
+      map.setPaintProperty(id, "icon-opacity", tematico ? 0.4 : 1);
+    }
   }
 }
