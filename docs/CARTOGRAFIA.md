@@ -67,3 +67,7 @@ Protótipos funcionando com dados reais em `experiments/P2-atlas-vivo/direcoes/`
 - **C, Maquete:** distritos em relevo pelo preço, luz de dia, Fraunces, folha com foto real creditada.
 
 Escolha: **A** como identidade do produto (mais legível, mais reconhecível, funciona no celular); **C** como vista especial de Imóveis; **B** descartada como padrão (texto e rótulos do mapa brigam sobre a imagem), mantida como ideia para o modo satélite.
+
+## Diagrama aplicado (01/12/2026)
+
+Direção A virou o tema padrão ("Diagrama"): Archivo condensada nos títulos e números, papel #f6f7f5 e tinta #0d0d0d, traço de 2–3 px no lugar de sombra, cantos retos, laranja #ff4f00 só para o que está ativo, linhas de metrô com casco de papel e estações como anéis de tinta. O tema escuro continua disponível em Aparência. Ainda fora da identidade: cubos 3D de pontos (vermelho e azul), cores da matriz de tempos e da grade horária, e a legenda do celular.

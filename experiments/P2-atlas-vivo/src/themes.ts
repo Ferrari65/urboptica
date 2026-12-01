@@ -31,8 +31,8 @@ export const themes: Record<ThemeId, Theme> = {
     building: "#13203a", label: "#93a8cc", halo: "#060a13", limit: "#3fe0ff", ramp: neon, nota: neon, pitch: 0,
   },
   claro: {
-    nome: "Claro", land: "#f1f1ee", water: "#bfd8e6", green: "#d6e6c8", road: "#ffffff", roadCase: "#d7d7d2",
-    building: "#e3e3de", label: "#3a3a38", halo: "#ffffff", limit: "#111111", ramp: clara,
+    nome: "Diagrama", land: "#eef0ec", water: "#d3dcdf", green: "#e3e8df", road: "#ffffff", roadCase: "#dfe2dc",
+    building: "#e4e6e1", label: "#5f645d", halo: "#eef0ec", limit: "#0d0d0d", ramp: clara,
     nota: ["#f6f1c9", "#d5e59a", "#86bf6a", "#2f8f4e", "#14532d"], pitch: 0,
   },
   maquete: {

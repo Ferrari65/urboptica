@@ -65,7 +65,7 @@ interface MapProps {
 }
 
 const vazio: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
-const RAIL = ["hab-rail-glow", "hab-rail", "hab-rail-name", "hab-pin", "hab-pin-name"];
+const RAIL = ["hab-rail-glow", "hab-rail-casco", "hab-rail", "hab-rail-name", "hab-pin", "hab-pin-name"];
 type Expr = maplibregl.ExpressionSpecification;
 
 function paintBase(map: maplibregl.Map, t: Theme) {
@@ -194,8 +194,10 @@ export function MapView(props: MapProps) {
         paint: { "fill-extrusion-opacity": 0.7, "fill-extrusion-height-transition": { duration: 900 } } });
       map.addLayer({ id: "hab-rail-glow", type: "line", source: "hab-lines", layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": ["get", "cor"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 8, 15, 20], "line-blur": 8, "line-opacity": 0.55 } });
+      map.addLayer({ id: "hab-rail-casco", type: "line", source: "hab-lines", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#eef0ec", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 5, 15, 13] } });
       map.addLayer({ id: "hab-rail", type: "line", source: "hab-lines", layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": ["get", "cor"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 2, 15, 6] } });
+        paint: { "line-color": ["get", "cor"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 2.6, 15, 7] } });
       map.addLayer({ id: "hab-fluxo", type: "line", source: "hab-lines", layout: { visibility: "none" },
         paint: { "line-color": "#ffffff", "line-width": 2, "line-dasharray": [0, 4, 3], "line-opacity": 0.85 } });
       map.addLayer({ id: "hab-rail-name", type: "symbol", source: "hab-lines", minzoom: 10,
@@ -644,9 +646,13 @@ export function MapView(props: MapProps) {
     map.setLayoutProperty("hab-3d", "visibility", t.pitch ? "visible" : "none");
     map.setPaintProperty("hab-city", "line-color", t.limit);
     map.setPaintProperty("hab-rail-glow", "line-opacity", escuro ? 0.35 : 0);
+    map.setPaintProperty("hab-rail-casco", "line-color", t.land);
+    map.setPaintProperty("hab-rail-casco", "line-opacity", escuro ? 0 : 1);
+    // estação como anel: tinta no papel, cor da linha no escuro
+    map.setPaintProperty("hab-pin", "circle-stroke-color", (escuro ? ["get", "cor"] : "#0d0d0d") as unknown as Expr);
     for (const id of ["hab-rail-name", "hab-pin-name"]) {
-      map.setPaintProperty(id, "text-color", escuro ? "#eaf4ff" : "#111111");
-      map.setPaintProperty(id, "text-halo-color", escuro ? "#060b16" : "#ffffff");
+      map.setPaintProperty(id, "text-color", escuro ? "#eaf4ff" : "#0d0d0d");
+      map.setPaintProperty(id, "text-halo-color", escuro ? "#060b16" : "#eef0ec");
     }
     const cores = escuro ? ["#d9ff5c", "#3ddc97", "#22b8e6"] : ["#14532d", "#0e7490", "#4338ca"];
     for (const id of ["hab-iso", "hab-iso-glow"]) map.setPaintProperty(id, "line-color", passo("t", cores, [6, 11]));

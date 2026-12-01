@@ -118,7 +118,7 @@ export function App() {
   const [base, setBase] = useState<Base | null>(null);
   const [pois, setPois] = useState<Pois | null>(null);
   const [erro, setErro] = useState("");
-  const [theme, setTheme] = useState<ThemeId>("pulso");
+  const [theme, setTheme] = useState<ThemeId>("claro");
   const coresTotal = rampa(theme);
   const [familia, setFamilia] = useState<Familia | null>(null);
   const [trilhos, setTrilhos] = useState(true);
@@ -501,7 +501,7 @@ export function App() {
         <h1 className="logo"><button type="button" onClick={() => { setInicio(true); setGaveta(null); }}><span aria-hidden />urbóptica</button></h1>
         <Busca data={data} onEscolher={pick} />
       <nav className="modos" aria-label="O que fazer">
-        <button type="button" aria-pressed={hospedando} aria-haspopup="dialog" onClick={() => { setInicio(false); setDadosAbertos(false); setHospedando(true); }}><span aria-hidden>{icones.cama}</span>Hospedar</button>
+        <button type="button" aria-pressed={hospedando} aria-haspopup="dialog" onClick={() => { setInicio(false); setDadosAbertos(false); trocarModo("explorar"); setHospedando(true); }}><span aria-hidden>{icones.cama}</span>Hospedar</button>
         <button type="button" aria-pressed={modo === "morar" && gaveta !== "lugar"} onClick={() => { setInicio(false); setHospedando(false); trocarModo("morar"); }}><span aria-hidden>{icones.casa}</span>Onde morar</button>
         <button type="button" aria-pressed={gaveta === "lugar"} onClick={() => {
           setInicio(false);
@@ -582,7 +582,7 @@ export function App() {
 
       {inicio && (
         <Inicio salvos={salvos}
-          onHospedar={() => { setInicio(false); setHospedando(true); }}
+          onHospedar={() => { setInicio(false); trocarModo("explorar"); setHospedando(true); }}
           onMorar={() => { setInicio(false); trocarModo("morar"); setPerguntando(true); }}
           onEndereco={() => { setInicio(false); document.getElementById("busca")?.focus(); }}
           onTutorial={() => setTutorial(true)}

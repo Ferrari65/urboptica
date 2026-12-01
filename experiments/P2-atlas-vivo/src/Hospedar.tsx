@@ -31,7 +31,7 @@ interface Props {
   onMapa: (m: MapaStay | null) => void;
 }
 
-const CORES: Record<CriterioStay, string> = { acesso: "#3fe0ff", pior: "#2f7fe0", hoteis: "#b36bff", comida: "#ff8a5c", registros: "#7ee08a" };
+const CORES: Record<CriterioStay, string> = { acesso: "#0d0d0d", pior: "#ff4f00", hoteis: "#2f63a8", comida: "#3f8a50", registros: "#9a9e97" };
 /** classes fixas de tempo, iguais em toda a matriz */
 const classe = (m: number | null) => (m === null ? "fora" : m <= 15 ? "a" : m <= 30 ? "b" : m <= 45 ? "c" : "d");
 

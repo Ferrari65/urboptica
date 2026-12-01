@@ -759,3 +759,91 @@ h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .meios b, .trajeto b,
   .resumo::before { content: "urbóptica — relatório do endereço"; display: block; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #111; font-weight: 700; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ================================================================
+ * DIAGRAMA — identidade padrão (direção A).
+ * Papel e tinta, Archivo condensada nos títulos, traço preto em vez
+ * de sombra, um único sinal laranja para o que está ativo.
+ * ================================================================ */
+main:is([data-tema="claro"], [data-tema="maquete"]) {
+  --papel: #f6f7f5; --fundo: #eceee9; --tinta: #0d0d0d; --sub: #4f534d; --fio: #cfd2cb;
+  --marca: #0d0d0d; --sobre-marca: #f6f7f5; --marca-suave: #e4e6e1; --sinal: #ff4f00;
+  --alerta: #b23a00; --alerta-suave: #fbe7dc; --raio: 0px; --raio-p: 0px; --sombra: none;
+  --titulo: "Archivo", sans-serif; color-scheme: light;
+  font-family: "Archivo", system-ui, sans-serif;
+}
+:root:has(main[data-tema="claro"]) body { background: #eef0ec; }
+main[data-tema="claro"] :is(h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .stay-lista h3, .dados-topo h2, .inicio h2) {
+  font-family: "Archivo", sans-serif; font-stretch: 62%; font-weight: 800; letter-spacing: -.01em;
+}
+main[data-tema="claro"] :is(.destaque strong, .kpi strong) { font-weight: 900; font-size: 60px; line-height: .9; }
+main[data-tema="claro"] .kpi strong { font-size: 52px; }
+main[data-tema="claro"] h2 { font-size: 30px; line-height: .95; }
+main[data-tema="claro"] .gaveta h3 { font-size: 20px; border-bottom: 3px solid var(--tinta); }
+
+/* superfícies: traço de tinta, sem sombra, sem cantos */
+main[data-tema="claro"] :is(.gaveta, .legenda, .temas, .frase, .inicio, .nomapa, .trajeto, .projeto, .explica, .achados, .cartao-dados, .kpi, .m-parada) {
+  border: 2px solid var(--tinta); border-radius: 0; box-shadow: none; background: var(--papel);
+}
+main[data-tema="claro"] :is(button, select, input, .palavra, .escolhas button, .raios button, .botoes button, .acoes button) { border-radius: 0; }
+main[data-tema="claro"] input[type="search"] { background: var(--papel); border: 2px solid var(--tinta); }
+
+/* trilho lateral como coluna de sinalização */
+@media (min-width: 861px) {
+  main[data-tema="claro"] .topo { background: var(--papel); color: var(--tinta); border-right: 3px solid var(--tinta); --sub: #4f534d; --marca-suave: #e4e6e1; --marca: #0d0d0d; --tinta: #0d0d0d; }
+  main[data-tema="claro"] .modos button { color: var(--tinta); font-weight: 600; }
+  main[data-tema="claro"] .modos button[aria-pressed="true"], main[data-tema="claro"] .modos button[aria-expanded="true"] { background: var(--tinta); color: var(--papel); box-shadow: none; }
+  main[data-tema="claro"] .busca input[type="search"] { background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); box-shadow: none; border-radius: 0; }
+  main[data-tema="claro"] .topo nav[aria-label="Páginas"] button.ajuda { color: var(--sinal); font-weight: 800; }
+}
+main[data-tema="claro"] .logo span { border-color: var(--tinta); border-radius: 50%; rotate: none; width: 20px; height: 20px; border-width: 5px; }
+
+/* estados ativos: tinta cheia; foco e seleção: laranja */
+main[data-tema="claro"] :is(.temas button, .dados-topo nav button, .alternar button)[aria-pressed="true"],
+main[data-tema="claro"] .temas button[aria-expanded="true"] { background: var(--tinta); color: var(--papel); box-shadow: none; }
+main[data-tema="claro"] .temas button:hover, main[data-tema="claro"] .dados-topo nav button:hover { color: var(--sinal); }
+main[data-tema="claro"] .palavra[aria-pressed="true"], main[data-tema="claro"] .escolhas button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+main[data-tema="claro"] .inicio > button:first-of-type { background: var(--sinal); color: #fff; border-color: var(--sinal); box-shadow: none; }
+main[data-tema="claro"] .inicio > button:first-of-type b { font-size: 20px; }
+main[data-tema="claro"] :focus-visible { outline-color: var(--sinal); }
+main[data-tema="claro"] .placar [data-tom="bom"], main[data-tema="claro"] .resumo li[data-tom="bom"] > b { background: var(--tinta); color: var(--papel); }
+
+/* tela de dados como página de jornal */
+main[data-tema="claro"] .dados { background: var(--papel); background-image: none; }
+main[data-tema="claro"] .dados-topo { border-bottom: 3px solid var(--tinta); }
+main[data-tema="claro"] .dados-topo nav { background: none; padding: 0; gap: 0; border: 2px solid var(--tinta); }
+main[data-tema="claro"] .kpi { border-width: 3px 0 0; background: none; padding: 12px 0 0; }
+main[data-tema="claro"] .kpi em { background: none; padding: 0; color: var(--tinta); }
+main[data-tema="claro"] .cartao-dados { border-width: 3px 0 0; background: none; padding: 14px 0 0; }
+main[data-tema="claro"] .ranking td.barra i, main[data-tema="claro"] .alcance i { background: var(--tinta); border-radius: 0; }
+main[data-tema="claro"] .ranking tbody tr:hover { background: #fde9df; }
+
+/* gráficos em tinta, com o ponto ativo em laranja */
+main[data-tema="claro"] .grafico2 .coluna { fill: #b9bdb6; }
+main[data-tema="claro"] .grafico2 .coluna.ativa { fill: var(--sinal); }
+main[data-tema="claro"] .grafico2 .serie path { stroke: var(--tinta); }
+main[data-tema="claro"] .grafico2 .serie circle { fill: var(--sinal); stroke: var(--papel); }
+main[data-tema="claro"] .grafico2 .serie.apoio path { stroke: #9a9e97; }
+main[data-tema="claro"] .grafico2 .faixa-foco { fill: var(--sinal); opacity: .1; }
+main[data-tema="claro"] .lendo { background: none; border-left: 4px solid var(--sinal); border-radius: 0; }
+main[data-tema="claro"] .chaves-grafico i { background: var(--tinta); }
+main[data-tema="claro"] .parcelas { border-radius: 0; }
+
+/* marcadores do mapa no mesmo vocabulário */
+main[data-tema="claro"] .map .sugestao > button, main[data-tema="claro"] .m-regiao { background: #fff; color: var(--tinta); border: 3px solid var(--tinta); box-shadow: none; font-family: "Archivo", sans-serif; font-stretch: 75%; }
+main[data-tema="claro"] .map .sugestao.ativo > button, main[data-tema="claro"] .m-regiao.ativo { background: var(--sinal); color: #fff; border-color: var(--tinta); box-shadow: none; }
+main[data-tema="claro"] .m-parada { background: var(--tinta); color: var(--papel); border: 0; }
+main[data-tema="claro"] .alvo { background: var(--sinal); color: #fff; border: 3px solid var(--tinta); box-shadow: none; }
+main[data-tema="claro"] .alvo::before { border-color: var(--sinal); }
+main[data-tema="claro"] .dica .maplibregl-popup-content { background: var(--tinta); color: var(--papel); border-radius: 0; }
+main[data-tema="claro"] .trajeto ol > li > button { border: 2px solid var(--tinta); }
+main[data-tema="claro"] .trajeto b { background: var(--tinta); color: var(--papel); }
+main[data-tema="claro"] .trajeto li[data-ativo="true"] b { background: var(--sinal); }
+main[data-tema="claro"] .trajeto li[data-ativo="true"] button { background: #fde9df; border-color: var(--tinta); }
+main[data-tema="claro"] .nomapa-titulo b, main[data-tema="claro"] .mais b { background: var(--sinal); color: #fff; }
+
+main[data-tema="claro"] :is(.cartao-dados h3, .cartao-dados .grafico2 figcaption) { font-size: 22px; line-height: 1.05; }
+main[data-tema="claro"] .stay-lista h3 { font-size: 34px; }
+main[data-tema="claro"] .ao-lado .stay-lista h3 { font-size: 24px; }
+main[data-tema="claro"] .stay-roteiro h3 { font-size: 22px; }
+main[data-tema="claro"] .stay-lista .posicao { color: var(--sinal); }
