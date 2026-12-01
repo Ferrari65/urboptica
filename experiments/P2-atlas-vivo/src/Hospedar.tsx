@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Busca, rotulo } from "./CampoBusca";
 import type { Dados } from "./data";
+import { entorno, type Entorno } from "./entorno";
+import type { Pois } from "./vizinhanca";
 import { fonte } from "./fonte";
 import { Capa, Galeria } from "./Fotos";
 import { metros } from "./geo.ts";
@@ -111,6 +113,28 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose, 
     navigator.clipboard.writeText(link).then(() => setAviso("Link copiado. Funciona onde este site estiver rodando.")).catch(() => setAviso(link));
   };
 
+  // caminhada pela rede de ruas, só para as regiões à vista; calculada uma vez por região
+  const [aPe, setAPe] = useState<Record<string, Entorno | null>>({});
+  useEffect(() => {
+    let vale = true;
+    void (async () => {
+      const pois = (await fetch(fonte("pois.geojson")).then((r) => r.json())) as Pois;
+      for (const r of melhores) {
+        if (r.id in aPe) continue;
+        const e = await entorno(pois, r.ponto).catch(() => null);
+        if (!vale) return;
+        setAPe((v) => ({ ...v, [r.id]: e }));
+      }
+    })().catch(() => undefined);
+    return () => {
+      vale = false;
+    };
+  }, [melhores.map((r) => r.id).join()]);
+  const caminhando = (regiao: string, ponto: [number, number]) => {
+    const m = aPe[regiao]?.aPe(ponto);
+    return m == null ? null : Math.max(1, Math.round(m / 72));
+  };
+
   const dispersao = todas.filter((r) => r.media !== null).map((r) => ({ id: r.id, x: r.media!, y: r.hoteis }));
   const eficientes = fronteira(dispersao);
   const maxX = Math.max(...dispersao.map((p) => p.x), 1);
@@ -198,7 +222,7 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose, 
           {lista.length > 0 && melhores.length > 0 && (
             <section className="cartao-dados stay-largo">
               <h3>Quanto tempo de cada região até cada lugar</h3>
-              <p className="sub">Minutos de transporte público, saída às 8h, horários programados. Cor mais clara é mais perto.</p>
+              <p className="sub">Número grande: transporte público, saída às 8h, horários programados. Embaixo: a pé pelas ruas, quando dá até 2 km. A cor segue o transporte.</p>
               <div className="rolagem">
                 <table className="matriz">
                   <thead><tr><th scope="col">Região</th>{lista.map((p) => <th key={p.nome} scope="col">{p.nome}</th>)}<th scope="col">Média</th></tr></thead>
@@ -206,7 +230,15 @@ export function Hospedar({ data, base, alagaveis, bairro, onVerNoMapa, onClose, 
                     {melhores.map((r) => (
                       <tr key={r.id} data-aberta={foco?.id === r.id} onClick={() => setAberta(r.id)}>
                         <th scope="row">{r.nome}</th>
-                        {r.tempos.map((m, k) => <td key={k} data-c={classe(m)}>{m === null ? "+60" : m < 5 ? "<5" : m}</td>)}
+                        {r.tempos.map((m, k) => {
+                          const pe = caminhando(r.id, lista[k].ponto);
+                          return (
+                            <td key={k} data-c={classe(m)}>
+                              {m === null ? "+60" : m < 5 ? "<5" : m}
+                              {pe !== null && <small>{pe} a pé</small>}
+                            </td>
+                          );
+                        })}
                         <td className="media">{Math.round(r.media!)}</td>
                       </tr>
                     ))}

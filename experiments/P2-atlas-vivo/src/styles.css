@@ -652,6 +652,7 @@ h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .meios b, .trajeto b,
   .ao-lado .stay-roteiro, .legenda-stay { display: none; }
 }
 
+.matriz td small { display: block; color: inherit; font-weight: 500; font-size: 11px; }
 @keyframes passo { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @keyframes balanca { to { transform: translateY(1.5px); } }
 @keyframes corre { to { stroke-dashoffset: -8; } }
