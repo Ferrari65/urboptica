@@ -802,6 +802,18 @@ h1, h2, h3, .destaque strong, .kpi strong, .viagem strong, .meios b, .trajeto b,
   .relatorio .selo-mini { margin-right: 4pt; }
 }
 
+/* qualidade dos dados */
+.selo-q { display: inline-block; padding: 2px 8px; font-size: 12px; font-weight: 600; border: 1.5px solid var(--tinta); }
+.selo-q[data-n="alta"] { background: var(--tinta); color: var(--papel); }
+.selo-q[data-n="media"] { background: repeating-linear-gradient(135deg, #c9ccc5 0 2px, transparent 2px 5px); }
+.selo-q[data-n="baixa"] { border-style: dashed; color: var(--sub); }
+/* confiança da posição */
+.confianca { display: grid; gap: 2px; margin: 4px 0 10px; padding: 8px 10px; font-size: 13px; border-left: 4px solid var(--tinta); background: var(--fundo); }
+.confianca[data-nivel="media"] { border-left-color: #c98a00; }
+.confianca[data-nivel="baixa"] { border-left-color: var(--sinal, #ff4f00); background: #fde9df; color: #0d0d0d; }
+.confianca[data-nivel="manual"] { border-left-style: dashed; }
+.alvo.incerto { outline: 3px dashed #ff4f00; outline-offset: 4px; }
+
 /* Diagrama, identidade padrão (direção A).
  * Papel e tinta, Archivo condensada nos títulos, traço preto em vez
  * de sombra, um único sinal laranja para o que está ativo.

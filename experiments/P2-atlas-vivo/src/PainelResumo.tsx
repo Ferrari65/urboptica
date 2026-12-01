@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { paraLink, type Salvo } from "./guardar";
 import { conclusao } from "./conclusao";
+import { rotuloConfianca } from "./confianca";
 import { grupos, type Item } from "./resumo";
 import { Transporte, type Meio } from "./Transporte";
 
@@ -16,9 +17,10 @@ interface Props {
   onDetalhes: () => void;
   onTrabalho: () => void;
   onPdf: () => void;
+  confianca?: import("./confianca").Confianca;
 }
 
-export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes, onTrabalho, onPdf }: Props) {
+export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes, onTrabalho, onPdf, confianca }: Props) {
   const [aviso, setAviso] = useState("");
   const compartilhar = () => {
     const link = paraLink(location.href.split("#")[0], lugar);
@@ -29,6 +31,12 @@ export function Resumo({ lugar, meios, itens, salvo, onSalvar, onDetalhes, onTra
   return (
     <section className="resumo" aria-label="Resumo do endereço">
       <h2>{lugar.nome}</h2>
+      {confianca && (
+        <p className="confianca" data-nivel={confianca.nivel}>
+          <b>{rotuloConfianca[confianca.nivel]}{confianca.raio ? `, ±${confianca.raio} m` : ""}</b>
+          <span>{confianca.texto}</span>
+        </p>
+      )}
       <p className="conclusao">{conclusao(itens)}</p>
       <p className="placar">
         <span data-tom="bom">{contagem("bom")} a favor</span>

@@ -35,6 +35,7 @@ import { atende, exigencias, gravarPrefs, lerPrefs, type Exigencia, type Prefs }
 import { Comparar } from "./Comparar";
 import { Inicio } from "./Inicio";
 import { Relatorio } from "./Relatorio";
+import { classificar } from "./confianca";
 import { Hospedar, type MapaStay } from "./Hospedar";
 import { decodificar } from "./roteiro.ts";
 import { PainelDados } from "./PainelDados";
@@ -152,6 +153,10 @@ export function App() {
   const [restaurar, setRestaurar] = useState(0);
   const [prefs, setPrefs] = useState<Prefs>(lerPrefs);
   const [tutorial, setTutorial] = useState(false);
+  const [entradas, setEntradas] = useState<Record<string, { ponto: [number, number]; acessivel: boolean }[]>>({});
+  useEffect(() => {
+    fetch(fonte("entradas.json")).then((r) => r.json()).then(setEntradas).catch(() => undefined);
+  }, []);
   const [fotoMapa, setFotoMapa] = useState<{ imagem: string; x: number; y: number } | null>(null);
   const [dadosAbertos, setDadosAbertos] = useState(false);
   const [icones3d, setIcones3d] = useState<Set<Tipo3d>>(() => {
@@ -270,7 +275,7 @@ export function App() {
       }
       return;
     }
-    const place: Place = { ...describe(data, lng, lat), endereco: endereco ? rotulo(endereco) : null };
+    const place: Place = { ...describe(data, lng, lat), endereco: endereco ? rotulo(endereco) : null, confianca: classificar(endereco) };
     if (!endereco) {
       void enderecos.reversa(lng, lat).then((r) => {
         if (r) setPlaces((old) => old.map((p) => (p.lng === lng && p.lat === lat ? { ...p, endereco: `Perto de ${rotulo(r)}` } : p)));
@@ -432,6 +437,13 @@ export function App() {
       estacao: { nome: aberto.near[0].station.properties.nome, metros: aberto.near[0].metros },
       destinos: destinos.map((d) => ({ nome: d.nome, minutos: minutosEntre(base, celulaDe(base, aberto.lng, aberto.lat), celulaDe(base, ...d.ponto)) })),
       riscos: susc ? riscosNoPonto(susc, aberto.lng, aberto.lat).map((r) => ({ tipo: nomesRisco[r.tipo], classe: r.classe })) : null,
+      posicaoIncerta: aberto.confianca?.nivel === "baixa",
+      bordaInundacao: !!susc && !!aberto.confianca?.raio && Array.from({ length: 12 }, (_, k) => {
+        const ang = (k / 12) * 2 * Math.PI;
+        const m = aberto.confianca!.raio!;
+        return riscosNoPonto(susc, aberto.lng + (Math.cos(ang) * m) / (111_320 * Math.cos((aberto.lat * Math.PI) / 180)), aberto.lat + (Math.sin(ang) * m) / 111_320)
+          .some((x) => x.tipo === "inundacao");
+      }).some(Boolean),
       celula: aberto.cell ? { furto: aberto.cell.furto ?? null, roubo: aberto.cell.roubo ?? null } : null,
       seguranca: dp && total ? { area: dp.nome, atual: total.atual, variacao: variacao(total.atual, total.anterior) } : null,
       venda: venda && distrito && cidade ? { distrito: distrito.nome, m2: venda[1], cidade, ano: "2025" } : null,
@@ -442,10 +454,14 @@ export function App() {
   const meios = (p: Place): Meio[] => {
     const ent = entornos[chave(p)];
     const [estacao] = p.near;
-    const pe = ent?.aPe(estacao.station.geometry.coordinates as [number, number]);
+    // até a entrada mais próxima, quando o OSM tem entradas da estação; senão, até o ponto da parada
+    const portas = entradas[estacao.station.properties.nome] ?? [];
+    const ate = (pt: [number, number]) => ent?.aPe(pt) ?? null;
+    const porta = portas.map((e) => ate(e.ponto)).filter((v): v is number => v !== null).sort((x, y) => x - y)[0];
+    const pe = porta ?? ate(estacao.station.geometry.coordinates as [number, number]);
     const ponto = Math.min(...locais.filter((l) => l[0] === "onibus").map((l) => metros([p.lng, p.lat], [l[1], l[2]])));
     return [
-      { id: "pe", nome: "A pé até o metrô", valor: pe != null ? `${Math.max(1, Math.round(pe / 72))} min` : "sem dado", nota: pe != null ? "pelas ruas" : arquivoUnico() ? "só no site completo" : "sem caminho mapeado" },
+      { id: "pe", nome: "A pé até o metrô", valor: pe != null ? `${Math.max(1, Math.round(pe / 72))} min` : "sem dado", nota: pe != null ? (porta !== undefined ? "até a entrada" : "até o ponto da estação") : arquivoUnico() ? "só no site completo" : "sem caminho mapeado" },
       { id: "onibus", nome: "Ponto de ônibus", valor: ponto < 3000 ? `${Math.round(ponto / 10) * 10} m` : "sem dado", nota: "em linha reta" },
       { id: "metro", nome: "Metrô ou trem", valor: `${p.linhas.length} ${p.linhas.length === 1 ? "linha" : "linhas"}`, nota: estacao.station.properties.nome },
       { id: "carro", nome: "De carro", valor: "sem dado", nota: "ainda não calculamos" },
@@ -485,7 +501,7 @@ export function App() {
           if (tipo === "destino") {
             setDestinos((old) => old.map((d, k) => (k === i ? { nome: `Destino ${i + 1}`, ponto: [lng, lat] } : d)));
           } else if (data) {
-            setPlaces((old) => old.map((p, k) => (k === i ? { ...describe(data, lng, lat), endereco: null } : p)));
+            setPlaces((old) => old.map((p, k) => (k === i ? { ...describe(data, lng, lat), endereco: null, confianca: classificar(null) } : p)));
           }
           void enderecos.reversa(lng, lat).then((r) => {
             if (!r) return;
@@ -615,7 +631,7 @@ export function App() {
                 <p className="aviso">Clique no mapa ou busque outro endereço. {places.length} de 4 lugares.</p>
               )}
               {!comparing && !detalhes && lugarSalvo && (
-                <Resumo lugar={lugarSalvo} onPdf={() => {
+                <Resumo lugar={lugarSalvo} confianca={places[0]?.confianca} onPdf={() => {
                   const tela = document.querySelector<HTMLCanvasElement>(".map canvas");
                   try {
                     // posição do marcador do endereço sobre a imagem, em fração da tela do mapa

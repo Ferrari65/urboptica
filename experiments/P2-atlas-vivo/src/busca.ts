@@ -13,6 +13,14 @@ export interface Resultado {
   precisao: "exato" | "aproximado" | "rua";
   /** o mesmo número existe em outra rua de mesmo nome, longe daqui */
   ambiguo?: boolean;
+  /** nível de geocodificação do CNEFE do ponto usado (1 a 6; menor é mais preciso) */
+  nivel?: number;
+  /** número do cadastro cuja posição foi usada (difere do pedido quando aproximado) */
+  numeroUsado?: number;
+  /** distância, em números da rua, até o cadastro mais próximo usado; 0 quando exato */
+  salto?: number;
+  /** o nome achado tem palavras que a busca não tinha (ex.: pediu "Peroba", achou "Peroba Rosa") */
+  nomeParcial?: boolean;
 }
 
 const abreviaturas: Record<string, string> = {
@@ -97,17 +105,29 @@ export function localizar(rua: Rua, numeros: Numero[] | undefined, numero: numbe
   const base = { rua: nome, bairro, cep };
   if (numero === null || !numeros?.length) return { ...base, numero: null, lat: lat / 1e5, lng: lon / 1e5, precisao: "rua" };
   const exato = numeros.find((n) => n[0] === numero);
-  // sem o número, usa o mais próximo do mesmo lado da rua (mesma paridade)
+  if (exato) {
+    return {
+      ...base, numero, lat: exato[1] / 1e5, lng: exato[2] / 1e5,
+      // níveis 5 e 6 do CNEFE são localidade ou setor: não são endereço exato
+      precisao: exato[3] <= 4 ? "exato" : "aproximado", nivel: exato[3], numeroUsado: exato[0], salto: 0,
+    };
+  }
+  // sem o número: interpola entre os vizinhos do mesmo lado da rua, se houver um de cada lado
   const mesmoLado = numeros.filter((n) => n[0] % 2 === numero % 2);
-  const vizinho = (mesmoLado.length ? mesmoLado : numeros)
-    .reduce((a, b) => (Math.abs(b[0] - numero) < Math.abs(a[0] - numero) ? b : a));
-  const escolhido = exato ?? vizinho;
-  return {
-    ...base, numero,
-    lat: escolhido[1] / 1e5, lng: escolhido[2] / 1e5,
-    // níveis 5 e 6 do CNEFE são localidade ou setor: não são endereço exato
-    precisao: exato && exato[3] <= 4 ? "exato" : "aproximado",
-  };
+  const lado = mesmoLado.length ? mesmoLado : numeros;
+  const abaixo = lado.filter((n) => n[0] < numero).reduce<Numero | null>((a, b) => (!a || b[0] > a[0] ? b : a), null);
+  const acima = lado.filter((n) => n[0] > numero).reduce<Numero | null>((a, b) => (!a || b[0] < a[0] ? b : a), null);
+  const perto = [abaixo, acima].filter((n): n is Numero => !!n).reduce((a, b) => (Math.abs(b[0] - numero) < Math.abs(a[0] - numero) ? b : a));
+  const salto = Math.abs(perto[0] - numero);
+  let py = perto[1];
+  let px = perto[2];
+  // só interpola se os dois vizinhos estão perto um do outro: senão podem ser trechos diferentes da via
+  if (abaixo && acima && Math.hypot(acima[1] - abaixo[1], acima[2] - abaixo[2]) < 1500) {
+    const f = (numero - abaixo[0]) / (acima[0] - abaixo[0]);
+    py = abaixo[1] + (acima[1] - abaixo[1]) * f;
+    px = abaixo[2] + (acima[2] - abaixo[2]) * f;
+  }
+  return { ...base, numero, lat: py / 1e5, lng: px / 1e5, precisao: "aproximado", nivel: perto[3], numeroUsado: perto[0], salto };
 }
 
 /** mesmo nome e número em lugares diferentes: nenhum pode ser afirmado como exato */
@@ -138,9 +158,15 @@ export function criarBusca(ler: Ler) {
         : procurarRuas(idx, palavras, numero, limite * 3);
       const achados = await Promise.all(ids.map(async (id) =>
         localizar(idx.ruas[id], numero === null ? undefined : await numerosDe(id), numero)));
-      // entre homônimas, quem tem o número cadastrado vem primeiro
-      const ordem = achados.sort((x, y) => Number(y.precisao === "exato") - Number(x.precisao === "exato"));
-      return marcarAmbiguos(ordem).slice(0, limite);
+      // entre homônimas, quem tem o número cadastrado vem primeiro; depois, a que tem número mais próximo do pedido
+      const ordem = achados.sort((x, y) => Number(y.precisao === "exato") - Number(x.precisao === "exato") || (x.salto ?? 1e9) - (y.salto ?? 1e9));
+      // palavras do nome achado que não estavam na busca indicam outra via
+      const pedidas = new Set(palavras.filter((p) => !TIPOS.has(p) && !LIGACOES.has(p)));
+      const conferidos = ordem.map((r) => {
+        const extras = normalizar(r.rua).filter((p) => !TIPOS.has(p) && !LIGACOES.has(p) && !pedidas.has(p));
+        return extras.length && !cep ? { ...r, nomeParcial: true } : r;
+      });
+      return marcarAmbiguos(conferidos).slice(0, limite);
     },
 
     /** endereço cadastrado mais próximo, até 150 m */

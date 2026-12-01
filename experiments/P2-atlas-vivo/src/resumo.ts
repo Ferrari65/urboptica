@@ -18,6 +18,10 @@ export interface Item {
 }
 
 export interface Entrada {
+  /** a área de inundação passa dentro do raio de incerteza da posição */
+  bordaInundacao?: boolean;
+  /** posição sem raio confiável: não afirmar dentro ou fora de áreas */
+  posicaoIncerta?: boolean;
   /** sem a rede de ruas não há como calcular o caminho: não é o mesmo que não existir */
   semRuas?: boolean;
   /** caminhada que a pessoa considera boa; 10 se não escolheu */
@@ -79,6 +83,10 @@ export function resumir(e: Entrada): Item[] {
   const agua = { id: "agua", grupo: "Riscos" as const, rotulo: "Inundação" };
   if (e.riscos === null) {
     itens.push({ ...agua, tom: "semdado", frase: "Mapa de inundação ainda não carregado", curto: "sem dado", detalhe: "" });
+  } else if (e.posicaoIncerta) {
+    itens.push({ ...agua, tom: "semdado", frase: "Posição incerta: não dá para dizer se está em área de inundação", curto: "posição incerta", detalhe: "Arraste o marcador até o imóvel para conferir." });
+  } else if (e.bordaInundacao && !e.riscos.length) {
+    itens.push({ ...agua, tom: "atencao", frase: "Na borda de uma área com tendência a inundação", curto: "na borda", detalhe: "A área passa dentro da margem de erro da posição. Confira o marcador e visite o local." });
   } else if (e.riscos.length) {
     const lista = e.riscos.map((x) => `${x.tipo} (${x.classe.toLowerCase()})`).join(" e ");
     itens.push({ ...agua, tom: "atencao", frase: `Área com tendência a ${lista}`, curto: lista, detalhe: "Serviço Geológico do Brasil. Tendência do terreno, não previsão." });

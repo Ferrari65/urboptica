@@ -1,0 +1,342 @@
+{
+ "amostra": 398,
+ "sem_resultado": 3,
+ "geral": {
+  "n": 395,
+  "mediana": 14,
+  "media": 276,
+  "p75": 24,
+  "p90": 82,
+  "p95": 177,
+  "max": 50070,
+  "ate_25m": 75,
+  "acima_100m": 8
+ },
+ "por_classe_atual": {
+  "exato": {
+   "n": 311,
+   "mediana": 11,
+   "media": 48,
+   "p75": 20,
+   "p90": 48,
+   "p95": 85,
+   "max": 7767,
+   "ate_25m": 82,
+   "acima_100m": 4
+  },
+  "aproximado": {
+   "n": 84,
+   "mediana": 26,
+   "media": 1120,
+   "p75": 91,
+   "p90": 301,
+   "p95": 1101,
+   "max": 50070,
+   "ate_25m": 50,
+   "acima_100m": 23
+  }
+ },
+ "por_classe_nova": {
+  "exato": {
+   "n": 303,
+   "mediana": 11,
+   "media": 48,
+   "p75": 20,
+   "p90": 48,
+   "p95": 85,
+   "max": 7767,
+   "ate_25m": 83,
+   "acima_100m": 4
+  },
+  "vizinho": {
+   "n": 57,
+   "mediana": 17,
+   "media": 310,
+   "p75": 58,
+   "p90": 133,
+   "p95": 243,
+   "max": 14950,
+   "ate_25m": 61,
+   "acima_100m": 16
+  },
+  "estimado": {
+   "n": 35,
+   "mediana": 56,
+   "media": 2189,
+   "p75": 176,
+   "p90": 1073,
+   "p95": 10937,
+   "max": 50070,
+   "ate_25m": 34,
+   "acima_100m": 29
+  }
+ },
+ "por_nivel": {
+  "1": {
+   "n": 376,
+   "mediana": 13,
+   "media": 287,
+   "p75": 22,
+   "p90": 81,
+   "p95": 177,
+   "max": 50070,
+   "ate_25m": 77,
+   "acima_100m": 8
+  },
+  "2": {
+   "n": 15,
+   "mediana": 47,
+   "media": 47,
+   "p75": 75,
+   "p90": 85,
+   "p95": 87,
+   "max": 90,
+   "ate_25m": 33,
+   "acima_100m": 0
+  },
+  "4": {
+   "n": 4,
+   "mediana": 26,
+   "media": 26,
+   "p75": 35,
+   "p90": 42,
+   "p95": 45,
+   "max": 48,
+   "ate_25m": 50,
+   "acima_100m": 0
+  }
+ },
+ "por_estrato": {
+  "borda de inundação": {
+   "n": 38,
+   "mediana": 13,
+   "media": 29,
+   "p75": 20,
+   "p90": 45,
+   "p95": 130,
+   "max": 302,
+   "ate_25m": 79,
+   "acima_100m": 8
+  },
+  "perto de estação": {
+   "n": 39,
+   "mediana": 17,
+   "media": 26,
+   "p75": 25,
+   "p90": 50,
+   "p95": 78,
+   "max": 146,
+   "ate_25m": 74,
+   "acima_100m": 5
+  },
+  "subprefeitura": {
+   "n": 318,
+   "mediana": 13,
+   "media": 336,
+   "p75": 26,
+   "p90": 87,
+   "p95": 212,
+   "max": 50070,
+   "ate_25m": 75,
+   "acima_100m": 8
+  }
+ },
+ "histograma": {
+  "exato": [
+   138,
+   112,
+   25,
+   16,
+   7,
+   4,
+   0,
+   1
+  ],
+  "vizinho": [
+   12,
+   23,
+   6,
+   7,
+   4,
+   4,
+   0,
+   1
+  ],
+  "estimado": [
+   3,
+   9,
+   5,
+   8,
+   2,
+   2,
+   1,
+   5
+  ]
+ },
+ "faixas": [
+  "<10",
+  "10–25",
+  "25–50",
+  "50–100",
+  "100–200",
+  "200–500",
+  "500 m–1 km",
+  ">1 km"
+ ],
+ "maiores": [
+  {
+   "end": "Rua Peroba, 296",
+   "sub": "Parelheiros",
+   "erro": 50070,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 304,
+   "achado": "RUA PEROBA ROSA"
+  },
+  {
+   "end": "Rua dos Ciclames, 55",
+   "sub": "Vila Prudente",
+   "erro": 14950,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 53,
+   "achado": "RUA CICLAMES"
+  },
+  {
+   "end": "Avenida Sapopemba, 5905",
+   "sub": "Aricanduva / Formosa / Carrão",
+   "erro": 11041,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 3005,
+   "achado": "AVENIDA SAPOPEMBA"
+  },
+  {
+   "end": "Avenida Sapopemba, 6065",
+   "sub": "Sapopemba",
+   "erro": 10893,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 3005,
+   "achado": "AVENIDA SAPOPEMBA"
+  },
+  {
+   "end": "R. dos Coqueiros,, 25",
+   "sub": "Parelheiros",
+   "erro": 7767,
+   "prec": "exato",
+   "nivel": 1,
+   "usado": 25,
+   "achado": "RUA DOS COQUEIROS"
+  },
+  {
+   "end": "Estrada Ecoturistica de Parelheiros, 5252",
+   "sub": "Parelheiros",
+   "erro": 1118,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 6478,
+   "achado": "ESTRADA ECOTURISTICA DE PARELHEIROS"
+  },
+  {
+   "end": "Estrada Ecoturistica de Parelheiros, 5350",
+   "sub": "Parelheiros",
+   "erro": 1005,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 6478,
+   "achado": "ESTRADA ECOTURISTICA DE PARELHEIROS"
+  },
+  {
+   "end": "Rua Luis Mateus, 1552",
+   "sub": "Guaianases",
+   "erro": 613,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 1000,
+   "achado": "RUA LUIS MATEUS"
+  },
+  {
+   "end": "Avenida Raimundo Pereira de Magalhães, 11001",
+   "sub": "Pirituba / Jaraguá",
+   "erro": 394,
+   "prec": "exato",
+   "nivel": 1,
+   "usado": 11001,
+   "achado": "AVENIDA RAIMUNDO PEREIRA DE MAGALHAES"
+  },
+  {
+   "end": "Rua Oreste Damolin, 750",
+   "sub": "Sapopemba",
+   "erro": 325,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 122,
+   "achado": "RUA ORESTE DAMOLIN"
+  },
+  {
+   "end": "Rua Estado do Amazonas, 2",
+   "sub": "São Mateus",
+   "erro": 316,
+   "prec": "exato",
+   "nivel": 1,
+   "usado": 2,
+   "achado": "RUA ESTADO DO AMAZONAS"
+  },
+  {
+   "end": "Rua Líbero Badaró, 367",
+   "sub": "Sé",
+   "erro": 302,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 377,
+   "achado": "RUA LIBERO BADARO"
+  },
+  {
+   "end": "Avenida Rio das Pedras, 777",
+   "sub": "Aricanduva / Formosa / Carrão",
+   "erro": 300,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 795,
+   "achado": "AVENIDA RIO DAS PEDRAS"
+  },
+  {
+   "end": "Rua Magarinos Torres, 638",
+   "sub": "Vila Maria / Vila Guilherme",
+   "erro": 279,
+   "prec": "aproximado",
+   "nivel": 1,
+   "usado": 920,
+   "achado": "RUA MAGARINOS TORRES"
+  },
+  {
+   "end": "Rua Pedro José de Lima, 10",
+   "sub": "Perus / Anhanguera",
+   "erro": 246,
+   "prec": "exato",
+   "nivel": 1,
+   "usado": 10,
+   "achado": "RUA PEDRO JOSE DE LIMA"
+  }
+ ],
+ "raios": {
+  "exato": 50,
+  "vizinho": 180,
+  "estimado": 10940
+ },
+ "validacao_cruzada": {
+  "exato": {
+   "n_teste": 149,
+   "dentro_do_raio": 91
+  },
+  "vizinho": {
+   "n_teste": 32,
+   "dentro_do_raio": 94
+  },
+  "estimado": {
+   "n_teste": 17,
+   "dentro_do_raio": 100
+  }
+ }
+}

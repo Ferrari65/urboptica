@@ -2,6 +2,7 @@
 import { Calor } from "./Calor";
 import type { Dados } from "./data";
 import { Mobilidade } from "./Mobilidade";
+import { Qualidade } from "./Qualidade";
 import type { Base } from "./recomendar";
 import { useEffect, useState } from "react";
 import type { Alagamentos } from "./PainelAmbiente";
@@ -12,7 +13,7 @@ import type { Distrito, Serie } from "./imoveis";
 import type { Area } from "./PainelSeguranca";
 import { serieSomada, taxa, totalizar, variacao, type Seguranca } from "./seguranca";
 
-type Aba = "mobilidade" | "seguranca" | "imoveis" | "alagamento" | "ar";
+type Aba = "qualidade" | "mobilidade" | "seguranca" | "imoveis" | "alagamento" | "ar";
 interface Props { seg: Seguranca; areas: Map<string, Area>; alag: Alagamentos | null; onClose: () => void; onMes: (i: number) => void; data: Dados; base: Base; onEstacao: (lng: number, lat: number, nome: string) => void }
 
 const n = (v: number) => v.toLocaleString("pt-BR");
@@ -118,13 +119,14 @@ export function PainelDados({ seg, areas, alag, onClose, onMes, data, base, onEs
       <header className="dados-topo">
         <h2>Dados da cidade</h2>
         <nav aria-label="Assunto">
-          {([["mobilidade", "Mobilidade"], ["seguranca", "Segurança"], ["imoveis", "Imóveis"], ["alagamento", "Chuva e alagamento"], ["ar", "Ar"]] as const).map(([id, nome]) => (
+          {([["mobilidade", "Mobilidade"], ["seguranca", "Segurança"], ["imoveis", "Imóveis"], ["alagamento", "Chuva e alagamento"], ["ar", "Ar"], ["qualidade", "Qualidade"]] as const).map(([id, nome]) => (
             <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)}>{nome}</button>
           ))}
         </nav>
         <button type="button" className="voltar-mapa" onClick={onClose} autoFocus>Voltar ao mapa</button>
       </header>
 
+      {aba === "qualidade" && <Qualidade />}
       {aba === "mobilidade" && <Mobilidade data={data} base={base} onEstacao={onEstacao} />}
 
       {aba === "seguranca" && (

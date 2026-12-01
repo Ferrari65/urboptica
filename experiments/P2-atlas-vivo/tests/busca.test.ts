@@ -44,3 +44,14 @@ test("homônimas distantes com o mesmo número não são exatas", () => {
   assert.deepEqual(marcarAmbiguos([um, outra]).map((r) => [r.precisao, r.ambiguo]), [["aproximado", true], ["aproximado", true]]);
   assert.equal(marcarAmbiguos([um])[0].precisao, "exato");
 });
+test("entre dois vizinhos próximos, interpola pela numeração", () => {
+  const ns: Numero[] = [[100, -2355000, -4664000, 1], [200, -2355100, -4664000, 1]];
+  const r = localizar(ruas[0], ns, 150);
+  assert.equal(r.precisao, "aproximado");
+  assert.equal(r.lat, -23.5505);
+  assert.equal(r.salto, 50);
+});
+test("vizinhos longe um do outro não são interpolados", () => {
+  const ns: Numero[] = [[100, -2355000, -4664000, 1], [9000, -2380000, -4664000, 1]];
+  assert.equal(localizar(ruas[0], ns, 150).lat, -23.55);
+});

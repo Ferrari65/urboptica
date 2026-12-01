@@ -50,3 +50,7 @@ test("sem área de delegacia, usa a contagem em volta e diz o método", () => {
   assert.match(o.detalhe, /0,7 km²/);
   assert.equal(de("ocorrencias", { ...base, celula: { furto: 98, roubo: null } })[0].tom, "semdado");
 });
+test("posição incerta nunca afirma dentro ou fora de inundação", () => {
+  assert.equal(de("agua", { ...base, posicaoIncerta: true })[0].tom, "semdado");
+  assert.equal(de("agua", { ...base, bordaInundacao: true })[0].curto, "na borda");
+});

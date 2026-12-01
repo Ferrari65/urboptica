@@ -161,6 +161,7 @@ export function MapView(props: MapProps) {
       map.addSource("hab-city", { type: "geojson", data: fonte("municipio.geojson") });
       map.addSource("hab-dp", { type: "geojson", data: fonte("delegacias.geojson"), promoteId: "id" });
       map.addSource("hab-circulo", { type: "geojson", data: vazio });
+      map.addSource("hab-incerteza", { type: "geojson", data: vazio });
       map.addSource("hab-locais", { type: "geojson", data: vazio });
       void fetch(fonte("linhas.geojson"))
         .then((r) => r.json() as Promise<GeoJSON.FeatureCollection<GeoJSON.LineString, { linha: string }>>)
@@ -219,6 +220,8 @@ export function MapView(props: MapProps) {
         layout: { "text-field": ["get", "nome"], "text-font": ["Noto Sans Bold"], "text-size": 11.5, "text-anchor": "top", "text-offset": [0, 0.8] },
         paint: { "text-halo-width": 1.8 } });
 
+      map.addLayer({ id: "hab-incerteza-fundo", type: "fill", source: "hab-incerteza", paint: { "fill-pattern": "hachura-cinza", "fill-opacity": 0.55 } });
+      map.addLayer({ id: "hab-incerteza", type: "line", source: "hab-incerteza", paint: { "line-color": "#0d0d0d", "line-width": 1.5, "line-dasharray": [1, 1.5] } });
       map.addLayer({ id: "hab-circulo-fundo", type: "fill", source: "hab-circulo", paint: { "fill-color": "#ff4f00", "fill-opacity": 0.05 } });
       map.addLayer({ id: "hab-circulo", type: "line", source: "hab-circulo", paint: { "line-color": "#0d0d0d", "line-width": 2, "line-dasharray": [3, 2] } });
       map.addLayer({ id: "hab-locais", type: "circle", source: "hab-locais",
@@ -811,13 +814,29 @@ export function MapView(props: MapProps) {
     }
   }, [ready, pois, visiveis]);
 
+  // margem de erro da posição do primeiro lugar, calibrada pela classe de confiança
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const p = places[0];
+    const raio = p?.confianca?.raio;
+    const fonteIncerteza = map.getSource("hab-incerteza") as maplibregl.GeoJSONSource | undefined;
+    if (!fonteIncerteza) return;
+    if (!p || !raio) return void fonteIncerteza.setData(vazio);
+    const anel = Array.from({ length: 49 }, (_, k) => {
+      const ang = (k / 48) * 2 * Math.PI;
+      return [p.lng + (Math.cos(ang) * raio) / (111_320 * Math.cos((p.lat * Math.PI) / 180)), p.lat + (Math.sin(ang) * raio) / 111_320];
+    });
+    fonteIncerteza.setData({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [anel] } });
+  }, [ready, places]);
+
   // marcadores dos lugares e destinos: podem ser arrastados ou movidos com as setas
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
     const marker = (tipo: "lugar" | "destino", i: number, texto: string, ponto: [number, number]) => {
       const element = document.createElement("div");
-      element.className = tipo === "lugar" ? "alvo" : "alvo destino";
+      element.className = tipo === "lugar" ? `alvo${places[i]?.confianca?.nivel === "baixa" ? " incerto" : ""}` : "alvo destino";
       element.textContent = texto;
       element.tabIndex = 0;
       element.setAttribute("role", "button");

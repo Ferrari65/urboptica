@@ -140,3 +140,55 @@ Um endereço com número do OSM sorteado em cada uma das 32 subprefeituras (seme
 - Buscar o limite das 8 delegacias sem área (pedido por LAI à SSP).
 - Repetir esta auditoria a cada atualização de dados, guardando a tabela.
 - Conferir os horários das Linhas 4 e 5 (Motiva), 6 (LinhaUni) e da CPTM nas páginas das operadoras.
+
+
+---
+
+# Segunda rodada: 398 endereços e confiança calibrada (01/12/2026)
+
+## 12. Amostra
+
+`auditoria/amostra300.py`: endereços com número do OpenStreetMap, 10 por subprefeitura (320), mais 40 a até cerca de 400 m de estação e 40 a até 100 m de borda de área de inundação. Semente 20261201.
+
+**Independência.** Foram excluídos os endereços do OSM com origem declarada IBGE, CNEFE ou prefeitura, para não comparar o CNEFE com ele mesmo. A grande maioria (117 mil) não declara origem: não dá para garantir que nenhum foi copiado de base oficial. A medida é de **discordância entre duas fontes**, não de erro absoluto. Não usei Nominatim, Pelias nem Overture: os dois primeiros enviariam os endereços a um serviço externo (Nominatim) ou exigiriam instalar um servidor (Pelias); o Overture exige baixar dezenas de GB. Fica como próximo passo, com autorização.
+
+Resultado: 398 endereços, 3 sem resultado (0,8%), 395 comparados.
+
+## 13. O que causava os erros grandes
+
+1. **Número ausente no cadastro:** o buscador pegava o número mais próximo do mesmo lado da rua, mesmo que fosse 3.000 números adiante (Av. Sapopemba, 5905 caiu a 11 km).
+2. **Ruas homônimas:** entre ruas de mesmo nome, ganhava a primeira, não a que tinha número perto do pedido (Rua São Bento, 286, na Sé, caiu no Jardim Ângela, a 26 km).
+3. **Nome parecido:** "Rua Peroba" achava "Rua Peroba Rosa", a 50 km.
+
+**Correções no buscador** (`src/busca.ts`, com testes): interpolação entre os dois vizinhos quando estão a menos de 1,5 km um do outro; entre homônimas, preferência pela que tem número mais próximo; aviso quando o nome achado tem palavras que a busca não tinha.
+
+## 14. Classes de confiança calibradas
+
+Classe definida antes de olhar os erros: **exato** (número no cadastro, nível CNEFE até 4), **vizinho** (estimado a até 20 números), **incerto** (mais de 20 números, nome que não bate ou homônimo). Raio = percentil 90 do erro, calculado na metade par da amostra e conferido na metade ímpar.
+
+| Classe | n | Mediana | 9 em 10 até | Máximo | Raio usado | Na metade de conferência, dentro do raio |
+|---|---|---|---|---|---|---|
+| Exato | 303 | 11 m | 48 m | 7.767 m | **50 m** | 91% |
+| Vizinho | 57 | 17 m | 133 m | 14.950 m | **180 m** | 94% |
+| Incerto | 35 | 56 m | 1.073 m | 50.070 m | **sem raio**: pedir confirmação | — |
+
+Antes das correções, a classe "aproximado" tinha 9 em 10 até 1.973 m; depois, os "vizinhos" ficam em 133 m.
+
+**Na tela:** selo de confiança no resumo e no PDF; círculo tracejado e hachurado com o raio em volta do marcador; posição incerta com marcador tracejado, aviso para arrastar e sem afirmação sobre inundação; ao arrastar, a posição vira "escolhida no mapa" e tudo é recalculado. Perto de borda (a área de inundação passa dentro do raio), o resumo diz "na borda de uma área com tendência a inundação" em vez de "fora".
+
+**Limites:** o raio é circular e da cidade inteira; não há raio por região. Um homônimo sem nome parcial (Rua dos Ciclames, 15 km) ainda passa como "vizinho".
+
+## 15. Entradas de estação
+
+221 entradas do OSM (`railway=subway_entrance`, `train_station_entrance`) ligadas a 77 das 189 estações; 49 marcadas acessíveis. Nessas, a caminhada vai até a entrada mais próxima; nas demais, até o ponto da parada, e a tela diz qual. A Jardim São Paulo não tem entrada mapeada.
+
+## 16. Quadro de qualidade
+
+Aba **Qualidade** na tela Dados: o que foi conferido, aproximado ou incompleto, com como foi conferido e o limite principal; histogramas do erro de posição por classe. Não há porcentagem de confiança agregada: não existe método defensável para somar fontes tão diferentes num só número.
+
+## 17. O que não foi feito nesta rodada
+
+- Status operacional em tempo real (Direto dos Trens respondeu 401; ARTESP e Trilhos Agora não investigados); posição de ônibus segue dependendo da chave Olho Vivo.
+- Cruzamento de estabelecimentos com Overture, CNES e Receita Federal.
+- Mapas de inundação mais recentes, drenagem, impermeabilização e temperatura de superfície.
+- Data do fato nas ocorrências e mapa das coordenadas repetidas.

@@ -28,6 +28,8 @@ export interface Dados {
 export interface Place {
   lng: number;
   lat: number;
+  /** confiança da posição, calibrada; ausente = ponto escolhido no mapa */
+  confianca?: import("./confianca").Confianca;
   /** endereço escolhido na busca ou o mais próximo do ponto */
   endereco?: string | null;
   cell: CellProps | null;

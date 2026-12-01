@@ -4,6 +4,7 @@
  */
 import { categorias } from "./categorias";
 import { conclusao } from "./conclusao";
+import { rotuloConfianca } from "./confianca";
 import type { CellProps, Place } from "./data";
 import type { Entorno } from "./entorno";
 import { FONTE_HORARIOS, horarioOficial } from "./horarios";
@@ -54,7 +55,7 @@ export function Relatorio({ nome, place, itens, entorno, distrito, cidade, mapa,
       <header className="rel-topo">
         <p className="rel-marca">urbóptica · dossiê do endereço</p>
         <h1>{nome}</h1>
-        <p className="rel-meta">Coordenadas {place.lat.toFixed(5)}, {place.lng.toFixed(5)} (WGS84). Gerado em {hoje}.</p>
+        <p className="rel-meta">Coordenadas {place.lat.toFixed(5)}, {place.lng.toFixed(5)} (WGS84). {place.confianca ? `${rotuloConfianca[place.confianca.nivel]}${place.confianca.raio ? ` (±${place.confianca.raio} m)` : ""}: ${place.confianca.texto} ` : ""}Gerado em {hoje}.</p>
       </header>
 
       <section className="rel-abertura">
