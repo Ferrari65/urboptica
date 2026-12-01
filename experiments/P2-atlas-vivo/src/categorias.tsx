@@ -17,18 +17,16 @@ export function marcador(tipo: Categoria): ImageData {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const c = canvas.getContext("2d")!;
-  c.shadowColor = "rgba(0,0,0,.3)";
-  c.shadowBlur = 5;
-  c.shadowOffsetY = 2;
-  c.beginPath();
-  c.arc(28, 27, 22, 0, Math.PI * 2);
+  // sombra dura deslocada, como impressão
+  c.fillStyle = "rgba(13,13,13,.28)";
+  c.fillRect(9, 9, 44, 44);
   c.fillStyle = categorias[tipo].cor;
-  c.fill();
-  c.shadowColor = "transparent";
-  c.lineWidth = 4;
+  c.fillRect(4, 4, 44, 44);
+  c.lineWidth = 3;
+  c.strokeStyle = "#0d0d0d";
+  c.strokeRect(4, 4, 44, 44);
   c.strokeStyle = "#fff";
-  c.stroke();
-  c.translate(14, 13);
+  c.translate(12, 12);
   c.scale(28 / 24, 28 / 24);
   c.lineWidth = 2.2;
   c.lineCap = c.lineJoin = "round";

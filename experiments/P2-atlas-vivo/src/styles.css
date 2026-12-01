@@ -886,3 +886,22 @@ main[data-tema="claro"] .map .sugestao > button:hover, main[data-tema="claro"] .
 main[data-tema="claro"] .sugestao .cartao { border: 2px solid var(--tinta); border-radius: 0; box-shadow: 4px 4px 0 rgba(13, 13, 13, .18); }
 main[data-tema="claro"] .sugestao .cartao b { font-family: "Archivo", sans-serif; font-stretch: 75%; font-size: 17px; }
 main[data-tema="claro"] .sugestao .cartao small { color: var(--sinal); }
+/* laranja escuro quando é texto pequeno: o laranja de sinal não passa 4,5:1 sobre o papel */
+main[data-tema="claro"] { --sinal-texto: #b83c00; }
+main[data-tema="claro"] :is(.topo nav[aria-label="Páginas"] button.ajuda, .stay-lista .posicao, .sugestao .cartao small, .ajustar) { color: var(--sinal-texto); }
+/* alto contraste sobre o Diagrama: tinta pura, traços cheios, sinal escuro */
+:root[data-contraste="alto"] main[data-tema="claro"] {
+  --tinta: #000; --sub: #1a1a1a; --fio: #000; --papel: #fff; --fundo: #fff; --marca-suave: #e6e6e6;
+  --sinal: #b23a00; --sinal-texto: #8a2c00; --marca: #000; --sobre-marca: #fff; --alerta: #8a2c00; --alerta-suave: #fde3d6;
+}
+:root[data-contraste="alto"] main[data-tema="claro"] :is(small, .sub, .fonte, .lendo, .quando) { color: #1a1a1a; }
+/* faixa de áreas com o painel aberto: duas linhas de quatro, sem os motivos */
+@media (min-width: 861px) {
+  .gaveta ~ .trajeto ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .gaveta ~ .trajeto ol ul { display: none; }
+}
+/* listas de detalhes: barras e relógio em tinta */
+main[data-tema="claro"] :is(.categorias i, .horizontais i, .relogio i) { background: var(--tinta); border-radius: 0; }
+main[data-tema="claro"] .relogio strong { font-family: "Archivo", sans-serif; font-stretch: 62%; font-weight: 900; }
+main[data-tema="claro"] .escala-tempo i { border-radius: 0; height: 8px; }
+

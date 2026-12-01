@@ -75,3 +75,7 @@ Direção A virou o tema padrão ("Diagrama"): Archivo condensada nos títulos e
 ## Revisão final do Diagrama (01/12/2026)
 
 Alfinetes numerados redondos com ponta, laranja quando apontados, cartão com traço; oito áreas em uma linha acima de 1200 px e em duas linhas de quatro entre 861 e 1199 px; eixos proporcionais nos gráficos de meia largura; passeio guiado com destaque reto. Conferido em 1440, 1100 e 390 px, sem rolagem lateral. Não conferido: leitor de tela e alto contraste sobre o Diagrama.
+
+## Sobras do visual antigo corrigidas (01/12/2026)
+
+Marcadores de Serviços (placas quadradas com traço), caminhada a pé (preto até 5 min, laranja até 10, laranja claro até 15; sem brilho), alcance por transporte em tinta e cinza, círculo do raio tracejado em tinta, barras e relógio dos detalhes em tinta, faixa de áreas em duas linhas com o painel aberto, alto contraste e laranja de texto (#b83c00) com contraste AA, ícone da aba. As bolinhas por tipo de lugar no raio continuam coloridas: são categorias e precisam de cores distintas.

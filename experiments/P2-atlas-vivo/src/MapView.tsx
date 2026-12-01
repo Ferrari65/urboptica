@@ -219,8 +219,8 @@ export function MapView(props: MapProps) {
         layout: { "text-field": ["get", "nome"], "text-font": ["Noto Sans Bold"], "text-size": 11.5, "text-anchor": "top", "text-offset": [0, 0.8] },
         paint: { "text-halo-width": 1.8 } });
 
-      map.addLayer({ id: "hab-circulo-fundo", type: "fill", source: "hab-circulo", paint: { "fill-color": "#5ce1ff", "fill-opacity": 0.07 } });
-      map.addLayer({ id: "hab-circulo", type: "line", source: "hab-circulo", paint: { "line-color": "#5ce1ff", "line-width": 2.5, "line-dasharray": [2, 1.5] } });
+      map.addLayer({ id: "hab-circulo-fundo", type: "fill", source: "hab-circulo", paint: { "fill-color": "#ff4f00", "fill-opacity": 0.05 } });
+      map.addLayer({ id: "hab-circulo", type: "line", source: "hab-circulo", paint: { "line-color": "#0d0d0d", "line-width": 2, "line-dasharray": [3, 2] } });
       map.addLayer({ id: "hab-locais", type: "circle", source: "hab-locais",
         paint: { "circle-color": ["get", "cor"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 7],
           "circle-stroke-color": "#061022", "circle-stroke-width": 1.5 } });
@@ -658,8 +658,9 @@ export function MapView(props: MapProps) {
       map.setPaintProperty(id, "text-color", escuro ? "#eaf4ff" : "#0d0d0d");
       map.setPaintProperty(id, "text-halo-color", escuro ? "#060b16" : "#eef0ec");
     }
-    const cores = escuro ? ["#d9ff5c", "#3ddc97", "#22b8e6"] : ["#14532d", "#0e7490", "#4338ca"];
+    const cores = escuro ? ["#d9ff5c", "#3ddc97", "#22b8e6"] : ["#0d0d0d", "#ff4f00", "#ffb38a"];
     for (const id of ["hab-iso", "hab-iso-glow"]) map.setPaintProperty(id, "line-color", passo("t", cores, [6, 11]));
+    map.setPaintProperty("hab-iso-glow", "line-opacity", escuro ? 0.6 : 0);
     map.easeTo({ pitch: t.pitch, bearing: t.pitch ? -14 : 0, duration: reduced() ? 0 : 1200 });
   }, [ready, theme]);
 
@@ -716,7 +717,7 @@ export function MapView(props: MapProps) {
       features: data.cells.features.filter((f) => alcance.has(f.properties.h3))
         .map((f) => ({ ...f, properties: { t: alcance.get(f.properties.h3)! } })),
     } : vazio);
-    map.setPaintProperty("hab-alcance", "fill-color", passo("t", ["#d9ff5c", "#3ddc97", "#22b8e6", "#7c5cff"], [16, 31, 46]));
+    map.setPaintProperty("hab-alcance", "fill-color", passo("t", latest.current.theme === "claro" ? ["#0d0d0d", "#ff4f00", "#9a9e97", "#cfd2cb"] : ["#d9ff5c", "#3ddc97", "#22b8e6", "#7c5cff"], [16, 31, 46]));
   }, [ready, alcance, data]);
 
   useEffect(() => {

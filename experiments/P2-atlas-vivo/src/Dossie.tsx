@@ -56,8 +56,8 @@ export function Dossie({ place, meta, base, familia, entorno, destinos, camada, 
       </div>
       <ul className="escala-tempo">
         {(camada === "pe"
-          ? [["#d9ff5c", "até 5 min"], ["#3ddc97", "6 a 10"], ["#22b8e6", "11 a 15"]]
-          : [["#d9ff5c", "até 15 min"], ["#3ddc97", "16 a 30"], ["#22b8e6", "31 a 45"], ["#7c5cff", "46 a 60"]]
+          ? [["#0d0d0d", "até 5 min"], ["#ff4f00", "6 a 10"], ["#ffb38a", "11 a 15"]]
+          : [["#0d0d0d", "até 15 min"], ["#ff4f00", "16 a 30"], ["#9a9e97", "31 a 45"], ["#cfd2cb", "46 a 60"]]
         ).map(([cor, texto]) => <li key={texto}><i style={{ background: cor }} />{texto}</li>)}
       </ul>
 
